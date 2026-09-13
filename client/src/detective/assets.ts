@@ -278,9 +278,14 @@ export const SECTOR_ADVENTURE_ART: Readonly<Record<
   snakeLarge: { href: '/art/sector-snake-large.png', w: 500, h: 95 },
   llama: { href: '/art/sector-llama.png', w: 299, h: 448 },
   // Row C (docs/13 §8): the sheep standing on the sheep-hill ridge peaks.
-  // `w` is measured off `manifest.json`'s `sector-sheep` entry (`h`, 448, is
-  // the pipeline's target height, held fixed by `build_art.py`'s `SINGLES`).
-  sheep: { href: '/art/sector-sheep.png', w: 409, h: 448 },
+  // Both `w` and `h` are measured off `manifest.json`'s `sector-sheep` entry.
+  // Unlike this table's other rows, neither dimension is the pipeline's
+  // nominal target height (448): `oveja.png` shipped with an opaque
+  // near-white background instead of transparency, so `build_art.py`'s
+  // `key_out_border_background()` and `keep_largest_blob()` crop away both
+  // that background and stray debris pixels before the final emit, landing
+  // on a tighter box than the nominal target.
+  sheep: { href: '/art/sector-sheep.png', w: 314, h: 336 },
   bee: { href: '/art/sector-bee.png', w: 256, h: 230 },
   flower: { href: '/art/sector-flower.png', w: 256, h: 245 },
   honeycomb: { href: '/art/sector-honeycomb.png', w: 181, h: 256 },

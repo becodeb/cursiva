@@ -372,10 +372,10 @@
     "w": 1536
   },
   "sector-sheep": {
-    "bytes": 225083,
+    "bytes": 51975,
     "file": "art/sector-sheep.png",
-    "h": 448,
-    "w": 409
+    "h": 336,
+    "w": 314
   },
   "sector-slope-background": {
     "brightest": "#9da396",

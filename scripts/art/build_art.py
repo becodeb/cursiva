@@ -253,11 +253,92 @@ def emit_opaque_canvas(name: str, img: png.Image, expected_w: int, expected_h: i
     }
 
 
+# Sources whose export shipped an OPAQUE near-white background instead of true
+# transparency, keyed by filename the same way `AUTHORED_SOURCE_SIZES` is.
+# `oveja.png` measures dominant opaque colours `#fefefe`/`#ffffff`/`#fdfdfd`
+# with all four corners at alpha 255 -- every other authored source already
+# carries real alpha, so `prepare()`'s `alpha_bbox` crop finds no transparent
+# margin for this one and the whole canvas ships, compositing as a light-grey
+# box over the corridor (`CHANNEL_STONE #606569`). See
+# `docs/09_GUIA_DE_ESTILO_VISUAL.md` §7: "Un bounding box no es una forma...
+# Hay que quedarse con el blob conectado, no con la caja" -- this is that rule
+# applied to a background instead of a stray blob. `prepare()` runs
+# `key_out_border_background()` for exactly the sources listed here, before
+# the alpha-bbox crop, and nowhere else: every other source is already
+# correct and must not change.
+BACKGROUND_KEY_OUT = {'oveja.png'}
+
+
+def key_out_border_background(img: png.Image, near_white: int = 235) -> None:
+    """Flood-fill from the image BORDER across pixels that are opaque and
+    near-white, setting their alpha to 0.
+
+    Flooding from the border rather than thresholding every near-white pixel
+    in the image is the entire point. The sheep's own wool is the same
+    near-white as the background it was drawn on, so a global key-out would
+    punch holes in the animal itself. Seeded only at the four edges and
+    spreading through 4-connected opaque-and-near-white pixels, the fill can
+    only ever reach background: it dead-ends the moment it meets the authored
+    ink contour, the same barrier `keep_ink` already relies on elsewhere in
+    this file. Any near-white pixel the contour ENCLOSES -- wool in shadow, a
+    lit patch of fleece -- is never visited and keeps its original alpha.
+
+    `near_white=235` sits well below the measured background colours
+    (`#fefefe`/`#ffffff`/`#fdfdfd`, all channels >= 253) to also sweep up the
+    anti-aliased rim where the background blends toward the sheep's contour,
+    without reaching down into any genuinely shaded fill.
+    """
+    w, h = img.w, img.h
+    px = img.px
+
+    def is_background(i: int) -> bool:
+        return px[i + 3] > 0 and min(px[i], px[i + 1], px[i + 2]) >= near_white
+
+    seen = bytearray(w * h)
+    queue: deque[int] = deque()
+
+    def seed(idx: int) -> None:
+        if seen[idx]:
+            return
+        seen[idx] = 1
+        if is_background(idx * 4):
+            queue.append(idx)
+
+    for x in range(w):
+        seed(x)
+        seed((h - 1) * w + x)
+    for y in range(h):
+        seed(y * w)
+        seed(y * w + (w - 1))
+
+    while queue:
+        ci = queue.popleft()
+        px[ci * 4 + 3] = 0
+        cy, cx = divmod(ci, w)
+        for nx, ny in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+            if 0 <= nx < w and 0 <= ny < h:
+                ni = ny * w + nx
+                if not seen[ni]:
+                    seen[ni] = 1
+                    if is_background(ni * 4):
+                        queue.append(ni)
+
+
 def prepare(src_name: str, target_h: int) -> png.Image:
     """Crop to content and downscale so the taller side lands on `2*target_h`."""
     img = png.read_png(os.path.join(SRC, src_name))
+    if src_name in BACKGROUND_KEY_OUT:
+        key_out_border_background(img)
     x0, y0, x1, y1 = png.alpha_bbox(img)
     img = png.crop(img, x0, y0, x1, y1)
+    if src_name in BACKGROUND_KEY_OUT:
+        # The background key-out can leave stray fully-opaque debris pixels
+        # (measured around `#8e888f` near the sheep's bottom edge) disconnected
+        # from the sheep once the background around them turns transparent.
+        # `keep_largest_blob` already exists for exactly this -- the scatter
+        # tiles below rely on it to drop neighbouring-tuft crumbs -- so reuse
+        # it here rather than inventing a second cleanup pass.
+        img = keep_largest_blob(img)
     work = target_h * 2
     scale = work / max(img.w, img.h)
     return png.box_resize(img, max(1, round(img.w * scale)), max(1, round(img.h * scale)))
@@ -368,7 +449,11 @@ SINGLES = [
     # `oveja.png` predates `AUTHORED_SOURCE_SIZES` exactly as `pato.png` and
     # `gallina.png` do (design.md §6) -- no entry there, and `fill='contour'`
     # matches the llama's own row since both are drawn-world props that stand
-    # beside the child's ink, not reward-coloured clue marks.
+    # beside the child's ink, not reward-coloured clue marks. Unlike the
+    # llama, this source's export carries an opaque near-white background
+    # instead of true transparency, hence its entry in `BACKGROUND_KEY_OUT`
+    # above -- `prepare()` keys that background out before this row ever sees
+    # the image.
     ('oveja.png',              'sector-sheep.png',          448, 'contour',    True),
 ]
 
