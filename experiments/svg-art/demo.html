@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=1024, initial-scale=1">
 <title>Cursiva — demo del pato perdido (SVG a mano)</title>
+<link rel="preload" href="./fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face {
     font-family: "Nunito";
-    src: url("../../client/public/fonts/nunito.woff2") format("woff2");
+    src: url("./fonts/nunito-latin.woff2") format("woff2");
     font-weight: 400 900;
-    font-display: swap;
+    font-display: block;
   }
   * { box-sizing: border-box; }
   html, body {
@@ -99,7 +100,7 @@
   }
 
   /* ---------- rescue ---------- */
-  .duck-rescued { position: absolute; left: 50%; top: 210px; width: 300px; margin-left: -150px; }
+  .duck-rescued { position: absolute; left: 50%; top: 190px; width: 280px; margin-left: -140px; }
   .star { position: absolute; width: 90px; opacity: 0; }
   .star1 { left: 250px; top: 236px; }
   .star2 { left: 670px; top: 200px; width: 110px; }
@@ -135,7 +136,7 @@
     <section id="screen-intro" class="screen active">
       <img class="bg" src="./assets/lagoon-background.svg" alt="">
       <img class="pulpito-intro" src="./assets/octopus-caretaker.svg" alt="Pulpito cuidador">
-      <div class="bubble">¡El pato se perdió! Seguí sus huellas.</div>
+      <div class="bubble">¡El pato se perdió!<br>Seguí sus huellas.</div>
       <button id="btn-play" class="btn btn-play">¡Jugar!</button>
     </section>
 
