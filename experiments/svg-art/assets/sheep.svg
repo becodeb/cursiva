@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Sheep, front view, fluffy wool with a dark face. -->
+
+  <!-- legs, behind the wool -->
+  <g stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M420,760 L400,900" fill="none"/>
+    <path d="M604,760 L624,900" fill="none"/>
+  </g>
+  <rect x="366" y="862" width="76" height="60" rx="18" fill="#1a1a1a"/>
+  <rect x="582" y="862" width="76" height="60" rx="18" fill="#1a1a1a"/>
+
+  <!-- wool, a smooth 9-lobe cloud silhouette -->
+  <path d="M512.0,120.0 C546.2,120.0 578.2,164.8 614.6,178.1 C651.0,191.3 704.3,177.6 730.5,199.5
+           C756.7,221.5 752.4,276.4 771.8,310.0 C791.2,343.6 840.9,367.3 846.8,401.0
+           C852.8,434.6 814.2,473.9 807.4,512.1 C800.7,550.3 823.5,600.4 806.4,630.0
+           C789.3,659.6 734.5,664.9 704.8,689.8 C675.1,714.7 660.4,767.8 628.3,779.5
+           C596.1,791.2 550.8,760.0 512.0,760.0 C473.2,760.0 427.9,791.2 395.7,779.5
+           C363.6,767.8 348.9,714.7 319.2,689.8 C289.5,664.9 234.7,659.6 217.6,630.0
+           C200.5,600.4 223.3,550.3 216.6,512.1 C209.8,473.9 171.2,434.6 177.2,401.0
+           C183.1,367.3 232.8,343.6 252.2,310.0 C271.6,276.4 267.3,221.5 293.5,199.5
+           C319.7,177.6 373.0,191.3 409.4,178.1 C445.8,164.8 477.8,120.0 512.0,120.0 Z"
+        fill="#fdfcf7" stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round"/>
+
+  <!-- ears -->
+  <ellipse cx="290" cy="470" rx="60" ry="96" transform="rotate(-24 290 470)" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="14"/>
+  <ellipse cx="734" cy="470" rx="60" ry="96" transform="rotate(24 734 470)" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="14"/>
+
+  <!-- face -->
+  <ellipse cx="512" cy="540" rx="196" ry="188" fill="#2a2a2a" stroke="#1a1a1a" stroke-width="20"/>
+  <circle cx="440" cy="512" r="34" fill="#fdfcf7"/>
+  <circle cx="584" cy="512" r="34" fill="#fdfcf7"/>
+  <circle cx="440" cy="512" r="18" fill="#1a1a1a"/>
+  <circle cx="584" cy="512" r="18" fill="#1a1a1a"/>
+  <circle cx="446" cy="504" r="6" fill="#fdfcf7"/>
+  <circle cx="590" cy="504" r="6" fill="#fdfcf7"/>
+  <path d="M488,600 L512,624 L536,600" fill="none" stroke="#fdfcf7" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

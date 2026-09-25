@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Dolphin, mid-leap, torpedo body built from thick tapered tubes. -->
+
+  <!-- tail fluke -->
+  <path d="M172,846 C 120,880 70,872 60,822 C 96,806 140,806 176,780
+           C 176,780 196,822 172,846 Z"
+        fill="#7d8ea3" stroke="#1a1a1a" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M232,858 C 216,916 172,940 130,918 C 148,882 176,852 196,818
+           C 196,818 254,822 232,858 Z"
+        fill="#7d8ea3" stroke="#1a1a1a" stroke-width="18" stroke-linejoin="round"/>
+
+  <!-- main body -->
+  <path d="M220,820 C 268,662 372,530 520,462 C 610,420 700,402 786,394"
+        fill="none" stroke="#1a1a1a" stroke-width="248" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M220,820 C 268,662 372,530 520,462 C 610,420 700,402 786,394"
+        fill="none" stroke="#7d8ea3" stroke-width="216" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- beak -->
+  <path d="M786,394 C 840,392 900,404 934,432" fill="none" stroke="#1a1a1a" stroke-width="148" stroke-linecap="round"/>
+  <path d="M786,394 C 840,392 900,404 934,432" fill="none" stroke="#7d8ea3" stroke-width="118" stroke-linecap="round"/>
+
+  <!-- belly -->
+  <path d="M258,800 C 310,672 400,566 520,516 C 590,486 660,470 726,460"
+        fill="none" stroke="#f2f1ea" stroke-width="80" stroke-linecap="round"/>
+
+  <!-- dorsal fin -->
+  <path d="M498,470 C 486,380 510,300 558,262 C 584,308 584,392 560,462
+           C 542,476 516,478 498,470 Z"
+        fill="#7d8ea3" stroke="#1a1a1a" stroke-width="18" stroke-linejoin="round"/>
+
+  <!-- pectoral fin -->
+  <path d="M566,560 C 538,614 500,646 452,650 C 460,602 494,566 540,548
+           C 552,546 560,552 566,560 Z"
+        fill="#7d8ea3" stroke="#1a1a1a" stroke-width="16" stroke-linejoin="round"/>
+
+  <!-- eye + smile -->
+  <circle cx="806" cy="366" r="20" fill="#1a1a1a"/>
+  <circle cx="800" cy="360" r="6" fill="#fdfcf7"/>
+  <path d="M760,330 C 776,318 798,316 814,324" fill="none" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/>
+  <path d="M792,412 C 830,432 878,432 918,414" fill="none" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>
+</svg>

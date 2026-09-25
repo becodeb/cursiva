@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Pulpito, zoo caretaker. Thick marker outline #1a1a1a, flat fills, no url() refs. -->
+
+  <!-- tentacles (drawn first, so the head/overalls overlap their base) -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M330,430 C 258,560 176,648 146,758 C 122,846 168,902 244,890" stroke="#1a1a1a" stroke-width="96"/>
+    <path d="M330,430 C 258,560 176,648 146,758 C 122,846 168,902 244,890" stroke="#f4711b" stroke-width="72"/>
+
+    <path d="M404,436 C 356,606 304,760 262,882 C 240,932 280,962 332,942" stroke="#1a1a1a" stroke-width="92"/>
+    <path d="M404,436 C 356,606 304,760 262,882 C 240,932 280,962 332,942" stroke="#f4711b" stroke-width="68"/>
+
+    <path d="M474,440 C 456,626 438,808 420,922 C 412,962 444,988 476,972" stroke="#1a1a1a" stroke-width="88"/>
+    <path d="M474,440 C 456,626 438,808 420,922 C 412,962 444,988 476,972" stroke="#f4711b" stroke-width="64"/>
+
+    <path d="M556,440 C 576,626 596,808 616,922 C 624,962 592,988 560,972" stroke="#1a1a1a" stroke-width="88"/>
+    <path d="M556,440 C 576,626 596,808 616,922 C 624,962 592,988 560,972" stroke="#f4711b" stroke-width="64"/>
+
+    <path d="M628,436 C 678,606 732,760 776,882 C 798,932 758,962 704,942" stroke="#1a1a1a" stroke-width="92"/>
+    <path d="M628,436 C 678,606 732,760 776,882 C 798,932 758,962 704,942" stroke="#f4711b" stroke-width="68"/>
+
+    <!-- waving tentacle, raised up beside the head -->
+    <path d="M690,420 C 792,388 856,320 852,220 C 850,166 812,132 762,138" stroke="#1a1a1a" stroke-width="94"/>
+    <path d="M690,420 C 792,388 856,320 852,220 C 850,166 812,132 762,138" stroke="#f4711b" stroke-width="70"/>
+  </g>
+
+  <!-- little motion lines by the waving tentacle -->
+  <g stroke="#1a1a1a" stroke-width="16" stroke-linecap="round">
+    <path d="M786,112 L764,66" fill="none"/>
+    <path d="M832,104 L828,56" fill="none"/>
+    <path d="M872,124 L888,82" fill="none"/>
+  </g>
+
+  <!-- head / mantle -->
+  <path d="M298,432 C 292,244 382,104 512,104 C 642,104 732,244 726,432
+           C 726,468 622,492 512,492 C 402,492 298,468 298,432 Z"
+        fill="#f4711b" stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round"/>
+
+  <!-- overalls bib -->
+  <path d="M398,460 L626,460 L650,628 C 650,664 598,684 512,684
+           C 426,684 374,664 374,628 Z"
+        fill="#efdcae" stroke="#1a1a1a" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M436,528 L588,528 L588,612 C 588,624 578,632 566,632 L458,632
+           C 446,632 436,624 436,612 Z"
+        fill="#5a8f5e" stroke="#1a1a1a" stroke-width="14" stroke-linejoin="round"/>
+  <!-- straps -->
+  <path d="M420,460 C 416,436 424,410 452,404" fill="none" stroke="#1a1a1a" stroke-width="26" stroke-linecap="round"/>
+  <path d="M604,460 C 608,436 600,410 572,404" fill="none" stroke="#1a1a1a" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="452" cy="404" r="12" fill="#e8b23a" stroke="#1a1a1a" stroke-width="8"/>
+  <circle cx="572" cy="404" r="12" fill="#e8b23a" stroke="#1a1a1a" stroke-width="8"/>
+
+  <!-- cap -->
+  <path d="M316,206 C 312,132 392,100 512,100 C 632,100 712,132 708,206
+           L 708,222 C 632,238 574,244 512,244 C 450,244 390,238 316,222 Z"
+        fill="#efdcae" stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round"/>
+  <path d="M304,192 C 304,192 402,222 512,222 C 622,222 720,192 720,192
+           L 722,228 C 722,228 624,258 512,258 C 400,258 302,228 302,228 Z"
+        fill="#5a8f5e" stroke="#1a1a1a" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M486,176 C 486,160 498,150 512,150 C 526,150 538,160 538,176
+           C 538,176 546,186 538,196 L 524,188 L 512,202 L 500,188 L 486,196
+           C 478,186 486,176 486,176 Z"
+        fill="#3f6b52" stroke="#1a1a1a" stroke-width="10" stroke-linejoin="round"/>
+
+  <!-- face -->
+  <circle cx="422" cy="368" r="56" fill="#fdfcf7" stroke="#1a1a1a" stroke-width="16"/>
+  <circle cx="602" cy="368" r="56" fill="#fdfcf7" stroke="#1a1a1a" stroke-width="16"/>
+  <circle cx="438" cy="380" r="29" fill="#1a1a1a"/>
+  <circle cx="618" cy="380" r="29" fill="#1a1a1a"/>
+  <circle cx="428" cy="368" r="10" fill="#fdfcf7"/>
+  <circle cx="608" cy="368" r="10" fill="#fdfcf7"/>
+  <path d="M386,312 C 398,296 418,292 434,300" fill="none" stroke="#1a1a1a" stroke-width="14" stroke-linecap="round"/>
+  <path d="M642,312 C 630,296 610,292 594,300" fill="none" stroke="#1a1a1a" stroke-width="14" stroke-linecap="round"/>
+  <path d="M470,442 C 488,462 536,462 554,442" fill="none" stroke="#1a1a1a" stroke-width="14" stroke-linecap="round"/>
+</svg>

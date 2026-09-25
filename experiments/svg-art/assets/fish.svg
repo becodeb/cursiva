@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Goldfish, side profile facing right. -->
+
+  <!-- tail fin -->
+  <path d="M390,520 C 300,452 210,430 140,456 C 186,500 186,500 176,520
+           C 186,540 186,540 140,584 C 210,610 300,588 390,520 Z"
+        fill="#f5941f" stroke="#1a1a1a" stroke-width="18" stroke-linejoin="round"/>
+
+  <!-- dorsal fin -->
+  <path d="M560,356 C 538,280 556,214 610,188 C 646,242 634,320 598,364 Z"
+        fill="#f5941f" stroke="#1a1a1a" stroke-width="18" stroke-linejoin="round"/>
+
+  <!-- bottom fin -->
+  <path d="M556,690 C 540,732 554,764 596,778 C 612,742 600,700 578,682 Z"
+        fill="#f5941f" stroke="#1a1a1a" stroke-width="16" stroke-linejoin="round"/>
+
+  <!-- body -->
+  <ellipse cx="580" cy="522" rx="212" ry="176" fill="#f5941f" stroke="#1a1a1a" stroke-width="20"/>
+
+  <!-- side fin -->
+  <path d="M520,610 C 490,650 480,690 500,724 C 540,706 560,668 556,626 Z"
+        fill="#f5941f" stroke="#1a1a1a" stroke-width="14" stroke-linejoin="round"/>
+
+  <!-- eye -->
+  <circle cx="708" cy="470" r="46" fill="#fdfcf7" stroke="#1a1a1a" stroke-width="14"/>
+  <circle cx="720" cy="470" r="24" fill="#1a1a1a"/>
+  <circle cx="710" cy="460" r="8" fill="#fdfcf7"/>
+
+  <!-- mouth -->
+  <path d="M770,548 C 786,556 786,572 770,580" fill="none" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M636,410 C 660,392 690,390 712,402" fill="none" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/>
+</svg>

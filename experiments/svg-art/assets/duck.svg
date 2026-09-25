@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Duck, side profile facing right, standing. -->
+  <path d="M246,522
+           C 224,438 258,372 332,332
+           C 384,292 462,272 522,266
+           C 540,214 602,182 664,212
+           C 704,232 724,264 702,298
+           L 826,362
+           L 702,428
+           C 690,464 658,472 636,460
+           C 668,524 690,586 680,656
+           C 672,708 656,748 624,772
+           C 552,806 410,806 348,772
+           C 306,748 286,706 288,656
+           C 246,636 224,592 236,558
+           Z"
+        fill="#ffd93d" stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round"/>
+
+  <!-- beak -->
+  <path d="M702,298 L826,362 L702,428 C 730,394 730,332 702,298 Z"
+        fill="#f5a623" stroke="#1a1a1a" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M714,340 C 738,352 738,372 714,384" fill="none" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- eye -->
+  <circle cx="612" cy="330" r="34" fill="#fdfcf7" stroke="#1a1a1a" stroke-width="12"/>
+  <circle cx="618" cy="330" r="17" fill="#1a1a1a"/>
+  <circle cx="612" cy="324" r="6" fill="#fdfcf7"/>
+  <path d="M566,290 C 584,270 610,266 630,276" fill="none" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- wing -->
+  <path d="M356,436 C 420,460 470,460 514,432" fill="none" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M340,520 C 420,548 486,546 528,510" fill="none" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>
+
+  <!-- feet -->
+  <g stroke="#1a1a1a" stroke-width="16" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M420,774 L410,850" fill="none"/>
+    <path d="M540,774 L540,850" fill="none"/>
+  </g>
+  <path d="M354,858 C 366,830 398,822 410,850 C 424,824 460,828 468,858
+           C 476,880 456,894 430,888 C 412,896 386,896 370,884 C 356,884 348,872 354,858 Z"
+        fill="#f5a623" stroke="#1a1a1a" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M486,858 C 498,830 528,822 540,850 C 554,824 590,828 598,858
+           C 606,880 586,894 560,888 C 542,896 516,896 500,884 C 486,884 480,872 486,858 Z"
+        fill="#f5a623" stroke="#1a1a1a" stroke-width="12" stroke-linejoin="round"/>
+</svg>

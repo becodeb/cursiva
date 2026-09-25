@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Hedgehog, side profile facing left. -->
+
+  <!-- legs -->
+  <g stroke="#1a1a1a" stroke-width="18" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M290,760 L280,860" fill="none"/>
+    <path d="M700,760 L712,860" fill="none"/>
+  </g>
+  <ellipse cx="266" cy="878" rx="46" ry="26" fill="#1a1a1a"/>
+  <ellipse cx="728" cy="878" rx="46" ry="26" fill="#1a1a1a"/>
+
+  <!-- body dome -->
+  <path d="M180,700
+           C 140,560 200,420 340,368
+           C 460,324 640,318 760,346
+           C 880,374 940,470 924,570
+           C 912,640 850,690 770,700
+           C 640,720 300,720 180,700 Z"
+        fill="#a97c50" stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round"/>
+
+  <!-- back spikes -->
+  <g fill="#a97c50" stroke="#1a1a1a" stroke-width="14" stroke-linejoin="round">
+    <path d="M330,368 L372,262 L408,372"/>
+    <path d="M420,346 L466,236 L500,350"/>
+    <path d="M512,336 L560,228 L594,338"/>
+    <path d="M606,338 L654,232 L688,344"/>
+    <path d="M698,352 L744,252 L776,360"/>
+  </g>
+  <path d="M330,368 C 460,324 640,318 760,346" fill="none" stroke="#1a1a1a" stroke-width="20" stroke-linecap="round"/>
+
+  <!-- face -->
+  <path d="M96,556 C 100,504 132,452 190,412 C 232,384 280,368 320,370
+           C 358,372 380,404 368,440
+           L 330,610 C 288,646 210,648 160,616
+           C 122,592 100,584 96,556 Z"
+        fill="#f3ddb8" stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round"/>
+  <circle cx="242" cy="486" r="24" fill="#1a1a1a"/>
+  <circle cx="234" cy="478" r="7" fill="#fdfcf7"/>
+  <circle cx="126" cy="536" r="26" fill="#1a1a1a"/>
+  <path d="M170,600 C 190,620 230,618 250,596" fill="none" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M320,392 C 300,368 268,362 244,376" fill="none" stroke="#1a1a1a" stroke-width="16" stroke-linecap="round" fill-opacity="0"/>
+  <ellipse cx="322" cy="380" rx="34" ry="26" fill="#a97c50" stroke="#1a1a1a" stroke-width="14"/>
+</svg>

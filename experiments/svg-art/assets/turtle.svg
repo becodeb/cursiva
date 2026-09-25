@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Turtle, side profile facing right. -->
+
+  <!-- legs -->
+  <g fill="#8bc34a" stroke="#1a1a1a" stroke-width="16" stroke-linejoin="round">
+    <path d="M240,610 C 200,640 176,680 186,724 C 226,728 260,706 268,664 C 272,638 260,618 240,610 Z"/>
+    <path d="M566,610 C 606,640 630,680 620,724 C 580,728 546,706 538,664 C 534,638 546,618 566,610 Z"/>
+    <path d="M270,540 C 250,590 226,626 190,644" fill="none" stroke-linecap="round"/>
+    <path d="M560,540 C 580,590 604,626 640,644" fill="none" stroke-linecap="round"/>
+  </g>
+  <g stroke="#1a1a1a" stroke-width="10" stroke-linecap="round">
+    <path d="M204,706 L192,732" fill="none"/>
+    <path d="M232,714 L228,742" fill="none"/>
+    <path d="M602,706 L614,732" fill="none"/>
+    <path d="M574,714 L578,742" fill="none"/>
+  </g>
+
+  <!-- tail -->
+  <path d="M198,556 C 156,554 128,568 118,592 C 148,606 182,600 202,578 Z"
+        fill="#8bc34a" stroke="#1a1a1a" stroke-width="14" stroke-linejoin="round"/>
+
+  <!-- neck -->
+  <path d="M600,538 C 650,518 700,480 748,450" fill="none" stroke="#1a1a1a" stroke-width="134" stroke-linecap="round"/>
+  <path d="M600,538 C 650,518 700,480 748,450" fill="none" stroke="#8bc34a" stroke-width="106" stroke-linecap="round"/>
+
+  <!-- shell -->
+  <path d="M200,540 C 200,436 282,374 424,374 C 566,374 648,436 648,540
+           C 648,602 566,624 424,624 C 282,624 200,602 200,540 Z"
+        fill="#8bc34a" stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round"/>
+  <path d="M238,540 C 238,458 310,410 424,410 C 538,410 610,458 610,540
+           C 610,586 538,602 424,602 C 310,602 238,586 238,540 Z"
+        fill="#2f7d32" stroke="#1a1a1a" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M424,410 L424,602" fill="none" stroke="#8bc34a" stroke-width="14"/>
+  <path d="M244,528 C 320,548 528,548 604,528" fill="none" stroke="#8bc34a" stroke-width="14"/>
+
+  <!-- head -->
+  <path d="M726,472 C 718,406 762,362 826,360 C 880,358 922,392 924,438
+           C 942,458 936,494 908,506
+           C 900,526 862,536 826,520
+           C 786,536 738,514 726,472 Z"
+        fill="#8bc34a" stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round"/>
+  <circle cx="856" cy="412" r="24" fill="#1a1a1a"/>
+  <circle cx="848" cy="404" r="7" fill="#fdfcf7"/>
+  <path d="M812,380 C 828,364 852,360 870,368" fill="none" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/>
+  <path d="M800,468 C 826,494 872,494 900,466" fill="none" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>
+  <path d="M840,486 C 848,502 862,504 872,492" fill="none" stroke="#e0574a" stroke-width="10" stroke-linecap="round"/>
+</svg>

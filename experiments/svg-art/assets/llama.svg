@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Llama, side profile facing right. -->
+
+  <!-- legs -->
+  <g stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M310,740 L290,900" fill="none"/>
+    <path d="M380,740 L370,900" fill="none"/>
+    <path d="M500,730 L520,900" fill="none"/>
+    <path d="M568,730 L588,900" fill="none"/>
+  </g>
+  <g stroke="#1a1a1a" stroke-width="14" fill="#f2ead9">
+    <rect x="258" y="884" width="66" height="42" rx="14"/>
+    <rect x="338" y="884" width="66" height="42" rx="14"/>
+    <rect x="488" y="884" width="66" height="42" rx="14"/>
+    <rect x="558" y="884" width="66" height="42" rx="14"/>
+  </g>
+
+  <!-- fluffy body, 6-lobe silhouette -->
+  <path d="M650,620
+           Q589,698 535,776
+           Q420,775 305,776
+           Q251,698 190,620
+           Q251,542 305,464
+           Q420,465 535,464
+           Q589,542 650,620 Z"
+        fill="#efe6d3" stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round"/>
+
+  <!-- neck -->
+  <path d="M560,520 C 596,446 626,364 660,296" fill="none" stroke="#1a1a1a" stroke-width="148" stroke-linecap="round"/>
+  <path d="M560,520 C 596,446 626,364 660,296" fill="none" stroke="#efe6d3" stroke-width="118" stroke-linecap="round"/>
+
+  <!-- head -->
+  <path d="M602,258
+           C 594,172 654,112 726,112
+           C 792,112 838,146 852,198
+           C 896,224 916,268 888,306
+           C 906,330 896,358 866,358
+           C 838,398 780,412 738,392
+           C 700,414 648,394 626,354
+           C 598,326 596,290 602,258 Z"
+        fill="#efe6d3" stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round"/>
+
+  <!-- muzzle patch -->
+  <path d="M812,214 C 862,220 902,246 894,288 C 908,312 894,342 862,346
+           C 840,368 802,364 786,338 C 764,306 776,254 812,214 Z"
+        fill="#d8b8ab" stroke="#1a1a1a" stroke-width="16" stroke-linejoin="round"/>
+  <ellipse cx="866" cy="290" rx="14" ry="10" fill="#1a1a1a"/>
+  <path d="M816,330 C 832,344 858,344 874,328" fill="none" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- ears -->
+  <path d="M632,140 C 614,88 630,44 664,40 C 690,38 700,72 690,110
+           C 682,140 654,158 632,140 Z"
+        fill="#efe6d3" stroke="#1a1a1a" stroke-width="16" stroke-linejoin="round"/>
+  <path d="M714,120 C 702,66 722,26 754,26 C 780,28 786,64 772,102
+           C 762,130 734,142 714,120 Z"
+        fill="#efe6d3" stroke="#1a1a1a" stroke-width="16" stroke-linejoin="round"/>
+
+  <!-- eye + brow -->
+  <circle cx="738" cy="244" r="18" fill="#1a1a1a"/>
+  <circle cx="734" cy="240" r="6" fill="#fdfcf7"/>
+  <path d="M700,206 C 716,192 742,190 758,200" fill="none" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/>
+
+  <!-- tail tuft -->
+  <path d="M196,556 C 156,540 138,500 158,466 C 182,440 220,452 228,486
+           C 240,510 224,544 196,556 Z"
+        fill="#efe6d3" stroke="#1a1a1a" stroke-width="16" stroke-linejoin="round"/>
+</svg>

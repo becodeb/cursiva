@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Monkey, front view, sitting. -->
+
+  <!-- tail, curling up behind the head -->
+  <path d="M660,700 C 800,700 880,620 880,500 C 880,400 820,330 730,320"
+        fill="none" stroke="#1a1a1a" stroke-width="76" stroke-linecap="round"/>
+  <path d="M660,700 C 800,700 880,620 880,500 C 880,400 820,330 730,320"
+        fill="none" stroke="#8a5a34" stroke-width="56" stroke-linecap="round"/>
+
+  <!-- legs -->
+  <g stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M430,860 L410,930" fill="none"/>
+    <path d="M594,860 L614,930" fill="none"/>
+  </g>
+  <ellipse cx="392" cy="946" rx="52" ry="30" fill="#8a5a34" stroke="#1a1a1a" stroke-width="14"/>
+  <ellipse cx="632" cy="946" rx="52" ry="30" fill="#8a5a34" stroke="#1a1a1a" stroke-width="14"/>
+
+  <!-- arms -->
+  <path d="M368,600 C 312,632 280,684 278,742" fill="none" stroke="#1a1a1a" stroke-width="74" stroke-linecap="round"/>
+  <path d="M368,600 C 312,632 280,684 278,742" fill="none" stroke="#8a5a34" stroke-width="54" stroke-linecap="round"/>
+  <path d="M656,600 C 712,632 744,684 746,742" fill="none" stroke="#1a1a1a" stroke-width="74" stroke-linecap="round"/>
+  <path d="M656,600 C 712,632 744,684 746,742" fill="none" stroke="#8a5a34" stroke-width="54" stroke-linecap="round"/>
+  <circle cx="272" cy="762" r="40" fill="#e8c9a0" stroke="#1a1a1a" stroke-width="16"/>
+  <circle cx="752" cy="762" r="40" fill="#e8c9a0" stroke="#1a1a1a" stroke-width="16"/>
+
+  <!-- body -->
+  <path d="M512,548 C 630,548 706,626 706,732 C 706,824 622,872 512,872
+           C 402,872 318,824 318,732 C 318,626 394,548 512,548 Z"
+        fill="#8a5a34" stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round"/>
+  <ellipse cx="512" cy="726" rx="132" ry="120" fill="#e8c9a0" stroke="#1a1a1a" stroke-width="16"/>
+
+  <!-- ears -->
+  <circle cx="304" cy="330" r="92" fill="#8a5a34" stroke="#1a1a1a" stroke-width="20"/>
+  <circle cx="720" cy="330" r="92" fill="#8a5a34" stroke="#1a1a1a" stroke-width="20"/>
+  <circle cx="304" cy="330" r="52" fill="#e8c9a0" stroke="#1a1a1a" stroke-width="12"/>
+  <circle cx="720" cy="330" r="52" fill="#e8c9a0" stroke="#1a1a1a" stroke-width="12"/>
+
+  <!-- head -->
+  <circle cx="512" cy="360" r="196" fill="#8a5a34" stroke="#1a1a1a" stroke-width="20"/>
+  <ellipse cx="512" cy="404" rx="148" ry="150" fill="#e8c9a0" stroke="#1a1a1a" stroke-width="18"/>
+
+  <!-- face -->
+  <circle cx="452" cy="378" r="32" fill="#fdfcf7" stroke="#1a1a1a" stroke-width="12"/>
+  <circle cx="576" cy="378" r="32" fill="#fdfcf7" stroke="#1a1a1a" stroke-width="12"/>
+  <circle cx="462" cy="386" r="16" fill="#1a1a1a"/>
+  <circle cx="586" cy="386" r="16" fill="#1a1a1a"/>
+  <circle cx="456" cy="378" r="5" fill="#fdfcf7"/>
+  <circle cx="580" cy="378" r="5" fill="#fdfcf7"/>
+  <ellipse cx="512" cy="438" rx="20" ry="14" fill="#1a1a1a"/>
+  <path d="M470,472 C 488,492 536,492 554,472" fill="none" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>
+</svg>

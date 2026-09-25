@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Bee, front view, round fuzzy body. -->
+
+  <!-- wings -->
+  <path d="M300,420 C 160,380 60,440 60,540 C 60,620 150,650 260,600
+           C 320,570 330,470 300,420 Z"
+        fill="#c7dbe6" stroke="#1a1a1a" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M724,420 C 864,380 964,440 964,540 C 964,620 874,650 764,600
+           C 704,570 694,470 724,420 Z"
+        fill="#c7dbe6" stroke="#1a1a1a" stroke-width="18" stroke-linejoin="round"/>
+  <path d="M150,500 C 190,470 230,470 262,500" fill="none" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>
+  <path d="M874,500 C 834,470 794,470 762,500" fill="none" stroke="#1a1a1a" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- antennae -->
+  <path d="M420,250 C 380,190 370,140 400,110" fill="none" stroke="#1a1a1a" stroke-width="14" stroke-linecap="round"/>
+  <path d="M604,250 C 644,190 654,140 624,110" fill="none" stroke="#1a1a1a" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="400" cy="102" r="24" fill="#d4b96a" stroke="#1a1a1a" stroke-width="12"/>
+  <circle cx="624" cy="102" r="24" fill="#d4b96a" stroke="#1a1a1a" stroke-width="12"/>
+
+  <!-- body -->
+  <path d="M512,220
+           C 400,220 300,320 280,460
+           C 260,560 260,660 300,730
+           C 340,800 420,830 512,830
+           C 604,830 684,800 724,730
+           C 764,660 764,560 744,460
+           C 724,320 624,220 512,220 Z"
+        fill="#d4b96a" stroke="#1a1a1a" stroke-width="20" stroke-linejoin="round"/>
+
+  <!-- stripes -->
+  <rect x="300" y="536" width="424" height="76" rx="38" fill="#1a1a1a"/>
+  <rect x="312" y="636" width="400" height="76" rx="38" fill="#1a1a1a"/>
+
+  <!-- legs -->
+  <g stroke="#1a1a1a" stroke-width="16" stroke-linecap="round">
+    <path d="M356,806 L336,850" fill="none"/>
+    <path d="M512,830 L512,872" fill="none"/>
+    <path d="M668,806 L688,850" fill="none"/>
+  </g>
+
+  <!-- face -->
+  <circle cx="440" cy="400" r="30" fill="#1a1a1a"/>
+  <circle cx="584" cy="400" r="30" fill="#1a1a1a"/>
+  <circle cx="430" cy="390" r="9" fill="#fdfcf7"/>
+  <circle cx="574" cy="390" r="9" fill="#fdfcf7"/>
+  <path d="M404,354 C 416,338 436,334 452,342" fill="none" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/>
+  <path d="M620,354 C 608,338 588,334 572,342" fill="none" stroke="#1a1a1a" stroke-width="10" stroke-linecap="round"/>
+  <path d="M470,452 C 488,472 536,472 554,452" fill="none" stroke="#1a1a1a" stroke-width="12" stroke-linecap="round"/>
+  <ellipse cx="380" cy="452" rx="30" ry="20" fill="#e3a9b8"/>
+  <ellipse cx="644" cy="452" rx="30" ry="20" fill="#e3a9b8"/>
+</svg>
