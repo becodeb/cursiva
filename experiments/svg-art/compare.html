@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cursiva — comparación de arte: PNG viejo vs SVG nuevo</title>
+<style>
+  body { margin: 0; background: #eef0e8; font-family: -apple-system, "Nunito", sans-serif; padding: 24px; }
+  h1 { font-size: 20px; }
+  p.note { color: #555; max-width: 760px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+  tr { background: #fff; }
+  tr:nth-child(even) { background: #fafafa; }
+  td, th { border-bottom: 1px solid #ddd; padding: 10px 14px; text-align: center; vertical-align: middle; }
+  th { text-align: left; background: #2f3a2c; color: #fff; }
+  .name { text-align: left; width: 220px; font-size: 14px; }
+  .cell { width: 220px; }
+  .cell img { width: 180px; height: 180px; object-fit: contain; background: #f4f4f0; border-radius: 8px; }
+  .bg-cell img { width: 320px; height: 213px; object-fit: cover; background: #f4f4f0; border-radius: 8px; }
+</style>
+</head>
+<body>
+  <h1>Cursiva — arte viejo (ChatGPT) vs arte nuevo (SVG a mano)</h1>
+  <p class="note">Cada fila compara el PNG embarcado en <code>client/public/art/</code>
+  contra el SVG nuevo de <code>experiments/svg-art/assets/</code>. Sin build, se abre directo.</p>
+
+  <table>
+    <tr><th class="name">Asset</th><th>PNG viejo</th><th>SVG nuevo</th></tr>
+
+    <tr><td class="name">Pulpito, cuidador</td>
+      <td class="cell"><img src="../../client/public/art/zoo-octopus-caretaker.png"></td>
+      <td class="cell"><img src="./assets/octopus-caretaker.svg"></td></tr>
+
+    <tr><td class="name">Pulpito, detective</td>
+      <td class="cell"><img src="../../client/public/art/carrier-octopus.png"></td>
+      <td class="cell"><img src="./assets/octopus-detective.svg"></td></tr>
+
+    <tr><td class="name">Pato</td>
+      <td class="cell"><img src="../../client/public/art/animal-pato.png"></td>
+      <td class="cell"><img src="./assets/duck.svg"></td></tr>
+
+    <tr><td class="name">Oveja</td>
+      <td class="cell"><img src="../../client/public/art/sector-sheep.png"></td>
+      <td class="cell"><img src="./assets/sheep.svg"></td></tr>
+
+    <tr><td class="name">Llama</td>
+      <td class="cell"><img src="../../client/public/art/sector-llama.png"></td>
+      <td class="cell"><img src="./assets/llama.svg"></td></tr>
+
+    <tr><td class="name">Víbora</td>
+      <td class="cell"><img src="../../client/public/art/sector-snake-medium.png"></td>
+      <td class="cell"><img src="./assets/snake.svg"></td></tr>
+
+    <tr><td class="name">Abeja</td>
+      <td class="cell"><img src="../../client/public/art/sector-bee.png"></td>
+      <td class="cell"><img src="./assets/bee.svg"></td></tr>
+
+    <tr><td class="name">Delfín</td>
+      <td class="cell"><img src="../../client/public/art/sector-dolphin.png"></td>
+      <td class="cell"><img src="./assets/dolphin.svg"></td></tr>
+
+    <tr><td class="name">Erizo</td>
+      <td class="cell"><img src="../../client/public/art/hedgehog-profile.png"></td>
+      <td class="cell"><img src="./assets/hedgehog.svg"></td></tr>
+
+    <tr><td class="name">Pez</td>
+      <td class="cell"><img src="../../client/public/art/animal-pez.png"></td>
+      <td class="cell"><img src="./assets/fish.svg"></td></tr>
+
+    <tr><td class="name">Tortuga</td>
+      <td class="cell"><img src="../../client/public/art/animal-tortuga.png"></td>
+      <td class="cell"><img src="./assets/turtle.svg"></td></tr>
+
+    <tr><td class="name">Mono <em>(placeholder gris en el original)</em></td>
+      <td class="cell"><img src="../../client/public/art/animal-mono.png"></td>
+      <td class="cell"><img src="./assets/monkey.svg"></td></tr>
+
+    <tr><td class="name">Huella pulpo</td>
+      <td class="cell"><img src="../../client/public/art/zoo-octopus-print.png"></td>
+      <td class="cell"><img src="./assets/footprint-octopus.svg"></td></tr>
+
+    <tr><td class="name">Huella palmeada</td>
+      <td class="cell"><img src="../../client/public/art/clue-webfoot-earned.png"></td>
+      <td class="cell"><img src="./assets/footprint-webbed.svg"></td></tr>
+
+    <tr><td class="name">Pluma</td>
+      <td class="cell"><img src="../../client/public/art/clue-feather-earned.png"></td>
+      <td class="cell"><img src="./assets/feather.svg"></td></tr>
+
+    <tr><td class="name">Estrella</td>
+      <td class="cell"><img src="../../client/public/art/zoo-star.png"></td>
+      <td class="cell"><img src="./assets/star.svg"></td></tr>
+
+    <tr><td class="name">Fondo laguna</td>
+      <td class="bg-cell"><img src="../../client/public/art/sector-lagoon-background.png"></td>
+      <td class="bg-cell"><img src="./assets/lagoon-background.svg"></td></tr>
+
+    <tr><td class="name">Fondo bosque</td>
+      <td class="bg-cell"><img src="../../client/public/art/sector-forest-background.png"></td>
+      <td class="bg-cell"><img src="./assets/forest-background.svg"></td></tr>
+
+    <tr><td class="name">Fondo pecera</td>
+      <td class="bg-cell"><img src="../../client/public/art/sector-aquarium-background.png"></td>
+      <td class="bg-cell"><img src="./assets/aquarium-background.svg"></td></tr>
+  </table>
+</body>
+</html>

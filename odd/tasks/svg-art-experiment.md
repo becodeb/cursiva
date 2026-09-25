@@ -39,7 +39,7 @@ shape.
 
 - [x] T1 — Characters: Pulpito + 10 animals as SVG, with rendered previews reviewed visually.
 - [x] T2 — Footprints, clues and three backgrounds as SVG.
-- [ ] T3 — `compare.html` with old vs new side by side, plus a captured screenshot.
+- [x] T3 — `compare.html` with old vs new side by side, plus a captured screenshot.
 - [ ] T4 — `demo.html`: intro, one traceable trail, rescue closing, with screenshots at 1024×768.
 
 ## Checks
@@ -125,6 +125,19 @@ Honest verdicts:
 - forest-background: similar-to-better — canopy+trunks+sky-gap top edge and
   a flat grass field; the bottom tufts read as a simple zig-zag rather than
   grass blades.
-- aquarium-background: better — glass bezel, rock/kelp bottom edge and a
-  small treasure chest, flat water band throughout (the source PNG has a
-  visible surface-ripple texture crossing into the flat band).
+- aquarium-background: worse on charm, better on the flat-band rule — seen
+  side by side in `renders/compare.png` the source PNG is a much richer
+  decorative tank scene (an ornate arch, columns, plants) than this flat
+  glass-bezel-and-rocks version; what the new one has going for it is that
+  the source's ripple/plant texture visibly crosses into the middle band,
+  which `docs/09` §9's background rule says should stay one flat colour.
+
+### T3 — compare.html (done)
+
+`experiments/svg-art/compare.html`, a plain table, one row per asset, old
+PNG (`../../client/public/art/...`) next to the new SVG. Captured full-page
+at `renders/compare.png` (1100x4600) and read back row by row; confirmed
+all 19 `client/public/art/` filenames referenced actually exist before
+capturing. Seeing everything side by side changed one verdict above
+(aquarium-background) from "better" to a more honest mixed call — the old
+PNG's decorative richness only shows up next to the new flat one.
