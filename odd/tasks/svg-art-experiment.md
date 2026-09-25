@@ -205,3 +205,16 @@ two-toe silhouette.
 - Could not do: a literal side-by-side "webbed foot" read for
   `footprint-webbed.svg` at clue scale — see the honest verdicts under T2
   and T4. Everything else in scope (T1-T4) is done.
+
+### Parent review (2026-09-25)
+
+The writer's verdicts are too generous. Seen side by side with the PNGs:
+worse — sheep (hexagon with a black face), llama (hexagon body), dolphin
+(reads as a banana or an eel), duck (reads as a chick), hedgehog (stick legs),
+lagoon and forest backgrounds (stick reeds, flat blobs); better — monkey (it
+replaces a placeholder), star, footprint-octopus; similar — the octopus pair,
+fish, turtle, bee. The demo itself works end to end.
+
+Next step: the user's decision (a second pass on the weakest assets, or SVG
+only for UI, clues and animated pieces while keeping the PNGs for characters
+and backgrounds).
