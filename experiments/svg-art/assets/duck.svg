@@ -1,48 +1,43 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 368 420" width="368" height="420">
-  <!-- Duckling. The body silhouette (head, tuft, body, tail) is painted twice:
-       a wide dark stroke first — the marker outline of the whole union — and
-       the flat fill on top, so the head and body share one outline with no
-       inner seam. Beak, feet, eye and wing are drawn after with their own,
-       thinner outlines. -->
+  <!-- Duckling in profile, facing right. Marker style: one outline weight,
+       flat fills, nothing else. The silhouette (tuft, head, body) is painted
+       as a wide dark stroke first and filled on top, so it reads as a single
+       outlined shape with no inner seam. -->
 
-  <!-- Feet sit behind the body. Three rounded toes each, pointing outward. -->
-  <g stroke="#1a1a1a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="#ff8a1f">
-    <path d="M136 330 L136 376 C118 378 100 386 92 398 C100 406 110 402 114 406 C120 414 132 410 136 406 C142 414 156 412 160 404 C168 404 172 396 166 388 C160 382 154 378 150 376 L150 330 Z"/>
-    <path d="M222 330 L222 378 C218 380 208 384 202 390 C196 398 202 406 210 406 C214 414 228 416 234 408 C238 414 252 414 256 406 C262 408 272 404 272 398 C264 386 248 380 236 378 L236 330 Z"/>
+  <!-- Legs and feet, in profile: each foot points the way the duck faces. -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M146 330 L146 370 M226 330 L226 370" stroke="#1a1a1a" stroke-width="34"/>
+    <path d="M146 330 L146 370 M226 330 L226 370" stroke="#ff8a1f" stroke-width="16"/>
+    <g fill="#ff8a1f" stroke="#1a1a1a" stroke-width="9">
+      <path d="M130 374 C150 368 178 368 192 374 C198 378 196 384 190 384 C192 390 184 392 180 388 C176 394 168 394 166 388 L136 388 C126 388 124 378 130 374 Z"/>
+      <path d="M210 374 C230 368 258 368 272 374 C278 378 276 384 270 384 C272 390 264 392 260 388 C256 394 248 394 246 388 L216 388 C206 388 204 378 210 374 Z"/>
+    </g>
   </g>
+
+  <!-- Beak: drawn BEHIND the head so its base disappears under the face
+       outline, the way a beak grows out of a head. Closed, one mouth line,
+       tip slightly turned up. -->
+  <path d="M262 112 C290 96 326 96 346 106 C360 114 360 132 350 140 C334 156 296 160 262 154 Z"
+        fill="#ff8a1f" stroke="#1a1a1a" stroke-width="9" stroke-linejoin="round"/>
 
   <g stroke="#1a1a1a" stroke-width="18" stroke-linejoin="round" fill="#1a1a1a">
-    <!-- tuft: three flame curls -->
-    <path d="M196 60 C194 42 200 26 214 16 C210 30 214 40 222 46 C222 30 232 18 246 14 C240 26 240 38 246 48 C252 40 262 36 272 38 C264 44 262 54 264 64 Z"/>
-    <!-- body with a two-point tail lifted up and left -->
-    <path d="M190 186 C150 206 112 214 80 208 C66 206 52 196 44 186 C40 196 42 204 46 210 C36 206 26 198 18 196 C12 214 20 244 34 272 C56 318 110 344 180 344 C256 344 304 310 304 262 C304 226 282 200 254 188 Z"/>
-    <ellipse cx="226" cy="120" rx="80" ry="78"/>
+    <path d="M204 60 C200 40 210 26 226 20 C222 32 226 44 234 50 C236 36 248 28 262 28 C254 40 254 52 258 62 Z"/>
+    <path d="M190 186 C152 206 112 212 80 204 C60 199 40 186 18 172 C12 204 18 244 36 274 C58 318 110 342 182 342 C258 342 304 308 304 262 C304 226 282 200 254 188 Z"/>
+    <circle cx="226" cy="120" r="78"/>
   </g>
-  <g stroke="none" fill="#ffd21f">
-    <path d="M196 60 C194 42 200 26 214 16 C210 30 214 40 222 46 C222 30 232 18 246 14 C240 26 240 38 246 48 C252 40 262 36 272 38 C264 44 262 54 264 64 Z"/>
-    <path d="M190 186 C150 206 112 214 80 208 C66 206 52 196 44 186 C40 196 42 204 46 210 C36 206 26 198 18 196 C12 214 20 244 34 272 C56 318 110 344 180 344 C256 344 304 310 304 262 C304 226 282 200 254 188 Z"/>
-    <ellipse cx="226" cy="120" rx="80" ry="78"/>
-    <!-- one flat shade band along the belly, inside the silhouette -->
-    <path fill="#f4b400" d="M42 282 C70 318 118 332 180 332 C246 332 288 304 294 264 C298 302 262 336 180 336 C112 336 64 316 42 282 Z"/>
+  <g fill="#ffd21f">
+    <path d="M204 60 C200 40 210 26 226 20 C222 32 226 44 234 50 C236 36 248 28 262 28 C254 40 254 52 258 62 Z"/>
+    <path d="M190 186 C152 206 112 212 80 204 C60 199 40 186 18 172 C12 204 18 244 36 274 C58 318 110 342 182 342 C258 342 304 308 304 262 C304 226 282 200 254 188 Z"/>
+    <circle cx="226" cy="120" r="78"/>
   </g>
+  <path d="M304 131 C322 134 340 131 355 124" fill="none" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
 
-  <!-- Beak: the lower jaw hangs open under the upper one, with a pink mouth -->
-  <g stroke="#1a1a1a" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
-    <path fill="#ff8a1f" d="M272 146 C268 160 274 174 288 180 C306 186 326 176 334 160 C318 156 294 152 272 146 Z"/>
-    <path fill="#f0677a" stroke="none" d="M284 158 C298 161 314 162 324 163 C316 174 300 178 290 171 Z"/>
-    <path fill="#ff8a1f" d="M268 118 C288 108 308 114 322 122 C340 120 360 124 360 136 C358 150 336 152 314 152 C298 152 284 150 272 146 C264 138 264 126 268 118 Z"/>
-    <path fill="none" stroke-width="6" d="M304 131 C307 129 311 129 314 131"/>
-  </g>
+  <!-- Eye: one big dot with one shine. -->
+  <ellipse cx="250" cy="110" rx="14" ry="19" fill="#1a1a1a"/>
+  <circle cx="245" cy="102" r="5" fill="#ffffff"/>
 
-  <!-- Eye: white, big pupil looking forward, one shine dot; a small brow -->
-  <ellipse cx="240" cy="114" rx="17" ry="24" fill="#ffffff" stroke="#1a1a1a" stroke-width="7"/>
-  <ellipse cx="246" cy="118" rx="11" ry="16" fill="#1a1a1a"/>
-  <ellipse cx="242" cy="110" rx="4" ry="5.5" fill="#ffffff"/>
-  <path d="M220 80 C228 72 242 72 250 78" fill="none" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
-
-  <!-- Wing: tucked on the side, the feather scallops point back to the tail -->
-  <path fill="#ffd21f" stroke="#1a1a1a" stroke-width="8" stroke-linejoin="round"
-        d="M58 250 C92 234 156 236 198 254 C224 266 230 292 216 310 C204 326 176 332 150 324 C136 332 112 330 106 316 C88 320 72 310 76 296 C58 292 50 276 62 268 C48 262 48 252 58 250 Z"/>
-  <path fill="none" stroke="#1a1a1a" stroke-width="6" stroke-linecap="round"
-        d="M100 284 C126 276 158 280 182 296"/>
+  <!-- Wing: a single rounded shape that tapers back toward the tail. -->
+  <path d="M216 282 C216 250 172 238 132 248 C106 254 88 262 64 254 C76 292 112 320 162 322 C198 324 216 306 216 282 Z"
+        fill="#ffd21f" stroke="#1a1a1a" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M112 288 C134 296 158 296 182 286" fill="none" stroke="#1a1a1a" stroke-width="7" stroke-linecap="round"/>
 </svg>
