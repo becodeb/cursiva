@@ -191,3 +191,17 @@ corridor are legible as trail marks but (like `footprint-webbed.svg`
 itself, noted under T2) don't read as distinctly "webbed" at this size - a
 plausible next iteration would enlarge them or simplify to a bolder
 two-toe silhouette.
+
+## Final checks
+
+- Every SVG opened cleanly in Chromium across all render/review passes (no
+  broken-image icons, no console parse errors) at 24px, 96px, 512px and in
+  the 1024x768 demo.
+- `npm test` (client vitest): 87 test files, 2143 tests, all passed, after
+  every commit on this branch.
+- `client/` and `art-source/` have zero diff against the branch point
+  (`git diff --stat a1b1eed..HEAD -- client/ art-source/` is empty):
+  confirmed the app itself was never touched.
+- Could not do: a literal side-by-side "webbed foot" read for
+  `footprint-webbed.svg` at clue scale — see the honest verdicts under T2
+  and T4. Everything else in scope (T1-T4) is done.
