@@ -38,7 +38,7 @@ shape.
 ## Tasks
 
 - [x] T1 — Characters: Pulpito + 10 animals as SVG, with rendered previews reviewed visually.
-- [ ] T2 — Footprints, clues and three backgrounds as SVG.
+- [x] T2 — Footprints, clues and three backgrounds as SVG.
 - [ ] T3 — `compare.html` with old vs new side by side, plus a captured screenshot.
 - [ ] T4 — `demo.html`: intro, one traceable trail, rescue closing, with screenshots at 1024×768.
 
@@ -98,3 +98,33 @@ Honest verdicts, old PNG vs new SVG:
   PNG's outline is navy (the same §4.2 defect the octopus has).
 - monkey: better — the source `mono.png` is a literal grey placeholder block
   with the word "MONO" (`docs/18` A6); this is a real character.
+
+### T2 — clues and backgrounds (done)
+
+Drawn: `footprint-octopus.svg` (fill-rule evenodd holes, no mask needed),
+`footprint-webbed.svg`, `feather.svg`, `star.svg`, `lagoon-background.svg`,
+`forest-background.svg`, `aquarium-background.svg` (1536×1024, opaque, flat
+middle band with edge-only decoration per `docs/09` §9's background
+variant). Reviewed in `renders/review-c.png` (clues, 512px + 14-up strip +
+24px) and `renders/review-d.png` / `review-e.png` (backgrounds at 768×512).
+
+Honest verdicts:
+- footprint-octopus: better — clean 3-bubble mark, reads at 24px, and the
+  source PNG has no colour-state pair to compare against structurally.
+- footprint-webbed: similar — reads as a stylised paw/blackberry cluster
+  rather than a literal 3-toe webbed print; the source PNG (a navy-outlined
+  crown shape) is equally abstract, so this is a lateral move, not a
+  regression.
+- feather: similar — a plainer single-tone feather than the source's grey
+  shading, but shape and "points up" rule both hold.
+- star: better — hand-irregular points read as marker-drawn, no stray hue.
+- lagoon-background: better — flat single-colour water band with edge-only
+  reed/bush clumps and an organic (non-straight) transition, matching
+  `docs/09` §9's background rule; the source PNG's middle band is flat too
+  but the new one is deliberately built to keep it that way.
+- forest-background: similar-to-better — canopy+trunks+sky-gap top edge and
+  a flat grass field; the bottom tufts read as a simple zig-zag rather than
+  grass blades.
+- aquarium-background: better — glass bezel, rock/kelp bottom edge and a
+  small treasure chest, flat water band throughout (the source PNG has a
+  visible surface-ripple texture crossing into the flat band).

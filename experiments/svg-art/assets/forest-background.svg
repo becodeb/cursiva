@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024">
+  <!-- Forest background. Flat grass field; canopy along the top edge (with
+       trunks and sky peeking through gaps), grass tufts along the bottom. -->
+  <rect x="0" y="0" width="1536" height="1024" fill="#8fae74"/>
+  <rect x="0" y="0" width="1536" height="210" fill="#d9e6ea"/>
+
+  <g>
+    <g transform="translate(80,120) scale(1.1)">
+      <rect x="-18" y="-20" width="36" height="100" fill="#8a5a34" stroke="#1a1a1a" stroke-width="12"/>
+      <path d="M-6,-20 L-6,70" stroke="#1a1a1a" stroke-width="6" fill="none"/>
+      <path d="M-110,-70 Q-80,-140 0,-110 Q50,-150 100,-90 Q120,-60 90,-20 Q40,10 0,-15 Q-60,15 -110,-20 Q-130,-45 -110,-70 Z" fill="#4f6b4c" stroke="#1a1a1a" stroke-width="14" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(310,140) scale(0.9)">
+      <rect x="-16" y="-10" width="32" height="90" fill="#8a5a34" stroke="#1a1a1a" stroke-width="12"/>
+      <path d="M-100,-70 Q-70,-140 0,-100 Q40,-150 100,-90 Q120,-60 90,-20 Q40,10 0,-15 Q-60,15 -100,-20 Q-120,-45 -100,-70 Z" fill="#5f7a5a" stroke="#1a1a1a" stroke-width="14" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(560,112) scale(1.25)">
+      <rect x="-20" y="-24" width="40" height="110" fill="#8a5a34" stroke="#1a1a1a" stroke-width="12"/>
+      <path d="M-8,-24 L-8,80" stroke="#1a1a1a" stroke-width="6" fill="none"/>
+      <path d="M-110,-70 Q-80,-140 0,-110 Q50,-150 100,-90 Q120,-60 90,-20 Q40,10 0,-15 Q-60,15 -110,-20 Q-130,-45 -110,-70 Z" fill="#4f6b4c" stroke="#1a1a1a" stroke-width="14" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(820,132) scale(1.0)">
+      <rect x="-16" y="-14" width="32" height="90" fill="#8a5a34" stroke="#1a1a1a" stroke-width="12"/>
+      <path d="M-100,-70 Q-70,-140 0,-100 Q40,-150 100,-90 Q120,-60 90,-20 Q40,10 0,-15 Q-60,15 -100,-20 Q-120,-45 -100,-70 Z" fill="#5f7a5a" stroke="#1a1a1a" stroke-width="14" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(1060,108) scale(1.3)">
+      <rect x="-20" y="-26" width="40" height="112" fill="#8a5a34" stroke="#1a1a1a" stroke-width="12"/>
+      <path d="M-8,-26 L-8,84" stroke="#1a1a1a" stroke-width="6" fill="none"/>
+      <path d="M-110,-70 Q-80,-140 0,-110 Q50,-150 100,-90 Q120,-60 90,-20 Q40,10 0,-15 Q-60,15 -110,-20 Q-130,-45 -110,-70 Z" fill="#4f6b4c" stroke="#1a1a1a" stroke-width="14" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(1300,138) scale(0.95)">
+      <rect x="-16" y="-10" width="32" height="88" fill="#8a5a34" stroke="#1a1a1a" stroke-width="12"/>
+      <path d="M-100,-70 Q-70,-140 0,-100 Q40,-150 100,-90 Q120,-60 90,-20 Q40,10 0,-15 Q-60,15 -100,-20 Q-120,-45 -100,-70 Z" fill="#5f7a5a" stroke="#1a1a1a" stroke-width="14" stroke-linejoin="round"/>
+    </g>
+    <g transform="translate(1490,116) scale(1.1)">
+      <rect x="-18" y="-20" width="36" height="100" fill="#8a5a34" stroke="#1a1a1a" stroke-width="12"/>
+      <path d="M-110,-70 Q-80,-140 0,-110 Q50,-150 100,-90 Q120,-60 90,-20 Q40,10 0,-15 Q-60,15 -110,-20 Q-130,-45 -110,-70 Z" fill="#4f6b4c" stroke="#1a1a1a" stroke-width="14" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <!-- ground tufts along the bottom edge -->
+  <g fill="#749a5c" stroke="#1a1a1a" stroke-width="10" stroke-linejoin="round">
+    <path d="M40,1024 L60,930 L80,1000 L100,924 L120,1024 Z"/>
+    <path d="M220,1024 L244,946 L266,1010 L286,940 L308,1024 Z"/>
+    <path d="M420,1024 L440,938 L460,1004 L482,932 L504,1024 Z"/>
+    <path d="M620,1024 L642,948 L664,1012 L686,942 L706,1024 Z"/>
+    <path d="M820,1024 L842,936 L864,1002 L884,930 L906,1024 Z"/>
+    <path d="M1020,1024 L1042,946 L1064,1010 L1086,940 L1106,1024 Z"/>
+    <path d="M1220,1024 L1242,938 L1264,1004 L1286,932 L1308,1024 Z"/>
+    <path d="M1420,1024 L1442,948 L1464,1012 L1486,942 L1506,1024 Z"/>
+  </g>
+</svg>

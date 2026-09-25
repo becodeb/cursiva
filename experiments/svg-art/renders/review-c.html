@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body{margin:0;background:#eee;font-family:sans-serif;padding:16px}
+  .row{display:flex;align-items:center;gap:14px;background:#fff;margin-bottom:10px;padding:10px;border-radius:8px}
+  .row .name{width:170px;font-size:13px}
+  .big{width:150px;height:150px;background:#fff}
+  .strip{display:flex;background:#333;padding:4px;gap:2px}
+  .strip img{width:28px;height:28px}
+</style></head>
+<body>
+  <script>
+  const clues = ["footprint-octopus","footprint-webbed","feather","star"];
+  let html = "";
+  for (const name of clues) {
+    html += `<div class="row"><div class="name">${name}</div>
+      <img class="big" src="../assets/${name}.svg">
+      <div class="strip">${Array(14).fill(0).map(()=>`<img src="../assets/${name}.svg">`).join('')}</div>
+    </div>`;
+  }
+  document.write(html);
+  </script>
+</body></html>

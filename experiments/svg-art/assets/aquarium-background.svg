@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024">
+  <!-- Aquarium background. Flat glass-tank water; a dark bezel along the top
+       edge, sand/rocks/kelp along the bottom edge. -->
+  <rect x="0" y="0" width="1536" height="1024" fill="#9fbecb"/>
+
+  <rect x="0" y="0" width="1536" height="34" fill="#2a2a2a"/>
+  <path d="M0,50 Q120,20 240,50 Q360,80 480,50 Q600,20 720,50 Q840,80 960,50
+           Q1080,20 1200,50 Q1320,80 1440,50 Q1500,36 1536,44"
+        fill="none" stroke="#d7e6ec" stroke-width="10" stroke-linecap="round"/>
+
+  <rect x="0" y="992" width="1536" height="32" fill="#d8cbb0"/>
+
+  <g stroke="#1a1a1a" stroke-width="12" stroke-linejoin="round">
+    <path transform="translate(90,1000) scale(1.2)" d="M-70,20 Q-90,-30 -40,-40 Q0,-60 40,-30 Q80,-20 60,20 Q20,40 -20,35 Q-50,40 -70,20 Z" fill="#9aa0a6"/>
+    <path transform="translate(280,1006) scale(0.9)" d="M-70,20 Q-90,-30 -40,-40 Q0,-60 40,-30 Q80,-20 60,20 Q20,40 -20,35 Q-50,40 -70,20 Z" fill="#b3b8bd"/>
+    <path transform="translate(1000,1004) scale(1.0)" d="M-70,20 Q-90,-30 -40,-40 Q0,-60 40,-30 Q80,-20 60,20 Q20,40 -20,35 Q-50,40 -70,20 Z" fill="#9aa0a6"/>
+    <path transform="translate(1220,998) scale(1.15)" d="M-70,20 Q-90,-30 -40,-40 Q0,-60 40,-30 Q80,-20 60,20 Q20,40 -20,35 Q-50,40 -70,20 Z" fill="#b3b8bd"/>
+    <path transform="translate(1420,1006) scale(0.85)" d="M-70,20 Q-90,-30 -40,-40 Q0,-60 40,-30 Q80,-20 60,20 Q20,40 -20,35 Q-50,40 -70,20 Z" fill="#9aa0a6"/>
+  </g>
+
+  <g fill="none" stroke="#3f7d5c" stroke-width="20" stroke-linecap="round">
+    <path d="M170,1000 C 150,930 190,880 168,820"/>
+    <path d="M210,1000 C 232,930 196,880 220,824"/>
+    <path d="M1330,1000 C 1310,930 1350,880 1328,820"/>
+    <path d="M1370,1000 C 1392,930 1356,880 1380,824"/>
+  </g>
+
+  <!-- treasure chest -->
+  <g transform="translate(620,1000)">
+    <path d="M-110,-10 L-110,-90 Q0,-140 110,-90 L110,-10 Z" fill="#6b4a2f" stroke="#1a1a1a" stroke-width="16" stroke-linejoin="round"/>
+    <rect x="-110" y="-10" width="220" height="70" fill="#5a3d27" stroke="#1a1a1a" stroke-width="16"/>
+    <rect x="-110" y="-46" width="220" height="22" fill="#d8b45a" stroke="#1a1a1a" stroke-width="10"/>
+    <rect x="-24" y="-38" width="48" height="40" rx="8" fill="#d8b45a" stroke="#1a1a1a" stroke-width="10"/>
+    <circle cx="0" cy="-20" r="8" fill="#1a1a1a"/>
+  </g>
+</svg>

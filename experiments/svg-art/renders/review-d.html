@@ -1,0 +1,17 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+  body{margin:0;background:#eee;font-family:sans-serif;padding:10px}
+  .row{background:#fff;margin-bottom:10px;padding:6px;border-radius:8px}
+  .row .name{font-size:13px;padding:4px}
+  img{width:768px;height:512px;display:block}
+</style></head>
+<body>
+  <script>
+  const bgs = ["lagoon-background","forest-background","aquarium-background"];
+  let html = "";
+  for (const name of bgs) {
+    html += `<div class="row"><div class="name">${name}</div><img src="../assets/${name}.svg"></div>`;
+  }
+  document.write(html);
+  </script>
+</body></html>
