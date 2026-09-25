@@ -218,3 +218,32 @@ fish, turtle, bee. The demo itself works end to end.
 Next step: the user's decision (a second pass on the weakest assets, or SVG
 only for UI, clues and animated pieces while keeping the PNGs for characters
 and backgrounds).
+
+### Demo polish
+
+Redrew every asset the demo uses except the duck through
+`tools/handdraw.py` (geometry in the new `tools/handdraw_assets.py`):
+the Pulpito caretaker (cap with a paw badge and brim, cream apron with a
+green pocket, one arm waving) and detective (holding a round magnifier,
+the tentacle wrapped round the handle), both with 8 tapered tentacles
+whose tips curl; a webbed duck footprint (fan with round toe tips, flat
+dark grey, no outline); a chunky rounded gold star; and the lagoon
+background (sky strip, far bushes and bank with cattails at the top, one
+flat water colour `#9ccac1` in the middle, near shore with reeds, lily
+pads, a flower and pebbles at the bottom). The generator gained per-layer
+options (fill opacity, outline colour, fill wobble), a flat `plain` layer
+and multi-asset runs; `duck.svg` regenerates byte-identical.
+
+`demo.html`: the intro bubble moved next to the Pulpito with its tail
+pointing at him, the level Pulpito stands above the corridor start
+instead of covering it, the rescue stars moved off the far bank. Logic
+and Spanish copy unchanged. Walkthrough (`tools/verify-demo.js`) passes;
+captures in `renders/demo-1-intro.png`, `demo-3-level-tracing.png`,
+`demo-4-rescue.png`; asset side-by-side in `renders/demo-assets-check.html`.
+
+Commits: `6dd3612` (generator + assets), and the demo/captures commit
+that carries this section.
+
+Still weak: the duck (unchanged, by instruction) is now the least
+polished thing on screen; the reeds are stiff compared to the tentacles;
+the intro's right half is empty water.

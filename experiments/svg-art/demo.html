@@ -42,24 +42,25 @@
     position: absolute; left: 90px; bottom: 60px; width: 260px;
   }
   .bubble {
-    position: absolute; left: 330px; top: 130px; width: 430px;
+    position: absolute; left: 360px; top: 340px; width: 420px;
     background: #fdfcf7; border: 6px solid #1a1a1a; border-radius: 26px;
     padding: 22px 26px; font-size: 30px; font-weight: 800; color: #1a1a1a;
     line-height: 1.25;
   }
+  /* the tail points left, at the Pulpito */
   .bubble::after {
-    content: ""; position: absolute; left: 60px; bottom: -34px;
+    content: ""; position: absolute; left: -30px; top: 52px;
     width: 0; height: 0;
-    border: 20px solid transparent;
-    border-top-color: #1a1a1a;
-    border-bottom: 0;
+    border: 22px solid transparent;
+    border-right-color: #1a1a1a;
+    border-left: 0;
   }
   .bubble::before {
-    content: ""; position: absolute; left: 66px; bottom: -24px;
+    content: ""; position: absolute; left: -15px; top: 59px;
     width: 0; height: 0; z-index: 1;
-    border: 14px solid transparent;
-    border-top-color: #fdfcf7;
-    border-bottom: 0;
+    border: 15px solid transparent;
+    border-right-color: #fdfcf7;
+    border-left: 0;
   }
   .btn {
     font-family: inherit; font-weight: 900; font-size: 28px;
@@ -100,8 +101,8 @@
   /* ---------- rescue ---------- */
   .duck-rescued { position: absolute; left: 50%; top: 210px; width: 300px; margin-left: -150px; }
   .star { position: absolute; width: 90px; opacity: 0; }
-  .star1 { left: 300px; top: 150px; }
-  .star2 { left: 620px; top: 170px; }
+  .star1 { left: 250px; top: 236px; }
+  .star2 { left: 670px; top: 200px; width: 110px; }
   .rescue-text {
     position: absolute; left: 0; right: 0; top: 540px; text-align: center;
     font-size: 42px; font-weight: 900; color: #1a1a1a;
@@ -248,8 +249,9 @@
   // ---- position the fixed actors ----
   var pulpitoLevel = document.getElementById("pulpito-level");
   var duckTarget = document.getElementById("duck-target");
-  pulpitoLevel.style.left = (START.x - 75) + "px";
-  pulpitoLevel.style.top = (START.y - 150) + "px";
+  // the Pulpito stands just above the start, so the start stays visible
+  pulpitoLevel.style.left = (START.x - 100) + "px";
+  pulpitoLevel.style.top = (START.y - 190) + "px";
   duckTarget.style.left = (END.x - 60) + "px";
   duckTarget.style.top = (END.y - 120) + "px";
 
