@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1024, initial-scale=1">
+<title>Cursiva — demo del pato perdido (SVG a mano)</title>
+<style>
+  @font-face {
+    font-family: "Nunito";
+    src: url("../../client/public/fonts/nunito.woff2") format("woff2");
+    font-weight: 400 900;
+    font-display: swap;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%; background: #cfd6d1;
+    font-family: "Nunito", "Segoe UI Rounded", system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+    -webkit-user-select: none; user-select: none;
+  }
+  #app {
+    position: relative;
+    width: 1024px; height: 768px;
+    overflow: hidden;
+    border-radius: 18px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.35);
+    touch-action: none;
+  }
+  .screen {
+    position: absolute; inset: 0;
+    display: none;
+  }
+  .screen.active { display: block; }
+  .bg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+
+  /* ---------- intro ---------- */
+  .pulpito-intro {
+    position: absolute; left: 90px; bottom: 60px; width: 260px;
+  }
+  .bubble {
+    position: absolute; left: 330px; top: 130px; width: 430px;
+    background: #fdfcf7; border: 6px solid #1a1a1a; border-radius: 26px;
+    padding: 22px 26px; font-size: 30px; font-weight: 800; color: #1a1a1a;
+    line-height: 1.25;
+  }
+  .bubble::after {
+    content: ""; position: absolute; left: 60px; bottom: -34px;
+    width: 0; height: 0;
+    border: 20px solid transparent;
+    border-top-color: #1a1a1a;
+    border-bottom: 0;
+  }
+  .bubble::before {
+    content: ""; position: absolute; left: 66px; bottom: -24px;
+    width: 0; height: 0; z-index: 1;
+    border: 14px solid transparent;
+    border-top-color: #fdfcf7;
+    border-bottom: 0;
+  }
+  .btn {
+    font-family: inherit; font-weight: 900; font-size: 28px;
+    color: #fdfcf7; border: 6px solid #1a1a1a; border-radius: 999px;
+    padding: 18px 44px; cursor: pointer;
+    box-shadow: 0 6px 0 rgba(0,0,0,.25);
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.25); }
+  .btn-play {
+    background: #4caf5a;
+    position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%);
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    50% { transform: translateX(-50%) scale(1.06); }
+  }
+
+  /* ---------- level ---------- */
+  .level-svg, #ink-canvas { position: absolute; inset: 0; width: 1024px; height: 768px; }
+  #ink-canvas { touch-action: none; }
+  .pulpito-level { position: absolute; width: 150px; pointer-events: none; }
+  .duck-target { position: absolute; width: 120px; pointer-events: none; transition: opacity .35s, filter .35s; }
+  .duck-target.dim { opacity: .38; filter: grayscale(1) brightness(1.4); }
+  .footprint {
+    position: absolute; width: 46px; height: 46px; pointer-events: none; opacity: .9;
+  }
+  .btn-restart {
+    background: #4f7bb0; font-size: 20px; padding: 10px 22px;
+    position: absolute; right: 24px; top: 20px;
+  }
+  .hint {
+    position: absolute; left: 24px; top: 24px;
+    background: rgba(253,252,247,.9); border: 4px solid #1a1a1a; border-radius: 14px;
+    padding: 8px 16px; font-weight: 800; font-size: 18px; color: #1a1a1a;
+  }
+
+  /* ---------- rescue ---------- */
+  .duck-rescued { position: absolute; left: 50%; top: 210px; width: 300px; margin-left: -150px; }
+  .star { position: absolute; width: 90px; opacity: 0; }
+  .star1 { left: 300px; top: 150px; }
+  .star2 { left: 620px; top: 170px; }
+  .rescue-text {
+    position: absolute; left: 0; right: 0; top: 540px; text-align: center;
+    font-size: 42px; font-weight: 900; color: #1a1a1a;
+    text-shadow: 0 3px 0 #fdfcf7, 0 -1px 0 #fdfcf7, 3px 0 0 #fdfcf7, -3px 0 0 #fdfcf7;
+  }
+  .btn-home {
+    background: #e07a3f;
+    position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%);
+  }
+
+  @keyframes bounceIn {
+    0%   { transform: scale(.2) translateY(60px); opacity: 0; }
+    55%  { transform: scale(1.18) translateY(-14px); opacity: 1; }
+    75%  { transform: scale(.92) translateY(0); }
+    100% { transform: scale(1); }
+  }
+  #screen-rescue.active .duck-rescued { animation: bounceIn .8s cubic-bezier(.34,1.56,.64,1) both; }
+  @keyframes popIn {
+    0%   { transform: scale(0) rotate(-20deg); opacity: 0; }
+    70%  { transform: scale(1.25) rotate(6deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  #screen-rescue.active .star1 { animation: popIn .5s .35s cubic-bezier(.34,1.56,.64,1) both; }
+  #screen-rescue.active .star2 { animation: popIn .5s .55s cubic-bezier(.34,1.56,.64,1) both; }
+</style>
+</head>
+<body>
+  <div id="app">
+
+    <section id="screen-intro" class="screen active">
+      <img class="bg" src="./assets/lagoon-background.svg" alt="">
+      <img class="pulpito-intro" src="./assets/octopus-caretaker.svg" alt="Pulpito cuidador">
+      <div class="bubble">¡El pato se perdió! Seguí sus huellas.</div>
+      <button id="btn-play" class="btn btn-play">¡Jugar!</button>
+    </section>
+
+    <section id="screen-level" class="screen">
+      <img class="bg" src="./assets/lagoon-background.svg" alt="">
+      <svg class="level-svg" viewBox="0 0 1024 768">
+        <path id="corridor-outline" d="M110,640 C260,640 260,300 460,300 C660,300 660,600 900,600"
+              fill="none" stroke="#1a1a1a" stroke-width="106" stroke-linecap="round" stroke-linejoin="round"/>
+        <path id="corridor-fill" d="M110,640 C260,640 260,300 460,300 C660,300 660,600 900,600"
+              fill="none" stroke="#efe6d3" stroke-width="86" stroke-linecap="round" stroke-linejoin="round"/>
+        <path id="corridor-spine" d="M110,640 C260,640 260,300 460,300 C660,300 660,600 900,600"
+              fill="none" stroke="none"/>
+      </svg>
+      <div id="footprints"></div>
+      <img id="pulpito-level" class="pulpito-level" src="./assets/octopus-detective.svg" alt="Pulpito detective">
+      <img id="duck-target" class="duck-target dim" src="./assets/duck.svg" alt="Pato">
+      <canvas id="ink-canvas" width="1024" height="768"></canvas>
+      <div class="hint">Arrastrá el dedo por el camino</div>
+      <button id="btn-restart" class="btn btn-restart">¡Otra vez!</button>
+    </section>
+
+    <section id="screen-rescue" class="screen">
+      <img class="bg" src="./assets/lagoon-background.svg" alt="">
+      <img class="star star1" src="./assets/star.svg" alt="">
+      <img class="star star2" src="./assets/star.svg" alt="">
+      <img class="duck-rescued" src="./assets/duck.svg" alt="Pato rescatado">
+      <div class="rescue-text">¡Encontraste al pato!</div>
+      <button id="btn-home" class="btn btn-home">Volver al inicio</button>
+    </section>
+
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  var SPINE_D = "M110,640 C260,640 260,300 460,300 C660,300 660,600 900,600";
+  var CORRIDOR_WIDTH = 86;
+  var INK_WIDTH = 22;
+  var START = { x: 110, y: 640 };
+  var END = { x: 900, y: 600 };
+  var CHECKPOINT_COUNT = 10;
+  var CHECKPOINT_RADIUS = 58;
+  var COMPLETE_COVERAGE = 0.7;
+
+  var screens = {
+    intro: document.getElementById("screen-intro"),
+    level: document.getElementById("screen-level"),
+    rescue: document.getElementById("screen-rescue")
+  };
+
+  function showScreen(name) {
+    Object.keys(screens).forEach(function (key) {
+      screens[key].classList.toggle("active", key === name);
+    });
+  }
+
+  // ---- corridor geometry ----
+  var spineEl = document.getElementById("corridor-spine");
+  var totalLen = spineEl.getTotalLength();
+  var corridorPath2D = new Path2D(SPINE_D);
+
+  var canvas = document.getElementById("ink-canvas");
+  var ctx = canvas.getContext("2d");
+
+  function isInsideCorridor(x, y) {
+    ctx.lineWidth = CORRIDOR_WIDTH;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    return ctx.isPointInStroke(corridorPath2D, x, y);
+  }
+
+  function dist(a, b) {
+    var dx = a.x - b.x, dy = a.y - b.y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  // ---- checkpoints, evenly spaced along the spine (skip the very start) ----
+  var checkpoints = [];
+  for (var i = 1; i <= CHECKPOINT_COUNT; i++) {
+    var len = (i / CHECKPOINT_COUNT) * totalLen;
+    var pt = spineEl.getPointAtLength(len);
+    checkpoints.push({ x: pt.x, y: pt.y, reached: false });
+  }
+
+  // ---- footprints, alternating left/right along the corridor ----
+  var footprintLayer = document.getElementById("footprints");
+  var FOOTPRINT_TS = [0.15, 0.28, 0.41, 0.5, 0.59, 0.72, 0.85];
+  FOOTPRINT_TS.forEach(function (t, idx) {
+    var len = t * totalLen;
+    var p = spineEl.getPointAtLength(len);
+    var p2 = spineEl.getPointAtLength(Math.min(len + 3, totalLen));
+    var dx = p2.x - p.x, dy = p2.y - p.y;
+    var angleDeg = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+    var nx = -dy, ny = dx;
+    var nlen = Math.hypot(nx, ny) || 1;
+    var side = idx % 2 === 0 ? 1 : -1;
+    var offset = 24 * side;
+    var ox = p.x + (nx / nlen) * offset;
+    var oy = p.y + (ny / nlen) * offset;
+
+    var img = document.createElement("img");
+    img.className = "footprint";
+    img.src = "./assets/footprint-webbed.svg";
+    img.style.left = (ox - 23) + "px";
+    img.style.top = (oy - 23) + "px";
+    img.style.transform = "rotate(" + angleDeg + "deg)";
+    footprintLayer.appendChild(img);
+  });
+
+  // ---- position the fixed actors ----
+  var pulpitoLevel = document.getElementById("pulpito-level");
+  var duckTarget = document.getElementById("duck-target");
+  pulpitoLevel.style.left = (START.x - 75) + "px";
+  pulpitoLevel.style.top = (START.y - 150) + "px";
+  duckTarget.style.left = (END.x - 60) + "px";
+  duckTarget.style.top = (END.y - 120) + "px";
+
+  // ---- drawing state ----
+  var drawing = false;
+  var lastPoint = null;
+  var levelComplete = false;
+
+  function getPos(e) {
+    var rect = canvas.getBoundingClientRect();
+    var scaleX = canvas.width / rect.width;
+    var scaleY = canvas.height / rect.height;
+    return {
+      x: (e.clientX - rect.left) * scaleX,
+      y: (e.clientY - rect.top) * scaleY
+    };
+  }
+
+  function drawSegment(a, b) {
+    var inside = isInsideCorridor(a.x, a.y) && isInsideCorridor(b.x, b.y);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.lineWidth = INK_WIDTH;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = inside ? "#1e293b" : "rgba(100,110,120,0.32)";
+    ctx.stroke();
+  }
+
+  function handlePoint(p) {
+    if (!isInsideCorridor(p.x, p.y)) return;
+    for (var j = 0; j < checkpoints.length; j++) {
+      var cp = checkpoints[j];
+      if (!cp.reached && dist(p, cp) < CHECKPOINT_RADIUS) {
+        cp.reached = true;
+      }
+    }
+    checkCompletion();
+  }
+
+  function checkCompletion() {
+    if (levelComplete) return;
+    var reachedCount = checkpoints.filter(function (c) { return c.reached; }).length;
+    var lastReached = checkpoints[checkpoints.length - 1].reached;
+    if (lastReached && reachedCount / checkpoints.length >= COMPLETE_COVERAGE) {
+      completeLevel();
+    }
+  }
+
+  function completeLevel() {
+    levelComplete = true;
+    duckTarget.classList.remove("dim");
+    setTimeout(function () { showScreen("rescue"); }, 700);
+  }
+
+  function resetLevel() {
+    levelComplete = false;
+    drawing = false;
+    lastPoint = null;
+    checkpoints.forEach(function (c) { c.reached = false; });
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    duckTarget.classList.add("dim");
+  }
+
+  canvas.addEventListener("pointerdown", function (e) {
+    if (levelComplete) return;
+    drawing = true;
+    canvas.setPointerCapture(e.pointerId);
+    lastPoint = getPos(e);
+    handlePoint(lastPoint);
+  });
+  canvas.addEventListener("pointermove", function (e) {
+    if (!drawing || levelComplete) return;
+    var p = getPos(e);
+    drawSegment(lastPoint, p);
+    handlePoint(p);
+    lastPoint = p;
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (evt) {
+    canvas.addEventListener(evt, function () { drawing = false; });
+  });
+
+  document.getElementById("btn-play").addEventListener("click", function () {
+    resetLevel();
+    showScreen("level");
+  });
+  document.getElementById("btn-restart").addEventListener("click", function () {
+    resetLevel();
+  });
+  document.getElementById("btn-home").addEventListener("click", function () {
+    resetLevel();
+    showScreen("intro");
+  });
+})();
+</script>
+</body>
+</html>

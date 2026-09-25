@@ -40,7 +40,7 @@ shape.
 - [x] T1 — Characters: Pulpito + 10 animals as SVG, with rendered previews reviewed visually.
 - [x] T2 — Footprints, clues and three backgrounds as SVG.
 - [x] T3 — `compare.html` with old vs new side by side, plus a captured screenshot.
-- [ ] T4 — `demo.html`: intro, one traceable trail, rescue closing, with screenshots at 1024×768.
+- [x] T4 — `demo.html`: intro, one traceable trail, rescue closing, with screenshots at 1024×768.
 
 ## Checks
 
@@ -141,3 +141,53 @@ all 19 `client/public/art/` filenames referenced actually exist before
 capturing. Seeing everything side by side changed one verdict above
 (aquarium-background) from "better" to a more honest mixed call — the old
 PNG's decorative richness only shows up next to the new flat one.
+
+### T4 — demo.html (done)
+
+`experiments/svg-art/demo.html`, plain HTML/CSS/JS, no build, no framework,
+1024x768. Three screens (`display:none`/`.active` toggling):
+1. Intro - lagoon background, `octopus-caretaker.svg`, a CSS speech bubble
+   ("¡El pato se perdió! Seguí sus huellas."), a pulsing green ¡Jugar!
+   button.
+2. Level - the same S-curve corridor (`Path2D` + `ctx.isPointInStroke`,
+   width 86) drawn twice as an SVG stroke pair (an `#1a1a1a` outline pass
+   under a `#efe6d3` fill pass), `footprint-webbed.svg` marks alternating
+   left/right along it (rotated to the local tangent), `octopus-detective`
+   at the start, a dimmed/greyscale `duck` at the end. A `<canvas>` overlay
+   draws ink on `pointermove`: `#1e293b` at full width while inside the
+   corridor stroke, a dim translucent grey outside - no red, no error
+   sound. 10 checkpoints are sampled along the spine with
+   `getPointAtLength`; reaching the last one with >=70% of checkpoints
+   covered undims the duck and auto-advances to the rescue screen after
+   700ms. A ¡Otra vez! button clears the canvas and checkpoint state without
+   leaving the screen.
+3. Rescue - the duck bounces in (`@keyframes bounceIn`, restarts cleanly
+   every time because the screen was `display:none`), two stars pop in
+   staggered, "¡Encontraste al pato!", a Volver al inicio button that resets
+   level state and returns to the intro.
+
+Nunito is loaded from `../../client/public/fonts/nunito.woff2` via
+`@font-face` with a rounded system-font fallback stack; both resolve
+correctly once the repo root (not `experiments/svg-art/`) is the http
+server's document root, since the CSS/HTML both reach up with `../../`.
+
+Verified with Playwright (`experiments/svg-art/tools/verify-demo.js`, run
+via `node experiments/svg-art/tools/verify-demo.js` against
+`python3 -m http.server` from the repo root) driving `/usr/bin/chromium`
+with `--disable-gpu`: intro -> `click("#btn-play", {force:true})` (the
+button pulses continuously, so a plain click is flagged unstable) -> a real
+mouse-drag trace along the corridor's own curve from start to end -> waits
+for the rescue screen to appear on its own -> `#btn-home` -> replay ->
+partial trace -> `#btn-restart`. All navigation-level HTTP responses were
+2xx (favicon.ico's browser-automatic 404 is the only non-OK response and is
+filtered out). Screenshots: `renders/demo-1-intro.png`,
+`demo-2-level-empty.png`, `demo-3-level-tracing.png` (ink visibly drawn
+inside the corridor mid-drag), `demo-4-rescue.png`, `demo-5-restart.png`
+(confirms the ink and duck state both reset). Looked at all five.
+
+Honest verdict: the traced ink and the checkpoint completion both work as
+specified and read clearly in the captures; the footprint marks along the
+corridor are legible as trail marks but (like `footprint-webbed.svg`
+itself, noted under T2) don't read as distinctly "webbed" at this size - a
+plausible next iteration would enlarge them or simplify to a bolder
+two-toe silhouette.
