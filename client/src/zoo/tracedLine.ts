@@ -8,6 +8,7 @@
 // session memory) and `screen/notebookDiscovery.ts` (a storage-shaped parameter,
 // every access in `try`). Nothing here can throw at the screen that called it.
 import type { AdventureId } from './adventures'
+import { activeStorageOrNull } from '../profiles/active'
 
 export type TracedPoint = readonly [number, number]
 
@@ -172,12 +173,7 @@ export interface StorageLike {
 }
 
 function browserStorage(): StorageLike | null {
-  try {
-    if (typeof window === 'undefined') return null
-    return window.localStorage ?? null
-  } catch {
-    return null
-  }
+  return activeStorageOrNull() // the active child's keys (`profiles/active.ts`)
 }
 
 /** Every stored line, by adventure: the keepsake the map can show one day. A

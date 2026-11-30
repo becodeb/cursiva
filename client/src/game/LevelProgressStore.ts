@@ -7,6 +7,7 @@
 import { APPROVALS_TO_UNLOCK, EMPTY_RECORD, MAX_DURATIONS_KEPT } from './types'
 import type { LevelRecord } from './types'
 import { LEVELS } from '../levels/catalog'
+import { activeStorageOrNull } from '../profiles/active'
 
 export const LEVEL_PROGRESS_KEY = 'cursiva.levels.v1'
 /** Test-drive flag: unlocks every level so the whole progression can be walked
@@ -23,13 +24,7 @@ export interface StorageLike {
 
 /** localStorage when available; null in SSR / privacy modes. */
 function defaultStorage(): StorageLike | null {
-  try {
-    if (typeof window === 'undefined') return null
-    const ls = window.localStorage
-    return ls == null ? null : ls
-  } catch {
-    return null // privacy mode: the accessor itself throws
-  }
+  return activeStorageOrNull() // the active child's keys (`profiles/active.ts`)
 }
 
 /** Finite number or the fallback — a corrupt field never poisons a record. */

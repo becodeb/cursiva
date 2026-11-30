@@ -8,6 +8,7 @@
 import type { Records } from './sectors'
 import { earnedWearables, WEARABLES, type Wearable, type WearableId, type WearSlot } from './backpack'
 import type { StorageLike } from './tracedLine'
+import { activeStorageOrNull } from '../profiles/active'
 
 export const PULPITO_LOOK_KEY = 'cursiva.pulpito.v1'
 
@@ -65,12 +66,7 @@ export function parseLook(raw: unknown): PulpitoLook {
 }
 
 function browserStorage(): StorageLike | null {
-  try {
-    if (typeof window === 'undefined') return null
-    return window.localStorage ?? null
-  } catch {
-    return null
-  }
+  return activeStorageOrNull() // the active child's keys (`profiles/active.ts`)
 }
 
 export function loadLook(storage: StorageLike | null = browserStorage()): PulpitoLook {

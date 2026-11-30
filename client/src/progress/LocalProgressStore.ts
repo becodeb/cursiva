@@ -10,6 +10,7 @@
 // throwing storage (privacy mode) degrades to in-memory storage and NEVER
 // throws.
 import type { ProgressStore } from './ProgressStore'
+import { activeStorageOrNull } from '../profiles/active'
 
 export const PROGRESS_STORAGE_KEY = 'cursiva.progress.v1'
 
@@ -23,13 +24,7 @@ const norm = (v: number): number => Math.round(v < 0 ? 0 : v > 100 ? 100 : v)
 
 /** localStorage when available; null in SSR / privacy modes. */
 function defaultStorage(): StorageLike | null {
-  try {
-    if (typeof window === 'undefined') return null
-    const ls = window.localStorage
-    return ls == null ? null : ls
-  } catch {
-    return null // privacy mode: the accessor itself throws
-  }
+  return activeStorageOrNull() // the active child's keys (`profiles/active.ts`)
 }
 
 export class LocalProgressStore implements ProgressStore {

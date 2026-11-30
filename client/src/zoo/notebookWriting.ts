@@ -2,6 +2,7 @@
 // stage is their real stroke, not a star (`docs/25` 4.5). Sheet units, so a letter
 // sits on the rule the way it was written. Same shape as `zoo/tracedLine.ts`: session
 // memory for a private tab, storage as a parameter, nothing can throw at a screen.
+import { activeStorageOrNull } from '../profiles/active'
 import { simplifyPoints, type RawPoint, type StorageLike, type TracedPoint } from './tracedLine'
 
 export const WRITINGS_KEY = 'cursiva.libreta.v1'
@@ -50,12 +51,7 @@ function parseWriting(raw: unknown): Writing | null {
 }
 
 function browserStorage(): StorageLike | null {
-  try {
-    if (typeof window === 'undefined') return null
-    return window.localStorage ?? null
-  } catch {
-    return null
-  }
+  return activeStorageOrNull() // the active child's keys (`profiles/active.ts`)
 }
 
 const session = new Map<string, Writing>()
