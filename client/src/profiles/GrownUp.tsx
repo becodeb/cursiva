@@ -90,6 +90,9 @@ export function GrownUpArea({ profiles, activeId, onDelete, onSwitch, onClose }:
                 </span>
               ))}
             </div>
+            <span style={{ fontSize: 13, color: '#475569' }} data-synced={profile.syncedAt ? 'yes' : 'no'}>
+              {profile.syncedAt ? 'Copia en el servidor: sí' : 'Copia en el servidor: todavía no'}
+            </span>
             <div className="cv-grown-actions">
               {sure === profile.id ? (
                 <>
