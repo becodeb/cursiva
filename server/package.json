@@ -1,0 +1,14 @@
+{
+  "name": "cursiva-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Serves the built client and stores anonymous progress snapshots under a picture key. No dependencies.",
+  "scripts": {
+    "start": "node index.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

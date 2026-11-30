@@ -8,7 +8,9 @@
   "scripts": {
     "dev": "npm run dev -w client",
     "build": "npm run build -w client",
-    "test": "npm run test -w client"
+    "test": "npm run test -w client",
+    "test:server": "node --test server",
+    "start": "node server/index.mjs"
   },
   "engines": {
     "node": ">=20.19"
