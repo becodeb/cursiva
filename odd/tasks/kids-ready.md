@@ -42,7 +42,7 @@ Requested by the user on 2026-11-30 ("arrancá a hacer todo"). Mapping of `main`
 
 ## Tasks
 
-- [ ] T1 — Letter scoring: aspect normalisation within limits and stray-ink robustness, with tests built from narrow, flat, shifted, dot and line strokes. Route: delegated (one writer).
+- [x] T1 — Letter scoring: aspect normalisation within limits and stray-ink robustness, with tests built from narrow, flat, shifted, dot and line strokes. Route: delegated (one writer).
 - [ ] T2 — Profiles on the device: namespaced storage for every key, animal-and-colour picker, grown-up delete, migration of the anonymous progress. Route: delegated (one writer, with T3).
 - [ ] T3 — Picture-key sync: Node server for static plus `/api`, compose volume, pure merge of snapshots, fail-soft client. Route: delegated (same writer as T2).
 - [ ] T4 — Offline and hardening: manifest, service worker, dev links behind a teacher flag. Route: delegated (one writer).
@@ -60,6 +60,20 @@ Requested by the user on 2026-11-30 ("arrancá a hacer todo"). Mapping of `main`
 ## Progress
 
 Branch `feat/kids-ready` from `main` (`10bf67a`), integration worktree `~/projects/cursiva-wt/kids`.
+
+### T1
+
+Done on `feat/kids-scoring`. Reproduced on the real `m a l e o` copy and memory levels (wobbly stroke
+from the model route, 60 Hz touch). Before: narrow (x 0.7) failed on `m a l o` and squat (y 0.7) on `l`,
+all on the direction pillar (zones missed at the full-width arc positions; accuracy stayed 83 to 95); a
+stray tap failed on `m a l e o`, a stray flick on `m a l e o` too (`e`: accuracy 19). After:
+`alignFreehand` fits each axis on its own (each clamped to 0.55-1.6, one axis at most 1.7 times the
+other) over a box measured on arc-even ink with 3% trimmed per end, and `dropStrayInk` removes a stroke
+shorter than 20% of the longest, both from judging and from the fluency lift count. Thresholds are
+untouched; guided steps (`freehand` off) are bit-identical. Every variant above passes; a lone dot, a
+horizontal line, a vertical line, a zigzag and a wrong letter still fail (`l` on `e` passed before too:
+the `e` route is an `l` plus a loop). Tests: `game/freehandScoring.test.ts`, `game/freehand.test.ts`.
+`npm run build` fails here only because `polygon-clipping` is not installed in this worktree.
 
 ## Next step
 
