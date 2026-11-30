@@ -43,8 +43,8 @@ Requested by the user on 2026-11-30 ("arrancá a hacer todo"). Mapping of `main`
 ## Tasks
 
 - [ ] T1 — Letter scoring: aspect normalisation within limits and stray-ink robustness, with tests built from narrow, flat, shifted, dot and line strokes. Route: delegated (one writer).
-- [ ] T2 — Profiles on the device: namespaced storage for every key, animal-and-colour picker, grown-up delete, migration of the anonymous progress. Route: delegated (one writer, with T3).
-- [ ] T3 — Picture-key sync: Node server for static plus `/api`, compose volume, pure merge of snapshots, fail-soft client. Route: delegated (same writer as T2).
+- [x] T2 — Profiles on the device: namespaced storage for every key, animal-and-colour picker, grown-up delete, migration of the anonymous progress. Route: delegated (one writer, with T3).
+- [x] T3 — Picture-key sync: Node server for static plus `/api`, compose volume, pure merge of snapshots, fail-soft client. Route: delegated (same writer as T2).
 - [ ] T4 — Offline and hardening: manifest, service worker, dev links behind a teacher flag. Route: delegated (one writer).
 - [ ] T5 — Learning path and engagement: the journey leads into every letter chapter, a welcome back, and the letters learned in sight. Route: delegated after T2.
 - [ ] T6 — Full suite, build, a headless play-through of a new child, captures, docs. Route: parent plus a verifier.
@@ -61,6 +61,26 @@ Requested by the user on 2026-11-30 ("arrancá a hacer todo"). Mapping of `main`
 
 Branch `feat/kids-ready` from `main` (`10bf67a`), integration worktree `~/projects/cursiva-wt/kids`.
 
+### T2/T3 — profiles and picture-key sync (branch `feat/kids-profiles`)
+
+Route: delegated, one writer. Doc for teachers and maintainers: `docs/27_PERFILES_Y_LLAVE.md`.
+
+- Storage: every per-child key goes through `client/src/profiles/active.ts` (`activeStorageOrNull()`), prefixed `cursiva.p.<id>.`. Device-level keys stay global: the voice mute and the test-drive flag. Legacy keys are copied (never moved) into a first profile once (`cursiva.profiles.migrated.v1`), idempotent.
+- UI: `ProfileGate` wraps the game in `App.tsx`; the picker shows at every open; creator (16 animals, 8 colours); key entry (5 taps); grown-up area behind a 2 s long press on a corner lock (delete with confirmation, key, "copy on server" status, back to the picker).
+- Server: `server/` (Node 22, no dependencies, 18 `node:test` tests, `npm run test:server`). One container serves static files and `/api`; listens on 80 like the old nginx.
+- Merge: `profiles/merge.ts`, a join (commutative, associative, idempotent; property tests over 200 random triples). `at` stamps added to traced lines, writings and the look to order keepsakes.
+- Sync: `profiles/sync.ts`, `syncRuntime.ts`. ETag-guarded rounds, debounced single flight, never awaited by the game.
+- Decisions taken without asking, safest for a child's progress:
+  - Legacy keys are left in place after the copy, so an interrupted migration loses nothing.
+  - `?nivel=` and `?dev` skip the picker and use the device (legacy) keys; T4 will gate them.
+  - `LevelProgressStore.persist` folds in what storage already holds (best-of), so a sync landing while a level is open is not overwritten. `reset()` writes `{}` directly.
+  - Merge takes the max of attempts and approvals (never the sum), so merging twice never inflates counts.
+  - Two children drawing the same key: the later one silently gets a new key (identified by a random `origin` id in the snapshot); progress is never merged across origins.
+  - Deleting a profile does not delete the server copy (documented in the grown-up area).
+  - Server rate limits are per address and generous (600 reads, 120 writes per minute) because a school can sit behind one address; `MAX_KEYS` 20000.
+- Verification: client tests for `src/profiles`, `src/zoo`, `src/game`, `src/App.test.tsx`; `npm run test:server`; `tsc --noEmit`; `vite build`; two headless Chromium profiles against the real server (device A registers a key, device B enters it, a wrong key says "missing" and resets); runtime image built and run in Docker as the unprivileged user on port 80, data surviving a restart.
+- Not verified: a real tablet, the long press on a touch screen (logic is unit-tested, not driven), the live Coolify deploy.
+
 ## Next step
 
-Launch the writers for T1, T2+T3 and T4.
+T2 and T3 are on `feat/kids-profiles`; merge into `feat/kids-ready`, then T5 (needs T2) and T6. Before deploying, check in Coolify that the `cursiva` service domain keeps routing to port 80 and that the `cursiva-data` volume is created.
