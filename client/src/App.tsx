@@ -18,7 +18,7 @@ import MainScreen from './screen/MainScreen'
 import ZooMap from './screen/ZooMap'
 import { LocalProgressStore } from './progress/LocalProgressStore'
 import { openProgressStore } from './game/openProgressStore'
-import { isDevMode, seededProgressIds, shouldSeedRecoveredDuck } from './canvas/devMode'
+import { deepLinkSearch, isDevMode, seededProgressIds, shouldSeedRecoveredDuck } from './canvas/devMode'
 import { EMPTY_RECORD } from './game/types'
 import type { LevelRecord } from './game/types'
 import ScreenTransition from './screen/ScreenTransition'
@@ -141,7 +141,7 @@ export function resolveShell(
  *  ingredient was already tested alone; what was untested was the
  *  composition — which is the part a later refactor would silently break. */
 function initialShell(): Shell {
-  const search = typeof window === 'undefined' ? '' : window.location.search
+  const search = deepLinkSearch()
   const dev = isDevMode()
   maybeSeedRecoveredDuck(search, dev)
   maybeSeedProgress(search, dev)

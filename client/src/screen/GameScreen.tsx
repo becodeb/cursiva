@@ -19,7 +19,7 @@ import AdventureClosing from './AdventureClosing'
 import LetterMorph from './LetterMorph'
 import NotebookKeepsake from './NotebookKeepsake'
 import { FinaleGate } from './StrokeFinale'
-import { isDevMode } from '../canvas/devMode'
+import { deepLinkSearch, isDevMode } from '../canvas/devMode'
 import { sectorOf } from '../zoo/sectors'
 import { adventureFor, closingBeats, closingLevel, introLevel, isRescued } from '../zoo/adventures'
 import { adventureProgress } from '../zoo/progress'
@@ -566,7 +566,7 @@ export default function GameScreen({ footer, initial, onExit }: GameScreenProps)
   const [store] = useState(openProgressStore)
   const [state, setState] = useState<GameView>(() => {
     if (initial) return initial
-    const search = typeof window === 'undefined' ? '' : window.location.search
+    const search = deepLinkSearch()
     // The zoo map is the default landing (zoo-map design.md §6) —
     // `{view:'map'}` HERE is the internal, dev-gated `LevelMap` (a different
     // screen entirely), and is only ever GameScreen's OWN defensive fallback

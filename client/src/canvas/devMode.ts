@@ -1,8 +1,19 @@
-// Dev-mode flag: on in `vite` dev server (import.meta.env.DEV) or when the URL
-// carries `?dev` (so it can be toggled on a production/preview build for demos).
+import { devModeOn, gateDeepLinks, isTeacher } from './teacherMode'
+
+// Dev-mode flag: always on in the `vite` dev server (import.meta.env.DEV). In a
+// production build it needs a teacher unlock (`?docente=pulpito`, see
+// `teacherMode.ts`) AND `?dev` in the URL, so a bookmarked `?dev` link never
+// reaches a child.
 export function isDevMode(): boolean {
   if (typeof window === 'undefined') return false
-  return import.meta.env.DEV || new URLSearchParams(window.location.search).has('dev')
+  return devModeOn(window.location.search, isTeacher(), import.meta.env.DEV)
+}
+
+/** `window.location.search` with `?nivel=` / `?dev` removed unless the dev build
+ *  or a teacher unlock is in force. The deep-link entry points read this. */
+export function deepLinkSearch(): string {
+  if (typeof window === 'undefined') return ''
+  return gateDeepLinks(window.location.search, isTeacher(), import.meta.env.DEV)
 }
 
 /**
