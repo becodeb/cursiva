@@ -2,11 +2,16 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App'
 import { installPaperButtons } from './puppet/PaperButton'
+import { consumeTeacherParam } from './canvas/teacherMode'
 
 const root = document.getElementById('root')
 if (!root) {
   throw new Error('Missing #root element in index.html')
 }
+
+// Before the first render: `?docente=pulpito` / `?docente=off` set the teacher flag
+// and leave the URL.
+consumeTeacherParam()
 
 installPaperButtons(document)
 
@@ -15,3 +20,11 @@ createRoot(root).render(
     <App />
   </StrictMode>,
 )
+// Offline support: production only, after the page has loaded, and silent on any
+// failure (private mode, old browsers, http). A new worker takes over on the next
+// open; the page in use is never reloaded.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {})
+  })
+}
