@@ -45,7 +45,7 @@ Requested by the user on 2026-11-30 ("arrancá a hacer todo"). Mapping of `main`
 - [ ] T1 — Letter scoring: aspect normalisation within limits and stray-ink robustness, with tests built from narrow, flat, shifted, dot and line strokes. Route: delegated (one writer).
 - [ ] T2 — Profiles on the device: namespaced storage for every key, animal-and-colour picker, grown-up delete, migration of the anonymous progress. Route: delegated (one writer, with T3).
 - [ ] T3 — Picture-key sync: Node server for static plus `/api`, compose volume, pure merge of snapshots, fail-soft client. Route: delegated (same writer as T2).
-- [ ] T4 — Offline and hardening: manifest, service worker, dev links behind a teacher flag. Route: delegated (one writer).
+- [x] T4 — Offline and hardening: manifest, service worker, dev links behind a teacher flag. Route: delegated (one writer).
 - [ ] T5 — Learning path and engagement: the journey leads into every letter chapter, a welcome back, and the letters learned in sight. Route: delegated after T2.
 - [ ] T6 — Full suite, build, a headless play-through of a new child, captures, docs. Route: parent plus a verifier.
 
@@ -60,6 +60,14 @@ Requested by the user on 2026-11-30 ("arrancá a hacer todo"). Mapping of `main`
 ## Progress
 
 Branch `feat/kids-ready` from `main` (`10bf67a`), integration worktree `~/projects/cursiva-wt/kids`.
+
+### T4
+
+Branch `feat/kids-offline`. Route: delegated (one writer).
+
+- `3162411` fix(dev): `?dev` and `?nivel=` need the teacher flag (`cursiva.teacher.v1`, set by `?docente=pulpito`, cleared by `?docente=off`); pure logic in `canvas/teacherMode.ts` with tests; note in `docs/28_MODO_DOCENTE.md`.
+- feat(pwa): manifest, icons, hand-written `public/sw.js`, build-time `precache-manifest.json` (`scripts/precacheManifest.mjs`), nginx `no-cache` for entry points.
+- Verified in Chromium against `client/dist`: after first load the cache held 218 files; offline reload rendered the game. A plain `?dev` / `?nivel=mapa&dev` showed no dev button; after `?docente=pulpito`, `?dev` showed it; `?docente=off` cleared it.
 
 ## Next step
 
