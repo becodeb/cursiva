@@ -9,6 +9,7 @@ import type { LevelRecord } from './types'
 import { LEVELS } from '../levels/catalog'
 import { activeStorageOrNull } from '../profiles/active'
 import { mergeLevelRecords } from '../profiles/merge'
+import { notifyProgressChanged } from '../profiles/syncEvents'
 
 export const LEVEL_PROGRESS_KEY = 'cursiva.levels.v1'
 /** Test-drive flag: unlocks every level so the whole progression can be walked
@@ -131,6 +132,7 @@ export class LevelProgressStore {
     }
     try {
       this.storage.setItem(LEVEL_PROGRESS_KEY, JSON.stringify(Object.fromEntries(this.memory)))
+      notifyProgressChanged()
     } catch {
       // unavailable mid-session: keep the in-memory copy, never throw
     }

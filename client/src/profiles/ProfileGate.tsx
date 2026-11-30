@@ -15,21 +15,19 @@ import {
   MAX_PROFILES,
   type Profile,
 } from './registry'
+import type { KeyOutcome } from './sync'
 import { KeyEntry, ProfileCreator, ProfilePicker, type KeyNotice } from './screens'
 import { deviceStorage, type StorageLike } from './storage'
 
 type Screen = { at: 'pick' } | { at: 'new' } | { at: 'key' } | { at: 'play'; profile: Profile }
 
-/** What entering a picture key on this device produced. */
-export type KeyOutcome = { status: 'ok'; profile: Profile } | { status: 'missing' } | { status: 'offline' }
+export type { KeyOutcome }
 
 export interface ProfileGateProps {
   /** The game, mounted once per chosen profile. */
   children: (profile: Profile) => ReactNode
   /** Called after a profile is chosen (sync hooks in here); never awaited. */
   onEnter?: (profile: Profile) => void
-  /** Called after a profile is created on this device (sync registers the key). */
-  onCreated?: (profile: Profile) => void
   /** Looks the key up elsewhere and, if found, creates the profile with its progress. */
   onKey?: (key: PictureKey) => Promise<KeyOutcome>
   /** Tests inject a fake; the app uses the device storage. */
@@ -43,7 +41,7 @@ export function bypassesPicker(search: string): boolean {
   return params.has('nivel') || params.has('dev')
 }
 
-export default function ProfileGate({ children, onEnter, onCreated, onKey, storage, rng = Math.random }: ProfileGateProps) {
+export default function ProfileGate({ children, onEnter, onKey, storage, rng = Math.random }: ProfileGateProps) {
   const [raw] = useState<StorageLike>(() => storage ?? deviceStorage())
   const [profiles, setProfiles] = useState<Profile[]>(() => {
     migrateLegacyProgress(raw, rng)
@@ -82,7 +80,6 @@ export default function ProfileGate({ children, onEnter, onCreated, onKey, stora
         onDone={(look) => {
           const { profiles: next, profile } = addProfile(raw, look, rng)
           setProfiles(next)
-          onCreated?.(profile)
           enter(profile)
         }}
       />

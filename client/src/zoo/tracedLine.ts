@@ -9,6 +9,7 @@
 // every access in `try`). Nothing here can throw at the screen that called it.
 import type { AdventureId } from './adventures'
 import { activeStorageOrNull } from '../profiles/active'
+import { notifyProgressChanged } from '../profiles/syncEvents'
 
 export type TracedPoint = readonly [number, number]
 
@@ -206,6 +207,7 @@ export function saveTracedLine(
     const all = loadTracedLines(storage)
     all[adventure] = { ...line, at: Date.now() }
     storage?.setItem(TRACED_LINES_KEY, JSON.stringify(all))
+    notifyProgressChanged()
   } catch {
     // A full quota loses a keepsake, never a level.
   }

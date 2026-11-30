@@ -42,9 +42,9 @@ function randomSnapshot(next: () => number): Snapshot {
       })
     }
   }
-  const traced: Snapshot['traced'] = {}
+  const traced: Record<string, ReturnType<typeof line>> = {}
   for (const id of ['duck', 'night']) if (next() < 0.5) traced[id] = line(id, pick([0, 100, 200]), 2 + Math.floor(next() * 3))
-  const writings: Snapshot['writings'] = {}
+  const writings: Record<string, ReturnType<typeof writing>> = {}
   for (const k of ['m', 'a', 'luna']) if (next() < 0.5) writings[k] = writing(k, pick([0, 100, 200]), 2 + Math.floor(next() * 3))
   const gifts = ['bow', 'hat', 'cape', 'scarf'] as never[]
   return snap({

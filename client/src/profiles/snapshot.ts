@@ -7,11 +7,12 @@ import type { LevelRecord } from '../game/types'
 import { parseLook, type PulpitoLook } from '../zoo/pulpitoLook'
 import { parseWriting, type Writing } from '../zoo/notebookWriting'
 import { parseTracedLine, type TracedLine } from '../zoo/tracedLine'
+import { isProfileAnimal, isProfileColour } from './animals'
 import { SNAPSHOT_VERSION, canonicalize, type Snapshot } from './merge'
 import { PER_CHILD_KEYS, type StorageLike } from './storage'
 
 export function emptySnapshot(origin: string, updatedAt = 0): Snapshot {
-  return { v: SNAPSHOT_VERSION, origin, updatedAt, levels: {}, progress: {}, traced: {}, writings: {}, look: null, notebookOpened: false }
+  return { v: SNAPSHOT_VERSION, origin, updatedAt, levels: {}, progress: {}, traced: {}, writings: {}, look: null, notebookOpened: false, face: null }
 }
 
 function readObject(text: string | null): Record<string, unknown> {
@@ -38,6 +39,12 @@ function lookFrom(raw: unknown): PulpitoLook | null {
   return parseLook(raw)
 }
 
+function faceFrom(raw: unknown): Snapshot['face'] {
+  if (typeof raw !== 'object' || raw === null) return null
+  const { animal, colour } = raw as Record<string, unknown>
+  return isProfileAnimal(animal) && isProfileColour(colour) ? { animal, colour } : null
+}
+
 /** Validates anything shaped like a snapshot; `null` when it is not one. */
 export function parseSnapshot(value: unknown): Snapshot | null {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
@@ -58,11 +65,12 @@ export function parseSnapshot(value: unknown): Snapshot | null {
     writings: collect<Writing>(obj(r.writings), parseWriting),
     look: lookFrom(r.look),
     notebookOpened: r.notebookOpened === true,
+    face: faceFrom(r.face),
   })
 }
 
 /** Reads the child's local stores into a snapshot. Never throws. */
-export function readSnapshot(storage: StorageLike, origin: string, updatedAt: number): Snapshot {
+export function readSnapshot(storage: StorageLike, origin: string, updatedAt: number, face: Snapshot['face'] = null): Snapshot {
   const read = (key: string): string | null => {
     try {
       return storage.getItem(key)
@@ -91,6 +99,7 @@ export function readSnapshot(storage: StorageLike, origin: string, updatedAt: nu
     writings: collect(readObject(read(PER_CHILD_KEYS.writings)), parseWriting),
     look,
     notebookOpened: read(PER_CHILD_KEYS.notebookOpened) === '1',
+    face,
   })
 }
 

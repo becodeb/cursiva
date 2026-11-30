@@ -57,8 +57,9 @@ export async function createApp({
   staticDir,
   dataDir,
   maxKeys = 20000,
-  readLimit = { windowMs: 60_000, max: 120 },
-  writeLimit = { windowMs: 60_000, max: 30 },
+  // Generous on purpose: a whole classroom can sit behind one school address.
+  readLimit = { windowMs: 60_000, max: 600 },
+  writeLimit = { windowMs: 60_000, max: 120 },
   trustProxy = true,
 } = {}) {
   const store = new ProgressStore(dataDir, { maxKeys })

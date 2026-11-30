@@ -9,6 +9,7 @@ import type { Records } from './sectors'
 import { earnedWearables, WEARABLES, type Wearable, type WearableId, type WearSlot } from './backpack'
 import type { StorageLike } from './tracedLine'
 import { activeStorageOrNull } from '../profiles/active'
+import { notifyProgressChanged } from '../profiles/syncEvents'
 
 export const PULPITO_LOOK_KEY = 'cursiva.pulpito.v1'
 
@@ -84,6 +85,7 @@ export function loadLook(storage: StorageLike | null = browserStorage()): Pulpit
 export function saveLook(look: PulpitoLook, storage: StorageLike | null = browserStorage()): void {
   try {
     storage?.setItem(PULPITO_LOOK_KEY, JSON.stringify({ ...look, at: Date.now() }))
+    notifyProgressChanged()
   } catch {
     // A full quota loses a hat, never a level.
   }

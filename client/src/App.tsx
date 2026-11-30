@@ -11,7 +11,7 @@
  * adding a third piece of UI copy there would be an unrelated screen's
  * concern riding along.
  */
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import GameScreen, { initialView, resolveEnterAction, type GameView } from './screen/GameScreen'
 import PrologueOpening, { prologueRoute } from './screen/PrologueOpening'
 import MainScreen from './screen/MainScreen'
@@ -24,6 +24,9 @@ import type { LevelRecord } from './game/types'
 import ScreenTransition from './screen/ScreenTransition'
 import { peekPendingDeparture } from './zoo/rescueFlight'
 import ProfileGate, { bypassesPicker } from './profiles/ProfileGate'
+import { enterWithKey, startProfileSync } from './profiles/syncRuntime'
+import { onRemoteApplied } from './profiles/syncEvents'
+import { deviceStorage } from './profiles/storage'
 
 /** Which shell is on screen. `game` carries where to open it, which is how
  * the map's own routing decision (`nextAdventure`) reaches the game without
@@ -155,6 +158,8 @@ export function GameApp() {
   const [store] = useState(() => new LocalProgressStore())
   const [shell, setShell] = useState<Shell>(initialShell)
   const [records, setRecords] = useState(readRecords)
+  // Another device's progress was just merged into this child's storage: the map re-reads it.
+  useEffect(() => onRemoteApplied(() => setRecords(readRecords())), [])
   // A fresh mount per trip into the game, so `initial` is honoured every time
   // rather than only on the first one (it is read in a lazy initialiser).
   const [trip, setTrip] = useState(0)
@@ -294,5 +299,12 @@ const DEV_RESET_BUTTON: CSSProperties = {
  *  (`?nivel=`, `?dev`) go straight in on the device storage, as they always did. */
 export default function App() {
   if (typeof window !== 'undefined' && bypassesPicker(window.location.search)) return <GameApp />
-  return <ProfileGate>{() => <GameApp />}</ProfileGate>
+  return (
+    <ProfileGate
+      onEnter={(profile) => void startProfileSync(profile, deviceStorage())}
+      onKey={(key) => enterWithKey(key, deviceStorage())}
+    >
+      {() => <GameApp />}
+    </ProfileGate>
+  )
 }

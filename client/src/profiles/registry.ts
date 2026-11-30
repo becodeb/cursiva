@@ -24,6 +24,8 @@ export interface Profile {
   readonly key: PictureKey
   /** Random id of the progress the key points at (`sync.ts`); `null` until known. */
   readonly origin: string | null
+  /** When the server last confirmed it holds this child's progress (ms); `null` if it never did. */
+  readonly syncedAt: number | null
   readonly createdAt: number
 }
 
@@ -38,6 +40,7 @@ function parseProfile(raw: unknown): Profile | null {
     colour: r.colour,
     key: r.key,
     origin: typeof r.origin === 'string' && r.origin.length <= 64 ? r.origin : null,
+    syncedAt: typeof r.syncedAt === 'number' && Number.isFinite(r.syncedAt) ? r.syncedAt : null,
     createdAt: typeof r.createdAt === 'number' && Number.isFinite(r.createdAt) ? r.createdAt : 0,
   }
 }
@@ -95,6 +98,7 @@ export interface NewProfile {
   /** An entered key (another device's profile) instead of a generated one. */
   readonly key?: PictureKey
   readonly origin?: string | null
+  readonly syncedAt?: number | null
 }
 
 /** Adds a profile and persists the list. Returns the new list and the profile. */
@@ -113,6 +117,7 @@ export function addProfile(
     colour: input.colour,
     key: input.key ?? freshKey(current, rng),
     origin: input.origin ?? null,
+    syncedAt: input.syncedAt ?? null,
     createdAt: now,
   }
   const profiles = [...current, profile]
@@ -121,7 +126,7 @@ export function addProfile(
 }
 
 /** Replaces one profile's fields (a regenerated key, a learned origin). */
-export function updateProfile(raw: StorageLike, id: string, patch: Partial<Pick<Profile, 'key' | 'origin'>>): Profile[] {
+export function updateProfile(raw: StorageLike, id: string, patch: Partial<Pick<Profile, 'key' | 'origin' | 'syncedAt'>>): Profile[] {
   const profiles = loadProfiles(raw).map((p) => (p.id === id ? { ...p, ...patch } : p))
   saveProfiles(raw, profiles)
   return profiles

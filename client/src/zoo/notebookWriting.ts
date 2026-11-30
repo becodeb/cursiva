@@ -3,6 +3,7 @@
 // sits on the rule the way it was written. Same shape as `zoo/tracedLine.ts`: session
 // memory for a private tab, storage as a parameter, nothing can throw at a screen.
 import { activeStorageOrNull } from '../profiles/active'
+import { notifyProgressChanged } from '../profiles/syncEvents'
 import { simplifyPoints, type RawPoint, type StorageLike, type TracedPoint } from './tracedLine'
 
 export const WRITINGS_KEY = 'cursiva.libreta.v1'
@@ -88,6 +89,7 @@ export function recordWriting(
   try {
     const all = { ...loadWritings(storage), [key]: { ...writing, at: Date.now() } }
     storage?.setItem(WRITINGS_KEY, JSON.stringify(all))
+    notifyProgressChanged()
   } catch {
     // A full quota loses a keepsake, never a level.
   }

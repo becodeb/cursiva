@@ -20,6 +20,7 @@
 //   look           `given` (gifts earned) is the union: a gift is never taken back. Colour and what
 //                  he wears come from the newer copy (same `at` rule).
 //   notebookOpened true if either copy opened it.
+//   face           the animal and colour; whichever copy has one (both: the smaller JSON).
 //   origin         the smaller id, so the result does not depend on argument order. A caller
 //                  should detect two different origins BEFORE merging: it means two children
 //                  drew the same picture key (`sync.ts`).
@@ -40,6 +41,8 @@ export interface Snapshot {
   readonly writings: Readonly<Record<string, Writing>>
   readonly look: PulpitoLook | null
   readonly notebookOpened: boolean
+  /** The animal and colour the child picked, so every device shows the same face. Fixed at creation. */
+  readonly face: { readonly animal: string; readonly colour: string } | null
 }
 
 const json = (value: unknown): string => JSON.stringify(value)
@@ -117,12 +120,14 @@ export function mergeSnapshots(a: Snapshot, b: Snapshot): Snapshot {
     writings: mergeKeyed(a.writings, b.writings, newerKeepsake),
     look: mergeLooks(a.look, b.look),
     notebookOpened: a.notebookOpened || b.notebookOpened,
+    face: a.face && b.face ? (json(a.face) <= json(b.face) ? a.face : b.face) : (a.face ?? b.face),
   }
 }
 
 /** `a` already contains everything in `b`: merging would change nothing. */
 export function isCovered(a: Snapshot, b: Snapshot): boolean {
-  return json(canonicalize(mergeSnapshots(a, b))) === json(canonicalize(a))
+  const content = (s: Snapshot): string => json({ ...canonicalize(s), updatedAt: 0 })
+  return content(mergeSnapshots(a, b)) === content(a)
 }
 
 /** Key order and `given` order made deterministic, for comparison and storage. */
