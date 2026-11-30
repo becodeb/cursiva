@@ -8,6 +8,7 @@ import { APPROVALS_TO_UNLOCK, EMPTY_RECORD, MAX_DURATIONS_KEPT } from './types'
 import type { LevelRecord } from './types'
 import { LEVELS } from '../levels/catalog'
 import { activeStorageOrNull } from '../profiles/active'
+import { mergeLevelRecords } from '../profiles/merge'
 
 export const LEVEL_PROGRESS_KEY = 'cursiva.levels.v1'
 /** Test-drive flag: unlocks every level so the whole progression can be walked
@@ -56,7 +57,7 @@ function durationsFrom(value: unknown): readonly number[] {
 }
 
 /** Coerce an unknown payload entry into a valid LevelRecord. */
-function toRecord(raw: unknown): LevelRecord | null {
+export function coerceLevelRecord(raw: unknown): LevelRecord | null {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null
   const r = raw as Record<string, unknown>
   return {
@@ -91,7 +92,7 @@ export class LevelProgressStore {
       const parsed: unknown = JSON.parse(raw)
       if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return
       for (const [id, value] of Object.entries(parsed)) {
-        const record = toRecord(value)
+        const record = coerceLevelRecord(value)
         if (record) this.memory.set(id, record)
       }
     } catch {
@@ -104,9 +105,30 @@ export class LevelProgressStore {
     }
   }
 
-  /** Flush the in-memory map; a storage that throws mid-session is ignored. */
+  /**
+   * Flush the in-memory map; a storage that throws mid-session is ignored.
+   *
+   * What storage already holds is folded in first (`mergeLevelRecords`: best-of per field).
+   * This store reads storage ONCE, so a record that arrived afterwards — a picture-key
+   * sync (`profiles/sync.ts`) landing while a level is open — would otherwise be wiped by
+   * this store's next save. Records only ever grow, so folding never loses an approval.
+   */
   private persist(): void {
     if (!this.storage) return
+    try {
+      const raw = this.storage.getItem(LEVEL_PROGRESS_KEY)
+      const stored: unknown = raw ? JSON.parse(raw) : null
+      if (typeof stored === 'object' && stored !== null && !Array.isArray(stored)) {
+        for (const [id, value] of Object.entries(stored)) {
+          const record = coerceLevelRecord(value)
+          if (!record) continue
+          const mine = this.memory.get(id)
+          this.memory.set(id, mine ? mergeLevelRecords(mine, record) : record)
+        }
+      }
+    } catch {
+      // unreadable or corrupt: this store's own copy is written over it, as before
+    }
     try {
       this.storage.setItem(LEVEL_PROGRESS_KEY, JSON.stringify(Object.fromEntries(this.memory)))
     } catch {
@@ -165,6 +187,11 @@ export class LevelProgressStore {
   /** Wipe every level's progress (dev tooling / a fresh child on a shared tablet). */
   reset(): void {
     this.memory.clear()
-    this.persist()
+    if (!this.storage) return
+    try {
+      this.storage.setItem(LEVEL_PROGRESS_KEY, '{}') // written directly: `persist` would fold the old records back in
+    } catch {
+      // unavailable mid-session: keep the in-memory copy, never throw
+    }
   }
 }

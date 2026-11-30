@@ -16,6 +16,8 @@ export interface Writing {
   /** The letter, the word, or the bridge level this line came from. */
   readonly key: string
   readonly strokes: readonly (readonly TracedPoint[])[]
+  /** When it was stored (ms), to order two devices' copies (`profiles/merge.ts`). */
+  readonly at?: number
 }
 
 const countPoints = (strokes: readonly (readonly TracedPoint[])[]): number =>
@@ -37,9 +39,9 @@ export function toWriting(key: string, raw: readonly (readonly RawPoint[])[]): W
   return { key, strokes: simplified.map((s) => s.map((p): TracedPoint => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10])) }
 }
 
-function parseWriting(raw: unknown): Writing | null {
+export function parseWriting(raw: unknown): Writing | null {
   if (typeof raw !== 'object' || raw === null) return null
-  const { key, strokes } = raw as Record<string, unknown>
+  const { key, strokes, at } = raw as Record<string, unknown>
   if (typeof key !== 'string' || !Array.isArray(strokes) || strokes.length === 0) return null
   for (const stroke of strokes) {
     if (!Array.isArray(stroke) || stroke.length < 2) return null
@@ -47,7 +49,7 @@ function parseWriting(raw: unknown): Writing | null {
       if (!Array.isArray(p) || p.length !== 2 || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) return null
     }
   }
-  return { key, strokes: strokes as Writing['strokes'] }
+  return { key, strokes: strokes as Writing['strokes'], ...(typeof at === 'number' && Number.isFinite(at) && at > 0 ? { at } : {}) }
 }
 
 function browserStorage(): StorageLike | null {
@@ -84,7 +86,7 @@ export function recordWriting(
   if (!writing) return
   session.set(key, writing)
   try {
-    const all = { ...loadWritings(storage), [key]: writing }
+    const all = { ...loadWritings(storage), [key]: { ...writing, at: Date.now() } }
     storage?.setItem(WRITINGS_KEY, JSON.stringify(all))
   } catch {
     // A full quota loses a keepsake, never a level.

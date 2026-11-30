@@ -181,3 +181,23 @@ describe('active profile routing', () => {
     }
   })
 })
+
+describe('a level store that opened before a sync landed', () => {
+  it('does not wipe records written to storage after it loaded', () => {
+    const storage = new Mem()
+    const stale = new LevelProgressStore(storage)
+    // a sync from another device lands while this store is open
+    storage.setItem(PER_CHILD_KEYS.levels, JSON.stringify({ remote: { ...RECORD, approvals: 5 } }))
+    stale.save('local', RECORD)
+    const reopened = new LevelProgressStore(storage)
+    expect(reopened.get('remote').approvals).toBe(5)
+    expect(reopened.get('local').approvals).toBe(2)
+  })
+  it('reset still wipes everything', () => {
+    const storage = new Mem()
+    const store = new LevelProgressStore(storage)
+    store.save('a', RECORD)
+    store.reset()
+    expect(new LevelProgressStore(storage).all()).toEqual({})
+  })
+})
