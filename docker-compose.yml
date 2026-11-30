@@ -5,3 +5,16 @@ services:
       dockerfile: Dockerfile
     container_name: cursiva
     restart: unless-stopped
+    volumes:
+      # The anonymous progress snapshots (one small JSON per picture key). Losing it
+      # only loses the cross-device copies; every device keeps its own progress locally.
+      - cursiva-data:/data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:80/api/health"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  cursiva-data:

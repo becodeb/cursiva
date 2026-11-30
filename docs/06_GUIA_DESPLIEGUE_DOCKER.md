@@ -2,25 +2,25 @@
 
 ## 1. Arquitectura de servicios
 
-El MVP **no tiene backend**. Toda la persistencia vive en `localStorage` del navegador, así que el despliegue es un solo servicio: el bundle estático servido por nginx.
+El juego sigue funcionando sin servidor: el progreso vive en `localStorage` de cada dispositivo. Desde los perfiles y la llave de dibujos (`docs/27_PERFILES_Y_LLAVE.md`) el mismo contenedor sirve además una API mínima, `/api`, que guarda copias anónimas del progreso para seguir en otro dispositivo. Sigue siendo un solo servicio.
 
 ```
 ┌──────────────────────────────────────┐
-│  cursiva  (nginx:1.27-alpine)        │
+│  cursiva  (node:22-alpine)           │
 │  build multi-stage:                  │
 │    node:22-alpine → vite build       │
-│    nginx → sirve client/dist         │
+│    node server/index.mjs → sirve     │
+│      client/dist y /api              │
 │  puerto 80 (sin publicar en host)    │
+│  volumen cursiva-data → /data        │
 └──────────────────────────────────────┘
 ```
-
-El backend (Node + Express + Postgres) entra recién con el panel docente (Módulo D del roadmap). Hasta entonces, agregar un servicio de base de datos sería infraestructura sin usuario.
 
 ## 2. Archivos
 
 - `Dockerfile` — build multi-stage. Las imágenes base son multi-arch porque el host de despliegue es ARM64.
-- `docker/nginx.conf` — fallback SPA (`try_files … /index.html`), assets con hash cacheados un año, `index.html` sin caché.
-- `docker-compose.yml` — un servicio, sin puertos publicados en el host: el despliegue real corre
+- `server/` — el servidor Node sin dependencias: fallback SPA, assets con hash cacheados un año, `index.html`, `sw.js` y `manifest.webmanifest` sin caché, gzip, y `/api/progress/:llave` y `/api/health`. Reemplaza al nginx anterior (escucha en el mismo puerto 80). Tests: `npm run test:server`.
+- `docker-compose.yml` — un servicio, con el volumen `cursiva-data` montado en `/data` (las copias del progreso) y un healthcheck sobre `/api/health`, sin puertos publicados en el host: el despliegue real corre
   en Coolify, que enruta a través de su propia red/proxy (Traefik) sin necesidad de mapear puertos.
 - `.dockerignore` — deja afuera `node_modules`, `dist`, `.git`, `docs` y `openspec`.
 
