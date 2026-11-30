@@ -23,7 +23,7 @@ import { revealScore } from '../levels/revealGrid'
 import { spineScore } from '../levels/spines'
 import { waypointScore } from '../levels/waypoints'
 import type { LevelTarget } from '../levels/types'
-import { alignFreehand } from './freehand'
+import { alignFreehand, dropStrayInk } from './freehand'
 import type { LevelAttempt } from './types'
 
 /** Total arc length of a point list — the sum of consecutive chord distances. */
@@ -201,7 +201,10 @@ export function evaluateLevel(
 
   // A step written from a model or from memory has no corridor to stay in, so
   // the shape is judged wherever on the page it landed (`game/freehand.ts`).
-  const judged = target.config.notebook?.freehand ? alignFreehand(strokes, target.polyline) : strokes
+  // A tap or flick apart from the letter is neither judged nor counted as a lift.
+  const freehand = target.config.notebook?.freehand === true
+  const written = freehand ? dropStrayInk(strokes) : strokes
+  const judged = freehand ? alignFreehand(written, target.polyline) : strokes
   const judgedAll: Point[] = judged.flat()
 
   // ── Pilar 1: precisión — ¿se mantuvo dentro del camino? ────────────────────
@@ -221,7 +224,7 @@ export function evaluateLevel(
   const wrongDirection = order.wrongDirection
 
   // ── Pilar 3: fluidez — ¿fue un movimiento o fueron muchos? ─────────────────
-  const { fluency, extraLifts } = fluencyScore(strokes, allowedStrokes, {
+  const { fluency, extraLifts } = fluencyScore(written, allowedStrokes, {
     expectedTurns: abruptTurnCount(target.polyline),
   })
 

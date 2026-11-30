@@ -9,6 +9,18 @@ import type { Point } from '../letters/types'
  *  blown up to letter size must not pass as a letter. */
 const MIN_SCALE = 0.55
 const MAX_SCALE = 1.6
+/** How much more one axis may be stretched than the other. A child's `m` written
+ *  narrow or squat is still an `m`, but a horizontal line must not be pulled into
+ *  a letter by stretching one axis only. */
+const MAX_ASPECT = 1.7
+/** A separate stroke shorter than this share of the longest one is a tap or a
+ *  flick of the pen, not part of the letter. */
+const STRAY_SHARE = 0.2
+/** Share of the ink left out at each end of an axis when measuring the box, so a
+ *  short tail does not stretch it. */
+const TRIM = 0.03
+/** Samples taken along the ink to measure the box. */
+const SAMPLES = 160
 
 interface Box {
   minX: number
@@ -17,38 +29,93 @@ interface Box {
   maxY: number
 }
 
-function boxOf(points: Iterable<Point>): Box | null {
-  let box: Box | null = null
-  for (const p of points) {
-    if (!box) box = { minX: p.x, minY: p.y, maxX: p.x, maxY: p.y }
-    else {
-      box.minX = Math.min(box.minX, p.x)
-      box.minY = Math.min(box.minY, p.y)
-      box.maxX = Math.max(box.maxX, p.x)
-      box.maxY = Math.max(box.maxY, p.y)
-    }
-  }
-  return box
+function arcLength(stroke: ReadonlyArray<Point>): number {
+  let total = 0
+  for (let i = 1; i < stroke.length; i++) total += Math.hypot(stroke[i].x - stroke[i - 1].x, stroke[i].y - stroke[i - 1].y)
+  return total
 }
+
+/** Points laid evenly along the arc of every stroke, so a dense burst of events
+ *  does not weigh more than a long stretch drawn quickly. */
+function evenInk(strokes: ReadonlyArray<ReadonlyArray<Point>>): Point[] {
+  const total = strokes.reduce((sum, s) => sum + arcLength(s), 0)
+  const out: Point[] = []
+  if (total === 0) return strokes.flat().map((p) => ({ x: p.x, y: p.y }))
+  const step = total / SAMPLES
+  for (const stroke of strokes) {
+    if (stroke.length === 0) continue
+    out.push({ x: stroke[0].x, y: stroke[0].y })
+    let carried = 0
+    for (let i = 1; i < stroke.length; i++) {
+      const a = stroke[i - 1]
+      const b = stroke[i]
+      const len = Math.hypot(b.x - a.x, b.y - a.y)
+      let at = step - carried
+      while (at <= len && len > 0) {
+        out.push({ x: a.x + ((b.x - a.x) * at) / len, y: a.y + ((b.y - a.y) * at) / len })
+        at += step
+      }
+      carried = len - (at - step)
+    }
+    const last = stroke[stroke.length - 1]
+    out.push({ x: last.x, y: last.y })
+  }
+  return out
+}
+
+function trimmed(values: number[]): [number, number] {
+  const sorted = [...values].sort((a, b) => a - b)
+  const cut = Math.floor(sorted.length * TRIM)
+  return [sorted[cut], sorted[sorted.length - 1 - cut]]
+}
+
+/** The box of the ink with a sliver cut off each end of both axes. Measured the
+ *  same way on the model and on the stroke, so the cut cancels out. */
+function boxOf(strokes: ReadonlyArray<ReadonlyArray<Point>>): Box | null {
+  const ink = evenInk(strokes)
+  if (ink.length === 0) return null
+  const [minX, maxX] = trimmed(ink.map((p) => p.x))
+  const [minY, maxY] = trimmed(ink.map((p) => p.y))
+  return { minX, minY, maxX, maxY }
+}
+
+/**
+ * Leaves out the taps and flicks a child makes with the pen apart from the
+ * letter: a stroke much shorter than the longest one. With a single stroke there
+ * is nothing to compare, so it always stays (a lone dot is judged as a dot).
+ */
+export function dropStrayInk<P extends Point>(strokes: ReadonlyArray<ReadonlyArray<P>>): ReadonlyArray<ReadonlyArray<P>> {
+  if (strokes.length < 2) return strokes
+  const longest = Math.max(...strokes.map(arcLength))
+  if (longest === 0) return strokes
+  const kept = strokes.filter((s) => arcLength(s) >= longest * STRAY_SHARE)
+  return kept.length > 0 ? kept : strokes
+}
+
+const clampScale = (v: number): number => Math.max(MIN_SCALE, Math.min(MAX_SCALE, v))
 
 export function alignFreehand<P extends Point>(
   strokes: ReadonlyArray<ReadonlyArray<P>>,
   model: ReadonlyArray<Point>,
 ): P[][] {
-  const drawn = boxOf(strokes.flat())
-  const target = boxOf(model)
+  const drawn = boxOf(strokes)
+  const target = boxOf([model])
   if (!drawn || !target) return strokes.map((stroke) => [...stroke])
   const drawnW = drawn.maxX - drawn.minX
   const drawnH = drawn.maxY - drawn.minY
   const targetW = target.maxX - target.minX
   const targetH = target.maxY - target.minY
-  const fit = Math.min(drawnW > 0 ? targetW / drawnW : MAX_SCALE, drawnH > 0 ? targetH / drawnH : MAX_SCALE)
-  const scale = Math.max(MIN_SCALE, Math.min(MAX_SCALE, fit))
+  // Each axis is fitted on its own, so a narrow or squat letter is brought to the
+  // model's proportions; the two may differ by `MAX_ASPECT` at most.
+  let scaleX = clampScale(drawnW > 0 ? targetW / drawnW : MAX_SCALE)
+  let scaleY = clampScale(drawnH > 0 ? targetH / drawnH : MAX_SCALE)
+  if (scaleX > scaleY * MAX_ASPECT) scaleX = scaleY * MAX_ASPECT
+  if (scaleY > scaleX * MAX_ASPECT) scaleY = scaleX * MAX_ASPECT
   const fromX = (drawn.minX + drawn.maxX) / 2
   const fromY = (drawn.minY + drawn.maxY) / 2
   const toX = (target.minX + target.maxX) / 2
   const toY = (target.minY + target.maxY) / 2
   return strokes.map((stroke) =>
-    stroke.map((p) => ({ ...p, x: toX + (p.x - fromX) * scale, y: toY + (p.y - fromY) * scale })),
+    stroke.map((p) => ({ ...p, x: toX + (p.x - fromX) * scaleX, y: toY + (p.y - fromY) * scaleY })),
   )
 }
