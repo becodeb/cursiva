@@ -23,6 +23,7 @@ import { EMPTY_RECORD } from './game/types'
 import type { LevelRecord } from './game/types'
 import ScreenTransition from './screen/ScreenTransition'
 import { peekPendingDeparture } from './zoo/rescueFlight'
+import ProfileGate, { bypassesPicker } from './profiles/ProfileGate'
 
 /** Which shell is on screen. `game` carries where to open it, which is how
  * the map's own routing decision (`nextAdventure`) reaches the game without
@@ -148,7 +149,7 @@ function initialShell(): Shell {
   return resolveShell(search, dev, readRecords())
 }
 
-export default function App() {
+export function GameApp() {
   // One store per app: reads localStorage once, monotonic best-of on writes.
   // This is the LETTER store (U7 workbench), unrelated to level progress.
   const [store] = useState(() => new LocalProgressStore())
@@ -285,4 +286,13 @@ const DEV_RESET_BUTTON: CSSProperties = {
   background: 'rgba(255,255,255,0.85)',
   color: '#334155',
   cursor: 'pointer',
+}
+
+/** The game behind the profile picker. Each child's progress, prologue and keepsakes live
+ *  under their own profile (`profiles/`); `GameApp` is mounted fresh for every profile
+ *  that is picked, so it reads that child's records and nobody else's. Review links
+ *  (`?nivel=`, `?dev`) go straight in on the device storage, as they always did. */
+export default function App() {
+  if (typeof window !== 'undefined' && bypassesPicker(window.location.search)) return <GameApp />
+  return <ProfileGate>{() => <GameApp />}</ProfileGate>
 }

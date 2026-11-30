@@ -33,7 +33,7 @@ vi.mock('./screen/ZooMap', () => ({
   },
 }))
 
-import App, { firstVisit, resolveShell, shellTransitionKey } from './App'
+import { GameApp as App, firstVisit, resolveShell, shellTransitionKey } from './App'
 import { applyAttempt } from './game/adaptiveTolerance'
 import { openProgressStore } from './game/openProgressStore'
 import { EMPTY_RECORD, type LevelAttempt, type LevelRecord } from './game/types'
