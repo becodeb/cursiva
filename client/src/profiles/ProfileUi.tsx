@@ -1,6 +1,8 @@
 // Shared pieces of the profile screens: the animal card, the small drawn icons
 // and the stylesheet. Nothing here needs reading: a child picks by picture.
 import Puppet from '../puppet/Puppet'
+import { ArtImg } from '../puppet/ArtFigure'
+import { ZOO_CARETAKER_ART } from '../detective/assets'
 import { PAPER_CARD_SHADOW } from '../puppet/rig'
 import { colourOf, type ProfileAnimal, type ProfileColourId } from './animals'
 
@@ -36,6 +38,14 @@ export const PROFILE_CSS = `
 .cv-slot svg { width: 100%; height: 100%; display: block; }
 .cv-keypad { --cv-card: clamp(56px, 12dvmin, 96px); width: 100%; max-width: 860px; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(6px, 1.4dvmin, 12px); }
 .cv-keypad .cv-pick { padding: 4%; border-width: 3px; border-radius: 20%; }
+.cv-prof-slots--shake { animation: cv-key-shake 0.55s ease-in-out 1; }
+@keyframes cv-key-shake { 0%, 100% { transform: translateX(0); } 18% { transform: translateX(-12px); } 38% { transform: translateX(10px); } 58% { transform: translateX(-7px); } 78% { transform: translateX(4px); } }
+.cv-key-cue { flex: none; display: flex; align-items: center; justify-content: center; height: clamp(72px, 15dvmin, 120px); }
+.cv-key-cue svg, .cv-key-cue img { height: 100%; width: auto; display: block; }
+.cv-key-cue[data-cue="shrug"] { animation: cv-key-pop 0.35s ease-out 1; gap: 4px; }
+.cv-key-shrug-octo { height: 100%; width: auto; transform: rotate(-7deg); transform-origin: 50% 100%; }
+@keyframes cv-key-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .cv-prof-slots--shake, .cv-key-cue[data-cue="shrug"] { animation: none; } }
 .cv-prof-note { width: 100%; max-width: 560px; text-align: center; }
 .cv-prof-note svg { width: clamp(64px, 12dvmin, 96px); height: auto; }
 .cv-grown { position: fixed; left: 0; bottom: 0; z-index: 60; width: 44px; height: 44px; padding: 0; border: none; background: transparent; opacity: 0.35; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -120,6 +130,30 @@ export function LockIcon() {
       <circle className="cv-grown-ring" cx="22" cy="22" r="19" pathLength="100" fill="none" stroke="#3f8f4f" strokeWidth="4" transform="rotate(-90 22 22)" />
       <rect x="14" y="21" width="16" height="12" rx="2.5" fill={INK} />
       <path d="M17 21 V17 a5 5 0 0 1 10 0 V21" stroke={INK} strokeWidth="2.6" fill="none" />
+    </svg>
+  )
+}
+
+/** The Pulpito shrugging: tilted, with a question mark of its own. For a key that does not exist. */
+export function ShrugCue() {
+  return (
+    <>
+      <ArtImg art={ZOO_CARETAKER_ART} className="cv-key-shrug-octo" />
+      <svg viewBox="0 0 60 80" aria-hidden="true">
+        <ellipse cx="30" cy="38" rx="26" ry="32" fill="#fdfcf7" stroke="#decca6" strokeWidth="4" />
+        <path d="M19 28 a11 11 0 1 1 18 8 c-5 4 -7 6 -7 12" stroke={INK} strokeWidth="7" strokeLinecap="round" fill="none" />
+        <circle cx="30" cy="59" r="4.5" fill={INK} />
+      </svg>
+    </>
+  )
+}
+
+/** A cloud with a slash across it: "no signal", for a server that cannot be reached. */
+export function NoSignalIcon() {
+  return (
+    <svg viewBox="0 0 100 80" aria-hidden="true">
+      <path d="M26 62 H72 a16 16 0 0 0 2 -31.8 A22 22 0 0 0 31 33 A15 15 0 0 0 26 62 Z" fill="#fdfcf7" stroke="#8a97a6" strokeWidth="6" strokeLinejoin="round" />
+      <path d="M16 10 L86 74" stroke="#b4322a" strokeWidth="8" strokeLinecap="round" />
     </svg>
   )
 }

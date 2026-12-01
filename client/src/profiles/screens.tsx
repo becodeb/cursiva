@@ -5,6 +5,7 @@ import { playSfx } from '../audio/sfx'
 import SpeakButton from '../voice/SpeakButton'
 import { useNarration } from '../voice/useNarration'
 import { ANIMAL_SPOKEN, colourOf, PROFILE_ANIMALS, PROFILE_COLOURS, type ProfileAnimal, type ProfileColourId } from './animals'
+import { KEY_LINE, keyNoticeView, noticeAfterLookup, type KeyNotice } from './keyNotice'
 import { KEY_LENGTH, type PictureKey } from './pictureKey'
 import type { Profile } from './registry'
 import { hasSign, type ProgressSign } from './progressSign'
@@ -16,15 +17,15 @@ import {
   ColourSwatchStyle,
   EraseIcon,
   KeyIcon,
+  NoSignalIcon,
+  ShrugCue,
   PlusIcon,
   TickIcon,
 } from './ProfileUi'
 
 export const WHO_PLAYS_LINE = '¿Quién va a jugar?'
 export const MAKE_LINE = 'Elegí tu animal y tu color.'
-export const KEY_LINE = 'Tocá los cinco dibujos de tu llave.'
-export const KEY_MISSING_LINE = 'No encontré esa llave. Probá de nuevo.'
-export const KEY_OFFLINE_LINE = 'Ahora no puedo buscarla. Probá más tarde.'
+export { KEY_LINE, KEY_MISSING_LINE, KEY_OFFLINE_LINE, type KeyNotice } from './keyNotice'
 
 function Top({ line, onBack }: { line: string; onBack?: () => void }) {
   return (
@@ -170,8 +171,6 @@ export function ProfileCreator({ initial, onDone, onBack }: CreatorProps) {
   )
 }
 
-export type KeyNotice = 'missing' | 'offline' | null
-
 export interface KeyEntryProps {
   /** Resolves when the lookup is over. A found key moves on by itself (the parent changes screen). */
   onSubmit: (key: PictureKey) => Promise<KeyNotice>
@@ -183,6 +182,8 @@ export function KeyEntry({ onSubmit, onBack }: KeyEntryProps) {
   const [slots, setSlots] = useState<number[]>([])
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<KeyNotice>(null)
+  // Bumped per failed lookup so the cue and its voice replay even for two failures in a row.
+  const [attempt, setAttempt] = useState(0)
   useNarration(KEY_LINE)
   const tap = (index: number) => {
     if (busy || slots.length >= KEY_LENGTH) return
@@ -195,25 +196,28 @@ export function KeyEntry({ onSubmit, onBack }: KeyEntryProps) {
       onSubmit(next).then(
         (result) => {
           setBusy(false)
-          if (result) {
-            setNotice(result)
+          const outcome = noticeAfterLookup(result, false)
+          if (outcome) {
+            setNotice(outcome)
+            setAttempt((n) => n + 1)
             setSlots([])
           }
         },
         () => {
           setBusy(false)
-          setNotice('offline')
+          setNotice(noticeAfterLookup(null, true))
+          setAttempt((n) => n + 1)
           setSlots([])
         },
       )
     }
   }
-  const line = notice === 'missing' ? KEY_MISSING_LINE : notice === 'offline' ? KEY_OFFLINE_LINE : KEY_LINE
+  const { line, cue, shake } = keyNoticeView(notice)
   return (
     <div className="cv-prof" data-screen="key-entry" data-notice={notice ?? ''}>
       <Top line={line} onBack={onBack} />
       <div className="cv-prof-body">
-        <div className="cv-prof-slots">
+        <div className={shake ? 'cv-prof-slots cv-prof-slots--shake' : 'cv-prof-slots'} key={shake ? `shake-${attempt}` : 'still'}>
           {Array.from({ length: KEY_LENGTH }, (_, i) => (
             <div key={i} className={i < slots.length ? 'cv-slot cv-slot--on' : 'cv-slot'}>
               {i < slots.length && <AnimalFace animal={PROFILE_ANIMALS[slots[i]]} />}
@@ -229,7 +233,12 @@ export function KeyEntry({ onSubmit, onBack }: KeyEntryProps) {
             <EraseIcon />
           </button>
         </div>
-        {notice && <NoticeSpeaker line={line} />}
+        {cue && (
+          <div className="cv-key-cue" data-cue={cue} key={`cue-${attempt}`} aria-hidden="true">
+            {cue === 'shrug' ? <ShrugCue /> : <NoSignalIcon />}
+          </div>
+        )}
+        {notice && <NoticeSpeaker line={line} key={`say-${attempt}`} />}
         <div className="cv-keypad">
           {PROFILE_ANIMALS.map((a, i) => (
             <button key={a} type="button" className="cv-pick cv-pick--plain" aria-label={ANIMAL_SPOKEN[a]} disabled={busy} onClick={() => tap(i)}>

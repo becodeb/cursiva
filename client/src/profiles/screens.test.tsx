@@ -47,6 +47,10 @@ describe('profile screens', () => {
     expect(html.match(/cv-slot/g)).toHaveLength(5)
     expect(html.match(/cv-pick--plain/g)).toHaveLength(16)
   })
+  it('the key entry renders no cue before a lookup fails', () => {
+    const html = renderToString(<KeyEntry onSubmit={async () => null} onBack={noop} />)
+    expect(html).not.toContain('cv-key-cue')
+  })
   it('the gate starts on the picker, never on the game', () => {
     const raw = new Mem()
     addProfile(raw, { animal: 'gato', colour: 'azul' })
