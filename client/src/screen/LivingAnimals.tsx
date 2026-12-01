@@ -203,8 +203,13 @@ export function AnimalFigure({ animal, life }: { animal: LivingAnimal; life: Map
   return <ArtInSvg art={animal.art} box={animal.box} still={still} puppetRef={connect} />
 }
 
-/** The tap on an animal: above the sector's own hit, and it goes where the animal goes. */
-export function AnimalHit({ animal, life }: { animal: LivingAnimal; life: MapLife }) {
+/** The tap on an animal: above the sector's own hit, and it goes where the animal goes.
+ *  `onGo` is set only for an animal in the highlighted sector: its tap also enters. */
+export function AnimalHit({ animal, life, onGo }: { animal: LivingAnimal; life: MapLife; onGo?: () => void }) {
+  const tap = () => {
+    life.tap(animal.id)
+    onGo?.()
+  }
   const ref: RefObject<SVGGElement | null> = useRef(null)
   useEffect(() => {
     life.connect(animal.id, { hit: ref.current })
@@ -218,11 +223,11 @@ export function AnimalHit({ animal, life }: { animal: LivingAnimal; life: MapLif
       aria-label={ANIMAL_LIFE[animal.id].name}
       data-map-animal={animal.id}
       style={{ cursor: 'pointer' }}
-      onClick={() => life.tap(animal.id)}
+      onClick={tap}
       onKeyDown={(event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return
         event.preventDefault()
-        life.tap(animal.id)
+        tap()
       }}
     >
       <rect x={animal.box.x} y={animal.box.y} width={animal.box.width} height={animal.box.height} fill="transparent" />

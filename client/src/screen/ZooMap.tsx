@@ -39,6 +39,7 @@ import { ButtonArt, PlaceholderAnimalBadge, PawPrintIcon } from '../detective/ic
 import { hasOpenedNotebookOnce, markNotebookOpenedOnce } from './notebookDiscovery'
 import { activeStorageOrNull, getActiveProfile } from '../profiles/active'
 import { takeWelcomeBack } from '../zoo/welcomeBack'
+import { levelForAnimalTap } from '../zoo/mapTap'
 import { learnedLetters, loadSeenLetters, markLettersSeen, unseenLetters } from '../zoo/letterStrip'
 import { loadWritings } from '../zoo/notebookWriting'
 import { LetterInk } from './LetterStrip'
@@ -1423,7 +1424,15 @@ export default function ZooMap({ records, onEnter, debug }: ZooMapProps) {
           {/* Above the sectors: a tap on an animal is for the animal. It stays smaller
               than the sector it stands in, so the way in is still there around it. */}
           {living.filter((a) => !isPlaceholderArt(a.art)).map((animal) => (
-            <AnimalHit key={`animal-hit-${animal.id}`} animal={animal} life={life} />
+            <AnimalHit
+              key={`animal-hit-${animal.id}`}
+              animal={animal}
+              life={life}
+              onGo={(() => {
+                const level = levelForAnimalTap(animal.id, spotlightSector, records)
+                return level ? () => onEnter(level) : undefined
+              })()}
+            />
           ))}
 
           {/* `?debug=sectores` (docs/12 §4): every `hit` and `animalSpot` in
