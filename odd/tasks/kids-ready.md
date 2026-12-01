@@ -114,6 +114,15 @@ Route: delegated (one bounded writer), four commits, one per unit.
 - Verified in Chromium (dev build, seeded profiles): map welcome at 1280x800 and 800x1280, notebook strip, closing page of a letter in both orientations (static render of the real component), picker with three cards, and a real click on the duck entering the level while the sheep, outside the highlight, did not.
 - Not verified: a real tablet, the spoken welcome (speech needs a gesture, the line is the bubble text), the grow-in animation as motion (only its end state was captured).
 
+### Verifier follow-ups
+
+An independent browser check of the production build found three defects; one commit each on `feat/kids-ready`.
+
+- D1 `a82b921`: the prologue replayed until a level was filed. It is now marked seen (per-child key `cursiva.prologue-seen.v1`, in `PER_CHILD_KEYS` so a profile delete wipes it) when it ends or is skipped with "Ir al mapa". Children with records still skip it. Not synced: a record-less child restored by key may see it once more, which is harmless.
+- D2 `c8798c4`: `profiles/keyNotice.ts` (pure) separates "key not found" (slots shake, Pulpito shrug with a "?", "No encontré esa llave. Probá de nuevo.") from "server unreachable" (crossed-out cloud, no shake, "Ahora no me puedo conectar. Probá más tarde.").
+- D3 (this commit): the grown-up lock shows only on the picker. The map had no way back to the picker, so a small paper button with the current child's animal face now sits in the map HUD next to the sound toggle (top right, away from the animals); one tap reloads to the picker. Hidden on `?nivel=`/`?dev` links (no profile). `docs/27_PERFILES_Y_LLAVE.md` updated.
+- Verified in Chromium against the production build on port 5181 at 1280x800 and 800x1280: no lock on prologue or map, lock on the picker, reload after the prologue then card tap lands on the map, the change-child button returns to the picker, both key cues render. Not verified: a real touch long press, real speech.
+
 ## Next step
 
 T2 and T3 are on `feat/kids-profiles`; merge into `feat/kids-ready`, then T5 (needs T2) and T6. Before deploying, check in Coolify that the `cursiva` service domain keeps routing to port 80 and that the `cursiva-data` volume is created.
