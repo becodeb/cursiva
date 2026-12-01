@@ -32,7 +32,7 @@ export const MIME = {
 
 const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest', '.svg', '.txt', '.map'])
 /** Files the browser must always revalidate: they name the hashed assets or run the offline logic. */
-const NO_CACHE = new Set(['/index.html', '/sw.js', '/manifest.webmanifest'])
+const NO_CACHE = new Set(['/index.html', '/sw.js', '/manifest.webmanifest', '/precache-manifest.json'])
 
 /** `null` when the URL tries to leave the root or is malformed. */
 export function resolveSafe(root, urlPath) {
