@@ -37,7 +37,8 @@ import { PaperFace } from '../puppet/PaperButton'
 import { paperPropFor } from '../puppet/props'
 import { ButtonArt, PlaceholderAnimalBadge, PawPrintIcon } from '../detective/icons'
 import { hasOpenedNotebookOnce, markNotebookOpenedOnce } from './notebookDiscovery'
-import { activeStorageOrNull } from '../profiles/active'
+import { activeStorageOrNull, getActiveProfile } from '../profiles/active'
+import { takeWelcomeBack } from '../zoo/welcomeBack'
 import RescueCelebration, { RESCUE_CELEBRATION_CSS } from './RescueCelebration'
 import { BUBBLE_POP_CSS } from './BubblePop'
 import { ZOO_SPEECH_BUBBLE_TAIL } from './bubblePlacement'
@@ -848,6 +849,13 @@ export default function ZooMap({ records, onEnter, debug }: ZooMapProps) {
     const gifts = pendingGifts(currentLook(), records)
     return gifts.length === 1 ? gifts[0] : null
   })
+  // The greeting for a child coming back to their profile: taken once per session (the
+  // map remounts on every visit), spoken through the same bubble, and never over a gift.
+  const [welcome, setWelcome] = useState(() => {
+    if (typeof window === 'undefined') return null
+    const line = takeWelcomeBack(getActiveProfile()?.id ?? 'device', records)
+    return gift ? null : line
+  })
   const [dressNew, setDressNew] = useState(false)
   const [wardrobeOpen, setWardrobeOpen] = useState(false)
   const pulpitoRef = useRef<PuppetHandle | null>(null)
@@ -895,6 +903,8 @@ export default function ZooMap({ records, onEnter, debug }: ZooMapProps) {
   // fourth image.
   const bubbleContent = gift
     ? { art: WEARABLE_ART[gift.id], label: gift.giftLine }
+    : welcome
+    ? { art: ZOO_OCTOPUS_PRINT_ART, label: welcome }
     : finale
     ? { art: ZOO_STAR_ART, label: FINALE_LINE }
     : bubbleSector
@@ -1000,7 +1010,7 @@ export default function ZooMap({ records, onEnter, debug }: ZooMapProps) {
     }
     if (typeof window === 'undefined') return undefined
     // A gift's line gives way to the usual one instead of leaving nothing behind.
-    const timer = window.setTimeout(() => (gift ? setGift(null) : setBubbleVisible(false)), BUBBLE_AUTO_HIDE_MS)
+    const timer = window.setTimeout(() => (gift ? setGift(null) : (setWelcome(null), setBubbleVisible(false))), BUBBLE_AUTO_HIDE_MS)
     return () => window.clearTimeout(timer)
   }, [bubbleKey, reopenNonce])
   // Every gift earned goes in the bag once; a single new one goes on him at once.
@@ -1015,7 +1025,7 @@ export default function ZooMap({ records, onEnter, debug }: ZooMapProps) {
   useEffect(() => {
     life.setPaused(notebookOpen || wardrobeOpen)
   }, [life, notebookOpen, wardrobeOpen])
-  const dismissBubble = () => (gift ? setGift(null) : setBubbleVisible(false))
+  const dismissBubble = () => (gift ? setGift(null) : (setWelcome(null), setBubbleVisible(false)))
   const reopenBubble = () => setReopenNonce((n) => n + 1)
   const pulpitoArt = finale ? OCTOPUS_ART : ZOO_OCTOPUS_BACKPACK_ART
   const pulpitoBox = placeArt(pulpitoArt, 150, PLAZA_CENTRE)
