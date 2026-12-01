@@ -40,12 +40,16 @@ import { canAutoSpeak, speak } from '../voice/narrator'
 import { loadWritings, notebookWritings, type Writing } from '../zoo/notebookWriting'
 import { strokePath, writingViewBox } from './NotebookKeepsake'
 import { NotebookRule } from './NotebookPaper'
+import LetterStrip, { LETTER_STRIP_CSS } from './LetterStrip'
+import { learnedLetters } from '../zoo/letterStrip'
 
 /** An animal not found yet: its shape and nothing else, dark enough to wonder about. */
 const SILHOUETTE = '#4a5560'
 const WHO_LINE = '¿Dónde estará?'
 
 const NOTEBOOK_CSS = `
+${LETTER_STRIP_CSS}
+.cv-notebook-letters { position: relative; flex: none; padding: 0 3% 1dvh; }
 /* position: fixed (not absolute): the map's own stage is a letterboxed 5:3
    box (ZooMap.tsx's ZOO_CSS), and an absolutely-positioned overlay only
    ever covered THAT box, leaving the stage's own green background visible
@@ -298,6 +302,8 @@ export interface DetectiveNotebookProps {
   highlightId?: ZooAnimalId | null
   /** Tests pin it: there is no `localStorage` under `renderToString`. */
   writings?: readonly Writing[]
+  /** Letters learned since the notebook was last opened: they grow into the strip. */
+  freshLetters?: readonly string[]
   lines?: Readonly<Partial<Record<string, TracedLine>>>
 }
 
@@ -309,8 +315,9 @@ export interface DetectiveNotebookProps {
  * for the pieces that DO need one (this one does not: there is no auto-hide
  * timer to drive).
  */
-export default function DetectiveNotebook({ records, onClose, highlightId, writings, lines }: DetectiveNotebookProps) {
+export default function DetectiveNotebook({ records, onClose, highlightId, writings, freshLetters, lines }: DetectiveNotebookProps) {
   const [written] = useState(() => writings ?? notebookWritings(loadWritings()))
+  const letters = learnedLetters(Object.fromEntries(written.map((w) => [w.key, w])))
   const [familyLines] = useState(() => lines ?? loadTracedLines())
   const writingOf = (id: NotebookAnimalEntry['id']): Writing | null => {
     for (const key of lettersOf(id)) {
@@ -384,6 +391,11 @@ export default function DetectiveNotebook({ records, onClose, highlightId, writi
       )}
       {page === 'animals' && (
       <>
+      {letters.length > 0 && (
+        <div className="cv-notebook-letters">
+          <LetterStrip letters={letters} fresh={freshLetters} />
+        </div>
+      )}
       <div className="cv-notebook-tools" role="group" aria-label="Herramientas">
         {BACKPACK_ITEMS.map((item) => (
           <div

@@ -20,6 +20,7 @@ export const PER_CHILD_KEYS = {
   writings: 'cursiva.libreta.v1', // zoo/notebookWriting.ts
   look: 'cursiva.pulpito.v1', // zoo/pulpitoLook.ts
   notebookOpened: 'cv-notebook-opened-once', // screen/notebookDiscovery.ts
+  lettersSeen: 'cursiva.letters-seen.v1', // zoo/letterStrip.ts: letters already looked at in the notebook
 } as const
 
 export const PER_CHILD_KEY_LIST: readonly string[] = Object.values(PER_CHILD_KEYS)

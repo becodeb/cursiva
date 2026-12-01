@@ -39,6 +39,9 @@ import { ButtonArt, PlaceholderAnimalBadge, PawPrintIcon } from '../detective/ic
 import { hasOpenedNotebookOnce, markNotebookOpenedOnce } from './notebookDiscovery'
 import { activeStorageOrNull, getActiveProfile } from '../profiles/active'
 import { takeWelcomeBack } from '../zoo/welcomeBack'
+import { learnedLetters, loadSeenLetters, markLettersSeen, unseenLetters } from '../zoo/letterStrip'
+import { loadWritings } from '../zoo/notebookWriting'
+import { LetterInk } from './LetterStrip'
 import RescueCelebration, { RESCUE_CELEBRATION_CSS } from './RescueCelebration'
 import { BUBBLE_POP_CSS } from './BubblePop'
 import { ZOO_SPEECH_BUBBLE_TAIL } from './bubblePlacement'
@@ -248,6 +251,8 @@ html, body, #root { margin: 0; height: 100%; }
   0%, 100% { box-shadow: 0 0 0 0 rgba(242, 211, 119, 0.75); }
   50% { box-shadow: 0 0 0 10px rgba(242, 211, 119, 0); }
 }
+.cv-zoo-letter-badge { position: absolute; right: -8px; bottom: -8px; width: 34px; height: 34px; box-sizing: border-box; padding: 3px; border: 3px solid #5b4a36; border-radius: 50%; background: #fffdf3; pointer-events: none; }
+.cv-zoo-letter-badge svg { width: 100%; height: 100%; display: block; }
 .cv-zoo-hud-left--pulse { animation: cv-zoo-backpack-pulse 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   .cv-zoo-hud-left--pulse { animation: none; box-shadow: 0 0 0 4px rgba(242, 211, 119, 0.9); }
@@ -973,7 +978,13 @@ export default function ZooMap({ records, onEnter, debug }: ZooMapProps) {
   // The persistent pulse: only once there is at least one rescued animal
   // worth seeing (an empty notebook is nothing to nag about yet) and only
   // until the child has opened it once, ever.
-  const showBackpackPulse = !notebookDiscovered && recovered.length > 0
+  // The child's own letters: the newest one rides on the notebook button, and the button
+  // keeps pulsing while a letter has not been looked at in the notebook.
+  const [letters] = useState(() => learnedLetters(loadWritings()))
+  const [freshLetters] = useState<readonly string[]>(() => unseenLetters(letters, loadSeenLetters()))
+  const [lettersLooked, setLettersLooked] = useState(false)
+  const newestLetter = letters.length > 0 ? letters[letters.length - 1] : null
+  const showBackpackPulse = (!notebookDiscovered && recovered.length > 0) || (freshLetters.length > 0 && !lettersLooked)
   const openNotebook = () => {
     if (!notebookDiscovered) {
       // The first-ever open: highlight whichever animal just arrived (may
@@ -987,6 +998,8 @@ export default function ZooMap({ records, onEnter, debug }: ZooMapProps) {
     } else {
       setNotebookHighlightId(null)
     }
+    markLettersSeen(letters.map((l) => l.key))
+    setLettersLooked(true)
     setNotebookOpen(true)
   }
   useEffect(() => {
@@ -1482,6 +1495,12 @@ export default function ZooMap({ records, onEnter, debug }: ZooMapProps) {
             ))}
             <ButtonArt art={ZOO_BACKPACK_ART} />
             {backpackReceived && <PawPrintIcon className="cv-zoo-backpack-badge" />}
+            {/* The newest letter this child wrote, in their own stroke: the notebook holds the rest. */}
+            {newestLetter && (
+              <span className="cv-zoo-letter-badge" data-cv-letter-badge={newestLetter.key} aria-hidden="true">
+                <LetterInk writing={newestLetter} />
+              </span>
+            )}
           </button>
           {/* His colour and what he has on. The picture is him, so it needs no word. */}
           <button
@@ -1543,6 +1562,7 @@ export default function ZooMap({ records, onEnter, debug }: ZooMapProps) {
             records={records}
             onClose={() => setNotebookOpen(false)}
             highlightId={notebookHighlightId}
+            freshLetters={freshLetters}
           />
         )}
 

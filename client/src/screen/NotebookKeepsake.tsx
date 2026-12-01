@@ -10,8 +10,14 @@ import { prefersReducedMotion } from '../canvas/Tentacle'
 import { loadWritings, type Writing } from '../zoo/notebookWriting'
 import { smoothStrokePath } from '../zoo/tracedLine'
 import NotebookPaper, { NotebookFrame, NotebookRule } from './NotebookPaper'
+import LetterStrip, { LETTER_STRIP_CSS } from './LetterStrip'
+import { learnedLetters } from '../zoo/letterStrip'
 
 const KEEPSAKE_CSS = `
+${LETTER_STRIP_CSS}
+/* The child's letters between the Pulpito and the animal; in portrait they sit above both. */
+.cv-keepsake-letters { position: absolute; left: calc(6% + 34dvh + 2%); right: calc(6% + 34dvh + 2%); bottom: 4%; pointer-events: none; --cv-letter-chip: clamp(44px, 9dvh, 72px); }
+@media (orientation: portrait) { .cv-keepsake-letters { left: 6%; right: 6%; bottom: calc(3% + 34dvh + 1.5dvh); } }
 .cv-keepsake { position: relative; height: 100dvh; width: 100vw; overflow: hidden; }
 .cv-keepsake-stage { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: none; background: none; cursor: pointer; display: block; }
 .cv-keepsake-stage > svg { position: absolute; left: 4%; right: 4%; top: 2%; width: 92%; height: 66%; display: block; }
@@ -70,6 +76,12 @@ export default function NotebookKeepsake({ level, onDone, writing }: NotebookKee
     const done = window.setTimeout(() => doneRef.current(), calm ? CALM_HOLD_MS : HOLD_MS)
     return () => window.clearTimeout(done)
   }, [calm])
+  // Every letter written so far, the one just learned growing in once its ink has dried.
+  const [letters] = useState(() => {
+    const all = { ...loadWritings(), ...(shown ? { [shown.key]: shown } : {}) }
+    return learnedLetters(all)
+  })
+  const justLearned = word.length === 1 ? [word] : []
   const viewBox = useMemo(() => (shown ? writingViewBox(shown) : '0 240 1000 240'), [shown])
   return (
     <main className="cv-keepsake" data-cv-keepsake={word}>
@@ -93,6 +105,9 @@ export default function NotebookKeepsake({ level, onDone, writing }: NotebookKee
           ))}
         </svg>
         <NotebookFrame />
+        <span className="cv-keepsake-letters">
+          <LetterStrip letters={letters} fresh={calm ? [] : justLearned} delay={3.1} interactive={false} />
+        </span>
         <span className="cv-keepsake-octopus">
           <ArtImg art={OCTOPUS_EMPTY_HANDED_ART} still={calm} entrance={{ act: 'cheer', seconds: 3 }} />
         </span>
