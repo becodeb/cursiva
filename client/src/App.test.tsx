@@ -83,6 +83,11 @@ describe('firstVisit (design.md D2: derived, never a new persisted key)', () => 
     expect(firstVisit({ glass1: { ...EMPTY_RECORD, approvals: 0 } })).toBe(false)
     expect(firstVisit({ 'duck-trail4': { ...EMPTY_RECORD, approvals: 1 } })).toBe(false)
   })
+
+  it('a child who finished or skipped the opening does not see it again, with or without records', () => {
+    expect(firstVisit({}, true)).toBe(false)
+    expect(firstVisit({}, false)).toBe(true)
+  })
 })
 
 // The COMPOSITION, which is a different thing from the three ingredients.
@@ -125,6 +130,12 @@ describe('resolveShell (prologue-opening spec: the routing order)', () => {
   it('with nothing asked for, the derived gate alone decides', () => {
     expect(resolveShell('', true, fresh)).toEqual({ at: 'prologue' })
     expect(resolveShell('', true, played)).toEqual({ at: 'map' })
+  })
+
+  it('an opening already seen goes to the map even before the first level is filed', () => {
+    expect(resolveShell('', false, fresh, true)).toEqual({ at: 'map' })
+    // the dev route into the opening still works on purpose
+    expect(resolveShell('?nivel=apertura', true, fresh, true)).toEqual({ at: 'prologue', from: 0 })
   })
 })
 

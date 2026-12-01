@@ -14,6 +14,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import GameScreen, { initialView, resolveEnterAction, type GameView } from './screen/GameScreen'
 import PrologueOpening, { prologueRoute } from './screen/PrologueOpening'
+import { hasSeenPrologue, markPrologueSeen } from './screen/prologueSeen'
 import MainScreen from './screen/MainScreen'
 import ZooMap from './screen/ZooMap'
 import { LocalProgressStore } from './progress/LocalProgressStore'
@@ -40,14 +41,12 @@ type Shell =
   | { at: 'workbench' }
   | { at: 'prologue'; from?: number }
 
-/** Whether the opening has already been seen, DERIVED from the existing
- *  level records rather than a new persisted key (design.md D2; the same
- *  precedent `sectors.ts:507-524` records against a persisted `<sector>-
- *  seen` flag, and `migrateEntrance.ts:83`'s reading of an empty record set
- *  as a fresh install — every migration returns `{}` on one, so an empty
- *  store after `openProgressStore()` is exactly a fresh install). */
-export function firstVisit(records: Readonly<Record<string, LevelRecord>>): boolean {
-  return Object.keys(records).length === 0
+/** Whether the opening still has to be shown: not when the child finished or skipped it
+ *  (`screen/prologueSeen.ts`, a per-child key), and not when they already filed a level
+ *  (design.md D2: an empty record set is a fresh install, which is how every child who
+ *  played before that key existed keeps skipping it). */
+export function firstVisit(records: Readonly<Record<string, LevelRecord>>, prologueSeen = false): boolean {
+  return !prologueSeen && Object.keys(records).length === 0
 }
 
 /**
@@ -129,12 +128,13 @@ export function resolveShell(
   search: string,
   dev: boolean,
   records: Readonly<Record<string, LevelRecord>>,
+  prologueSeen = false,
 ): Shell {
   const view = initialView(search, dev)
   if (view) return { at: 'game', initial: view }
   const opening = prologueRoute(search, dev)
   if (opening) return opening
-  return firstVisit(records) ? { at: 'prologue' } : { at: 'map' }
+  return firstVisit(records, prologueSeen) ? { at: 'prologue' } : { at: 'map' }
 }
 
 /** The impure wrapper: reads `window`, the store and the dev flag, seeds any
@@ -149,7 +149,7 @@ function initialShell(): Shell {
   const dev = isDevMode()
   maybeSeedRecoveredDuck(search, dev)
   maybeSeedProgress(search, dev)
-  return resolveShell(search, dev, readRecords())
+  return resolveShell(search, dev, readRecords(), hasSeenPrologue())
 }
 
 export function GameApp() {
@@ -187,7 +187,14 @@ export function GameApp() {
   if (shell.at === 'prologue') {
     return (
       <ScreenTransition screenKey={shellTransitionKey(shell, trip)}>
-        <PrologueOpening from={shell.from} onDone={goToMap} />
+        <PrologueOpening
+          from={shell.from}
+          onDone={() => {
+            // Watched to the end or skipped with "Ir al mapa": either way it is seen.
+            markPrologueSeen()
+            goToMap()
+          }}
+        />
       </ScreenTransition>
     )
   }
