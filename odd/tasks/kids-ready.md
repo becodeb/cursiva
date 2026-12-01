@@ -47,7 +47,7 @@ Requested by the user on 2026-11-30 ("arrancá a hacer todo"). Mapping of `main`
 - [x] T3 — Picture-key sync: Node server for static plus `/api`, compose volume, pure merge of snapshots, fail-soft client. Route: delegated (same writer as T2).
 - [x] T4 — Offline and hardening: manifest, service worker, dev links behind a teacher flag. Route: delegated (one writer).
 - [x] T5 — Learning path and engagement: the journey leads into every letter chapter, a welcome back, and the letters learned in sight. Route: delegated after T2.
-- [ ] T6 — Full suite, build, a headless play-through of a new child, captures, docs. Route: parent plus a verifier.
+- [x] T6 — Full suite, build, a headless play-through of a new child, captures, docs. Route: parent plus a verifier.
 
 ## Acceptance
 
@@ -123,6 +123,21 @@ An independent browser check of the production build found three defects; one co
 - D3 (this commit): the grown-up lock shows only on the picker. The map had no way back to the picker, so a small paper button with the current child's animal face now sits in the map HUD next to the sound toggle (top right, away from the animals); one tap reloads to the picker. Hidden on `?nivel=`/`?dev` links (no profile). `docs/27_PERFILES_Y_LLAVE.md` updated.
 - Verified in Chromium against the production build on port 5181 at 1280x800 and 800x1280: no lock on prologue or map, lock on the picker, reload after the prologue then card tap lands on the map, the change-child button returns to the picker, both key cues render. Not verified: a real touch long press, real speech.
 
+### T6 — verification (2026-12-01)
+
+- Full client suite on the integrated branch: 155 files, 4739 tests passed (`npx vitest run --maxWorkers=2`,
+  260 s). An earlier run had one load-induced timeout in `levelOctopus.test.tsx` that passes alone, as on `main`.
+- `node --test` in `server/`: 18 passed. `npm run build` passes.
+- Independent verifier on the production build with the real server: fresh child to map to first levels,
+  second child isolated, picture key restored on a new context (wrong key handled), server down still playable,
+  offline reload renders, `?dev`/`?nivel=` gated, no page errors; `DATA_DIR` holds only levels, traced lines,
+  face and origin. Its defects D1 (prologue replay), D2 (silent wrong key) and D3 (lock over the game) are fixed
+  above. Not driven end to end: a full adventure to a rescue, a letter chapter with a real freehand attempt.
+- Open: D5 portrait map is small with ~11 px bubble text; D4 picker cards shift as profiles are added.
+- Not verified anywhere: real children, real tablets, real speech, the live Coolify deploy (server now on port
+  80 like nginx was; compose adds the `cursiva-data` volume).
+
 ## Next step
 
-T2 and T3 are on `feat/kids-profiles`; merge into `feat/kids-ready`, then T5 (needs T2) and T6. Before deploying, check in Coolify that the `cursiva` service domain keeps routing to port 80 and that the `cursiva-data` volume is created.
+The user tries it on `http://192.168.1.37:5181/` and decides on the deploy (fast-forward `main`, Coolify
+deploys on push; then check the domain still routes and the volume exists).
