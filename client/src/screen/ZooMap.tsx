@@ -37,6 +37,7 @@ import { PaperFace } from '../puppet/PaperButton'
 import { paperPropFor } from '../puppet/props'
 import { ButtonArt, PlaceholderAnimalBadge, PawPrintIcon } from '../detective/icons'
 import { hasOpenedNotebookOnce, markNotebookOpenedOnce } from './notebookDiscovery'
+import { activeStorageOrNull } from '../profiles/active'
 import RescueCelebration, { RESCUE_CELEBRATION_CSS } from './RescueCelebration'
 import { BUBBLE_POP_CSS } from './BubblePop'
 import { ZOO_SPEECH_BUBBLE_TAIL } from './bubblePlacement'
@@ -943,7 +944,7 @@ export default function ZooMap({ records, onEnter, debug }: ZooMapProps) {
   // "SSR/no window renders the pulse-off default" convention every other
   // `typeof window` guard in this file already follows.
   const [notebookDiscovered, setNotebookDiscovered] = useState(() =>
-    hasOpenedNotebookOnce(typeof window === 'undefined' ? null : window.localStorage),
+    hasOpenedNotebookOnce(activeStorageOrNull()),
   )
   // Which animal's own card the notebook should open highlighted to — set
   // only on the FIRST-EVER open (`openNotebook`, below), `null` every other
@@ -971,7 +972,7 @@ export default function ZooMap({ records, onEnter, debug }: ZooMapProps) {
       // and persist the discovery so neither the pulse nor this branch ever
       // fires again.
       setNotebookHighlightId(justRescuedAnimalId)
-      markNotebookOpenedOnce(typeof window === 'undefined' ? null : window.localStorage)
+      markNotebookOpenedOnce(activeStorageOrNull())
       setNotebookDiscovered(true)
     } else {
       setNotebookHighlightId(null)

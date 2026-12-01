@@ -72,6 +72,7 @@ import { BUBBLE_POP_CSS } from './BubblePop'
 import { recordDeparture, RESCUE_FLIGHT_VT_NAME } from '../zoo/rescueFlight'
 import { resolveRescueAnimalBox } from './rescueAnimalPlacement'
 import { hasOpenedNotebookOnce, NOTEBOOK_HINT_LINE } from './notebookDiscovery'
+import { activeStorageOrNull } from '../profiles/active'
 import { FLOAT_BOTTOM_MARGIN_FRAC, GAP_FRAC, LINE_HEIGHT, ZOO_SPEECH_BUBBLE_LEFT_CONTENT } from './bubbleFit'
 import {
   OCTOPUS_CORNER_SIZE_PCT,
@@ -272,7 +273,7 @@ export default function AdventureClosing({ adventure, beat, records = NO_RECORDS
   // `hasOpenedNotebookOnce` reads real `localStorage` (absent under
   // `renderToString`, this file's own `typeof window` guard, the same
   // convention `AdventureClosing.tsx`'s own `currentViewport` already uses).
-  const showNotebookHint = isRescue && typeof window !== 'undefined' && !hasOpenedNotebookOnce(window.localStorage)
+  const showNotebookHint = isRescue && typeof window !== 'undefined' && !hasOpenedNotebookOnce(activeStorageOrNull())
   const bubbleText = closingBubbleText(beat, showNotebookHint)
   // Voice narration (docs/18 D1; T7): each beat speaks its own line as soon
   // as it appears. `GameScreen`'s own 'close' view (this file's own header)

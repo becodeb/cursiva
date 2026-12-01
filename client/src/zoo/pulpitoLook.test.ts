@@ -90,7 +90,10 @@ describe('reading what is stored', () => {
     const storage = memory()
     const look = { colour: 'violeta', worn: ['bow'], given: ['bow'] } as const
     saveLook(look, storage)
-    expect(loadLook(storage)).toEqual(look)
+    const loaded = loadLook(storage)
+    expect(loaded).toMatchObject(look)
+    // stamped on save, so two devices' copies can be ordered (`profiles/merge.ts`)
+    expect(typeof loaded.at).toBe('number')
   })
 })
 

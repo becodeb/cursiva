@@ -11,7 +11,7 @@
  * adding a third piece of UI copy there would be an unrelated screen's
  * concern riding along.
  */
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import GameScreen, { initialView, resolveEnterAction, type GameView } from './screen/GameScreen'
 import PrologueOpening, { prologueRoute } from './screen/PrologueOpening'
 import MainScreen from './screen/MainScreen'
@@ -23,6 +23,10 @@ import { EMPTY_RECORD } from './game/types'
 import type { LevelRecord } from './game/types'
 import ScreenTransition from './screen/ScreenTransition'
 import { peekPendingDeparture } from './zoo/rescueFlight'
+import ProfileGate, { bypassesPicker } from './profiles/ProfileGate'
+import { enterWithKey, startProfileSync } from './profiles/syncRuntime'
+import { onRemoteApplied } from './profiles/syncEvents'
+import { deviceStorage } from './profiles/storage'
 
 /** Which shell is on screen. `game` carries where to open it, which is how
  * the map's own routing decision (`nextAdventure`) reaches the game without
@@ -148,12 +152,14 @@ function initialShell(): Shell {
   return resolveShell(search, dev, readRecords())
 }
 
-export default function App() {
+export function GameApp() {
   // One store per app: reads localStorage once, monotonic best-of on writes.
   // This is the LETTER store (U7 workbench), unrelated to level progress.
   const [store] = useState(() => new LocalProgressStore())
   const [shell, setShell] = useState<Shell>(initialShell)
   const [records, setRecords] = useState(readRecords)
+  // Another device's progress was just merged into this child's storage: the map re-reads it.
+  useEffect(() => onRemoteApplied(() => setRecords(readRecords())), [])
   // A fresh mount per trip into the game, so `initial` is honoured every time
   // rather than only on the first one (it is read in a lazy initialiser).
   const [trip, setTrip] = useState(0)
@@ -285,4 +291,21 @@ const DEV_RESET_BUTTON: CSSProperties = {
   background: 'rgba(255,255,255,0.85)',
   color: '#334155',
   cursor: 'pointer',
+}
+
+/** The game behind the profile picker. Each child's progress, prologue and keepsakes live
+ *  under their own profile (`profiles/`); `GameApp` is mounted fresh for every profile
+ *  that is picked, so it reads that child's records and nobody else's. Review links
+ *  (`?nivel=`, `?dev`) go straight in on the device storage, but only where `deepLinkSearch`
+ *  lets them through (dev build or teacher flag): a child's plain `?dev` gets the picker. */
+export default function App() {
+  if (typeof window !== 'undefined' && bypassesPicker(deepLinkSearch())) return <GameApp />
+  return (
+    <ProfileGate
+      onEnter={(profile) => void startProfileSync(profile, deviceStorage())}
+      onKey={(key) => enterWithKey(key, deviceStorage())}
+    >
+      {() => <GameApp />}
+    </ProfileGate>
+  )
 }

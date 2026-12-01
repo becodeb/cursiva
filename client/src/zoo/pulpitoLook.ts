@@ -8,6 +8,8 @@
 import type { Records } from './sectors'
 import { earnedWearables, WEARABLES, type Wearable, type WearableId, type WearSlot } from './backpack'
 import type { StorageLike } from './tracedLine'
+import { activeStorageOrNull } from '../profiles/active'
+import { notifyProgressChanged } from '../profiles/syncEvents'
 
 export const PULPITO_LOOK_KEY = 'cursiva.pulpito.v1'
 
@@ -36,6 +38,8 @@ export interface PulpitoLook {
   readonly colour: ColourId
   readonly worn: readonly WearableId[]
   readonly given: readonly WearableId[]
+  /** When it was last saved (ms), to order two devices' copies (`profiles/merge.ts`). */
+  readonly at?: number
 }
 
 export const DEFAULT_LOOK: PulpitoLook = { colour: 'naranja', worn: [], given: [] }
@@ -56,8 +60,9 @@ function onePerSlot(ids: readonly WearableId[]): WearableId[] {
 /** Whatever storage holds, as a look: unknown parts simply fall away. */
 export function parseLook(raw: unknown): PulpitoLook {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return DEFAULT_LOOK
-  const { colour, worn, given } = raw as Record<string, unknown>
+  const { colour, worn, given, at } = raw as Record<string, unknown>
   return {
+    ...(typeof at === 'number' && Number.isFinite(at) && at > 0 ? { at } : {}),
     colour: typeof colour === 'string' && COLOUR_IDS.has(colour) ? (colour as ColourId) : DEFAULT_LOOK.colour,
     worn: onePerSlot(knownIds(worn)),
     given: knownIds(given),
@@ -65,12 +70,7 @@ export function parseLook(raw: unknown): PulpitoLook {
 }
 
 function browserStorage(): StorageLike | null {
-  try {
-    if (typeof window === 'undefined') return null
-    return window.localStorage ?? null
-  } catch {
-    return null
-  }
+  return activeStorageOrNull() // the active child's keys (`profiles/active.ts`)
 }
 
 export function loadLook(storage: StorageLike | null = browserStorage()): PulpitoLook {
@@ -84,7 +84,8 @@ export function loadLook(storage: StorageLike | null = browserStorage()): Pulpit
 
 export function saveLook(look: PulpitoLook, storage: StorageLike | null = browserStorage()): void {
   try {
-    storage?.setItem(PULPITO_LOOK_KEY, JSON.stringify(look))
+    storage?.setItem(PULPITO_LOOK_KEY, JSON.stringify({ ...look, at: Date.now() }))
+    notifyProgressChanged()
   } catch {
     // A full quota loses a hat, never a level.
   }

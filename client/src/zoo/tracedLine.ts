@@ -8,6 +8,8 @@
 // session memory) and `screen/notebookDiscovery.ts` (a storage-shaped parameter,
 // every access in `try`). Nothing here can throw at the screen that called it.
 import type { AdventureId } from './adventures'
+import { activeStorageOrNull } from '../profiles/active'
+import { notifyProgressChanged } from '../profiles/syncEvents'
 
 export type TracedPoint = readonly [number, number]
 
@@ -18,6 +20,8 @@ export interface TracedLine {
   readonly h: number
   /** In drawing order, each point in [0, w] x [0, h]. */
   readonly strokes: readonly (readonly TracedPoint[])[]
+  /** When it was stored (ms). Lets two devices' copies of one keepsake be ordered (`profiles/merge.ts`). */
+  readonly at?: number
 }
 
 export interface RawPoint {
@@ -147,7 +151,7 @@ function toPoint(raw: unknown): TracedPoint | null {
 /** One stored entry, whole or not at all: half a child's line is not their line. */
 export function parseTracedLine(raw: unknown): TracedLine | null {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return null
-  const { levelId, w, h, strokes } = raw as Record<string, unknown>
+  const { levelId, w, h, strokes, at } = raw as Record<string, unknown>
   if (typeof levelId !== 'string' || typeof w !== 'number' || typeof h !== 'number') return null
   if (!Number.isFinite(w) || !Number.isFinite(h) || w < 0 || h < 0 || w > 1 || h > 1) return null
   if (!Array.isArray(strokes) || strokes.length === 0) return null
@@ -163,7 +167,7 @@ export function parseTracedLine(raw: unknown): TracedLine | null {
     parsed.push(points)
   }
   if (countPoints(parsed) > MAX_TRACED_POINTS) return null
-  return { levelId, w, h, strokes: parsed }
+  return { levelId, w, h, strokes: parsed, ...(typeof at === 'number' && Number.isFinite(at) && at > 0 ? { at } : {}) }
 }
 
 export interface StorageLike {
@@ -172,12 +176,7 @@ export interface StorageLike {
 }
 
 function browserStorage(): StorageLike | null {
-  try {
-    if (typeof window === 'undefined') return null
-    return window.localStorage ?? null
-  } catch {
-    return null
-  }
+  return activeStorageOrNull() // the active child's keys (`profiles/active.ts`)
 }
 
 /** Every stored line, by adventure: the keepsake the map can show one day. A
@@ -206,8 +205,9 @@ export function saveTracedLine(
 ): void {
   try {
     const all = loadTracedLines(storage)
-    all[adventure] = line
+    all[adventure] = { ...line, at: Date.now() }
     storage?.setItem(TRACED_LINES_KEY, JSON.stringify(all))
+    notifyProgressChanged()
   } catch {
     // A full quota loses a keepsake, never a level.
   }
