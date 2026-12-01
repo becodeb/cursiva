@@ -6,6 +6,7 @@ import { setActiveProfile, getActiveProfile } from './active'
 import { GrownUpArea, GrownUpCorner } from './GrownUp'
 import type { PictureKey } from './pictureKey'
 import { PROFILE_CSS } from './ProfileUi'
+import { progressSign } from './progressSign'
 import {
   addProfile,
   loadProfiles,
@@ -103,6 +104,7 @@ export default function ProfileGate({ children, onEnter, onKey, storage, rng = M
     body = (
       <ProfilePicker
         profiles={profiles}
+        progress={Object.fromEntries(profiles.map((p) => [p.id, progressSign(raw, p.id)]))}
         onPick={enter}
         onNew={() => (profiles.length >= MAX_PROFILES ? setGrownUp(true) : setScreen({ at: 'new' }))}
         onKey={() => setScreen({ at: 'key' })}

@@ -7,6 +7,9 @@ import { useNarration } from '../voice/useNarration'
 import { ANIMAL_SPOKEN, colourOf, PROFILE_ANIMALS, PROFILE_COLOURS, type ProfileAnimal, type ProfileColourId } from './animals'
 import { KEY_LENGTH, type PictureKey } from './pictureKey'
 import type { Profile } from './registry'
+import { hasSign, type ProgressSign } from './progressSign'
+import { ZOO_ANIMAL_ART } from '../detective/assets'
+import { LetterInk } from '../screen/LetterStrip'
 import {
   AnimalFace,
   BackIcon,
@@ -38,26 +41,54 @@ function Top({ line, onBack }: { line: string; onBack?: () => void }) {
   )
 }
 
+/** The wordless record on a child's card: the animals they rescued, the letters they wrote. */
+export function ProgressSignRow({ sign }: { sign: ProgressSign }) {
+  return (
+    <span className="cv-pick-sign" data-progress-animals={sign.animals.length} data-progress-letters={sign.letters.length} aria-hidden="true">
+      {sign.animals.length > 0 && (
+        <span className="cv-pick-sign-row">
+          {sign.animals.map((id) => (
+            <img key={id} src={ZOO_ANIMAL_ART[id].href} alt="" draggable={false} />
+          ))}
+        </span>
+      )}
+      {sign.letters.length > 0 && (
+        <span className="cv-pick-sign-row cv-pick-sign-row--letters">
+          {sign.letters.map((w) => (
+            <span key={w.key} className="cv-pick-sign-letter">
+              <LetterInk writing={w} />
+            </span>
+          ))}
+        </span>
+      )}
+    </span>
+  )
+}
+
 export interface PickerProps {
   profiles: readonly Profile[]
+  /** What each child has done, by profile id: a card without an entry shows only the face. */
+  progress?: Readonly<Record<string, ProgressSign>>
   onPick: (profile: Profile) => void
   onNew: () => void
   onKey: () => void
 }
 
 /** Shown at every app open. With profiles it doubles as the "continue" button. */
-export function ProfilePicker({ profiles, onPick, onNew, onKey }: PickerProps) {
+export function ProfilePicker({ profiles, progress, onPick, onNew, onKey }: PickerProps) {
   useNarration(WHO_PLAYS_LINE)
   return (
     <div className="cv-prof" data-screen="profile-picker">
       <Top line={WHO_PLAYS_LINE} />
       <div className="cv-prof-body">
         <div className="cv-prof-grid">
-          {profiles.map((p) => (
+          {profiles.map((p) => {
+            const sign = progress?.[p.id]
+            return (
             <button
               key={p.id}
               type="button"
-              className="cv-pick"
+              className={hasSign(sign) ? 'cv-pick cv-pick--sign' : 'cv-pick'}
               data-profile={p.id}
               style={ColourSwatchStyle(p.colour)}
               aria-label={`Jugar con ${ANIMAL_SPOKEN[p.animal]}`}
@@ -67,8 +98,10 @@ export function ProfilePicker({ profiles, onPick, onNew, onKey }: PickerProps) {
               }}
             >
               <AnimalFace animal={p.animal} />
+              {hasSign(sign) && <ProgressSignRow sign={sign} />}
             </button>
-          ))}
+            )
+          })}
           <button type="button" className="cv-pick cv-pick--dashed" data-action="new" aria-label="Un niño o niña nuevo" onClick={onNew}>
             <PlusIcon />
           </button>

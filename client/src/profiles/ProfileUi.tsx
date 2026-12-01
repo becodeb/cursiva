@@ -12,6 +12,13 @@ export const PROFILE_CSS = `
 .cv-pick { box-sizing: border-box; flex: none; width: var(--cv-card); height: var(--cv-card); padding: 5%; border-radius: 22%; border-style: solid; border-width: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; font: inherit; box-shadow: ${PAPER_CARD_SHADOW}; }
 .cv-pick[aria-pressed="true"] { transform: translate(3px, 5px); box-shadow: none; outline: 5px solid #f2b632; outline-offset: 2px; }
 .cv-pick > svg { flex: none; width: calc(var(--cv-card) * 0.84); height: calc(var(--cv-card) * 0.84); display: block; pointer-events: none; }
+.cv-pick--sign { flex-direction: column; justify-content: space-between; gap: 0; padding: calc(var(--cv-card) * 0.04) calc(var(--cv-card) * 0.05) calc(var(--cv-card) * 0.06); }
+.cv-pick--sign > svg { width: calc(var(--cv-card) * 0.5); height: calc(var(--cv-card) * 0.5); }
+.cv-pick-sign { flex: none; align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: calc(var(--cv-card) * 0.02); pointer-events: none; }
+.cv-pick-sign-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(var(--cv-card) * 0.012); }
+.cv-pick-sign-row > img { width: calc(var(--cv-card) * 0.15); height: calc(var(--cv-card) * 0.15); object-fit: contain; display: block; background: rgba(255,255,255,0.6); border-radius: 30%; padding: 2px; box-sizing: border-box; }
+.cv-pick-sign-letter { width: calc(var(--cv-card) * 0.105); height: calc(var(--cv-card) * 0.105); display: block; background: #fdfcf7; border-radius: 28%; padding: 2px; box-sizing: border-box; }
+.cv-pick-sign-letter svg { width: 100%; height: 100%; display: block; }
 .cv-pick--plain { background: #fdfcf7; border-color: #decca6; }
 .cv-pick--dashed { background: transparent; border: 4px dashed #8fae9f; box-shadow: none; }
 .cv-pick--key { background: #fdfcf7; border-color: #decca6; }
