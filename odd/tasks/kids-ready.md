@@ -46,7 +46,7 @@ Requested by the user on 2026-11-30 ("arrancá a hacer todo"). Mapping of `main`
 - [x] T2 — Profiles on the device: namespaced storage for every key, animal-and-colour picker, grown-up delete, migration of the anonymous progress. Route: delegated (one writer, with T3).
 - [x] T3 — Picture-key sync: Node server for static plus `/api`, compose volume, pure merge of snapshots, fail-soft client. Route: delegated (same writer as T2).
 - [x] T4 — Offline and hardening: manifest, service worker, dev links behind a teacher flag. Route: delegated (one writer).
-- [ ] T5 — Learning path and engagement: the journey leads into every letter chapter, a welcome back, and the letters learned in sight. Route: delegated after T2.
+- [x] T5 — Learning path and engagement: the journey leads into every letter chapter, a welcome back, and the letters learned in sight. Route: delegated after T2.
 - [ ] T6 — Full suite, build, a headless play-through of a new child, captures, docs. Route: parent plus a verifier.
 
 ## Acceptance
@@ -102,6 +102,17 @@ Route: delegated, one writer. Doc for teachers and maintainers: `docs/27_PERFILE
   - Server rate limits are per address and generous (600 reads, 120 writes per minute) because a school can sit behind one address; `MAX_KEYS` 20000.
 - Verification: client tests for `src/profiles`, `src/zoo`, `src/game`, `src/App.test.tsx`; `npm run test:server`; `tsc --noEmit`; `vite build`; two headless Chromium profiles against the real server (device A registers a key, device B enters it, a wrong key says "missing" and resets); runtime image built and run in Docker as the unprivileged user on port 80, data surviving a restart.
 - Not verified: a real tablet, the long press on a touch screen (logic is unit-tested, not driven), the live Coolify deploy.
+
+### T5 — learning path and engagement (branch `feat/kids-engage`)
+
+Route: delegated (one bounded writer), four commits, one per unit.
+
+- Welcome back (`zoo/welcomeBack.ts`, `ZooMap.tsx`): a child with at least one filed level is greeted once per session and per profile through the map's own bubble and voice ("¡Hola de nuevo! Hoy vamos al Estanque."); the destination comes from `nextJourneyStep`. A first-time child keeps the prologue; a pending gift still wins the bubble.
+- Letters in sight (`zoo/letterStrip.ts`, `screen/LetterStrip.tsx`): single-letter writings, in the order learned, drawn with the child's own stroke. They show as a strip on the notebook's first page and as a small badge with the newest letter on the map's notebook button. The button pulses until the notebook is opened with an unseen letter (`cursiva.letters-seen.v1`, now a per-child key). The closing of a sitting-end letter (`NotebookKeepsake`) shows the strip and grows the new letter into it after its ink dries. Only `m`, `o` and `l` end a sitting, so the other letters grow in the notebook, not at their own closing.
+- Picker (`profiles/progressSign.ts`, `screens.tsx`): each card with progress shows the rescued animals and the letters written, as pictures; a new child's card is unchanged.
+- Tap the animal (`zoo/mapTap.ts`, `AnimalHit`): an animal standing in the highlighted sector reacts and enters the same level as the green button; animals elsewhere only react, and a locked sector stays inert.
+- Verified in Chromium (dev build, seeded profiles): map welcome at 1280x800 and 800x1280, notebook strip, closing page of a letter in both orientations (static render of the real component), picker with three cards, and a real click on the duck entering the level while the sheep, outside the highlight, did not.
+- Not verified: a real tablet, the spoken welcome (speech needs a gesture, the line is the bubble text), the grow-in animation as motion (only its end state was captured).
 
 ## Next step
 
