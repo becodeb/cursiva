@@ -116,7 +116,8 @@ export default function ProfileGate({ children, onEnter, onKey, storage, rng = M
     <>
       <style>{PROFILE_CSS}</style>
       {body}
-      <GrownUpCorner onOpen={() => setGrownUp(true)} />
+      {/* Only on the picker: over the game the lock covered trees and the Pulpito. */}
+      {screen.at === 'pick' && <GrownUpCorner onOpen={() => setGrownUp(true)} />}
       {grownUp && (
         <GrownUpArea
           profiles={profiles}

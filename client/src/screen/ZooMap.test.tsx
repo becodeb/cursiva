@@ -166,6 +166,25 @@ describe('ZooMap (layer order)', () => {
   })
 })
 
+describe('ZooMap (the way back to the picker)', () => {
+  const withChild = () =>
+    renderToString(
+      <ZooMap records={{}} onEnter={() => {}} child={{ animal: 'gato', colour: 'azul' }} onChangeChild={() => {}} />,
+    )
+  it('shows a change-child button with the child animal when a profile is playing', () => {
+    const html = withChild()
+    expect(html).toContain('data-change-child')
+    expect(html).toContain('aria-label="Cambiar de niño o niña"')
+  })
+  it('shows no button on a review link (no profile)', () => {
+    expect(render()).not.toContain('data-change-child')
+  })
+  it('the button sits in the HUD, not over the map art', () => {
+    const html = withChild()
+    expect(html.indexOf('data-change-child')).toBeGreaterThan(html.indexOf('class="cv-zoo-hud"'))
+  })
+})
+
 describe('ZooMap (HUD is DOM, outside the svg)', () => {
   it('HUD nodes are siblings of, not children of, the svg', () => {
     const html = render()

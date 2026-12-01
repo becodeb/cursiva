@@ -28,6 +28,7 @@ import ProfileGate, { bypassesPicker } from './profiles/ProfileGate'
 import { enterWithKey, startProfileSync } from './profiles/syncRuntime'
 import { onRemoteApplied } from './profiles/syncEvents'
 import { deviceStorage } from './profiles/storage'
+import { getActiveProfile } from './profiles/active'
 
 /** Which shell is on screen. `game` carries where to open it, which is how
  * the map's own routing decision (`nextAdventure`) reaches the game without
@@ -184,6 +185,8 @@ export function GameApp() {
     setRecords(readRecords())
   }
 
+  const activeChild = getActiveProfile()
+
   if (shell.at === 'prologue') {
     return (
       <ScreenTransition screenKey={shellTransitionKey(shell, trip)}>
@@ -213,6 +216,10 @@ export function GameApp() {
       <ScreenTransition screenKey={shellTransitionKey(shell, trip)} kind={wipeKind}>
         <ZooMap
           records={records}
+          child={activeChild ?? undefined}
+          // A reload, not a state change: modules keep per-session caches (the pulpito look,
+          // the session strokes) that belong to the child who is leaving; the picker shows at every open.
+          onChangeChild={activeChild ? () => window.location.reload() : undefined}
           onEnter={(levelId: string) => {
             setTrip((n) => n + 1)
             // `resolveEnterAction` is the mirror of `resolveNextAction`

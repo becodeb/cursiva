@@ -100,6 +100,8 @@ import { nextJourneyStep } from '../zoo/journey'
 import { getLevel } from '../levels/catalog'
 import { canAutoSpeak, speak } from '../voice/narrator'
 import VoiceToggle from '../voice/VoiceToggle'
+import { AnimalFace, ColourSwatchStyle } from '../profiles/ProfileUi'
+import type { ProfileAnimal, ProfileColourId } from '../profiles/animals'
 
 /** The one line of a family's own, to keep on the map and to walk along. */
 function lineFor(id: ZooAnimalId, lines: Partial<Record<string, TracedLine>>): TracedLine | null {
@@ -225,6 +227,8 @@ html, body, #root { margin: 0; height: 100%; }
    load-bearing for that layout.
    NO BACKTICKS in this block -- one inside a comment ends this template
    literal early (this file's own top-of-file note). */
+.cv-zoo-child { flex: none; box-sizing: border-box; width: var(--cv-tap-size, 64px); height: var(--cv-tap-size, 64px); padding: 4px; border-radius: 24%; border-style: solid; border-width: 3px; box-shadow: ${PAPER_CARD_SHADOW}; cursor: pointer; display: flex; align-items: center; justify-content: center; font: inherit; }
+.cv-zoo-child > svg { width: 100%; height: 100%; display: block; pointer-events: none; }
 .cv-zoo-hud-right { background: ${SHEET_PAPER}; border: 3px solid ${PAPER_EDGE}; box-shadow: ${PAPER_CARD_SHADOW}; border-radius: 999px; padding: 4px 10px; }
 /* The backpack pill is now a real <button> (T23: it opens the notebook) —
    reset the browser's own button chrome so it keeps reading as the exact
@@ -748,6 +752,11 @@ export interface ZooMapProps {
    *  test harness, where there is no `localStorage` (same convention
    *  `HomeScreen` used). */
   records: Records
+  /** The child who is playing, when a profile was picked (not on review links). With
+   *  `onChangeChild` it puts their animal's face on a small paper button in the HUD:
+   *  one tap goes back to the picker for the next child on a shared tablet. */
+  child?: { animal: ProfileAnimal; colour: ProfileColourId }
+  onChangeChild?: () => void
   /** Tapping an open sector's hit-rect. Carries the resolved adventure id
    *  directly — `App` hands it straight to the game shell without
    *  re-deriving anything, the same shape `HomeScreen`'s `onEnter` used. */
@@ -801,7 +810,7 @@ function rescueFlightOverlayStyle(flight: RescueFlightState, to: FlightRect): CS
   }
 }
 
-export default function ZooMap({ records, onEnter, debug }: ZooMapProps) {
+export default function ZooMap({ records, onEnter, debug, child, onChangeChild }: ZooMapProps) {
   // `?debug=sectores` reads the SAME guard `App.tsx`/`GameScreen.tsx` already
   // use for `window.location.search` under SSR (design.md §5) — and is
   // deliberately NOT gated by `isDevMode()`: it must paint the EXACT build a
@@ -1538,6 +1547,19 @@ export default function ZooMap({ records, onEnter, debug }: ZooMapProps) {
               while the flag is off. */}
           <div className="cv-zoo-hud-right-group">
             <VoiceToggle />
+            {child && onChangeChild && (
+              <button
+                type="button"
+                className="cv-zoo-child"
+                data-change-child=""
+                data-paper-tap=""
+                aria-label="Cambiar de niño o niña"
+                style={ColourSwatchStyle(child.colour)}
+                onClick={onChangeChild}
+              >
+                <AnimalFace animal={child.animal} />
+              </button>
+            )}
             {STARS_VISIBLE_IN_HUD && (
               <div className="cv-zoo-hud-right">
                 {/* The ONLY way a number may sit beside a picture in this app —

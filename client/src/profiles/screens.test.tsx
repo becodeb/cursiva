@@ -60,6 +60,12 @@ describe('profile screens', () => {
     expect(html).toContain('data-screen="profile-picker"')
     expect(html).not.toContain('data-testid="game"')
   })
+  it('the grown-up lock shows on the picker', () => {
+    const raw = new Mem()
+    addProfile(raw, { animal: 'gato', colour: 'azul' })
+    const html = renderToString(<ProfileGate storage={raw}>{() => null}</ProfileGate>)
+    expect(html).toContain('class="cv-grown"')
+  })
   it('the gate adopts legacy progress as a first profile on a device that had some', () => {
     const raw = new Mem()
     raw.setItem('cursiva.levels.v1', '{}')
