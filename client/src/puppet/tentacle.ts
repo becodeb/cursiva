@@ -61,7 +61,7 @@ export function bodyArmRoot(box: BodyBox, toward: { x: number; y: number }): Vec
 
 /** As thick at the shoulder as his own arms are. */
 export function bodyArmWidth(box: BodyBox): number {
-  return box.width * 0.11
+  return box.width * 0.06
 }
 
 /** A client-pixel rectangle in an svg's own units, given its screen matrix (uniform scale `a`). */

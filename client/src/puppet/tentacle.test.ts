@@ -108,7 +108,7 @@ describe('the arm grows out of the body on the notebook page', () => {
     expect(right[1]).toBeGreaterThan(box.y + box.height * 0.4)
   })
   it('is as thick as his arms', () => {
-    expect(bodyArmWidth(box)).toBeCloseTo(22)
+    expect(bodyArmWidth(box)).toBeCloseTo(12)
   })
   it('converts a client rect to viewBox units', () => {
     const ctm = { a: 2, d: 2, e: 10, f: 20 } as DOMMatrix
