@@ -4569,6 +4569,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   // child gets the guide back and then a way forward, and nothing here moves while
   // the finger is down.
   const notebookFigureRef = useRef<PuppetHandle | null>(null)
+  const notebookBodyRef = useRef<HTMLSpanElement | null>(null)
   const [notebookFails, setNotebookFails] = useState(0)
   const notebookHelp = notebookHelpFor(notebookFails)
   const replayDemoRef = useRef(replayDemo)
@@ -4802,7 +4803,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       {/* Under the canvas: on a phone a long word starts where he stands, and the
        * start dot and the ink must stay on top of him. */}
       {onNotebookPage && (
-        <span className="cv-nb-octopus" aria-hidden="true">
+        <span className="cv-nb-octopus" aria-hidden="true" ref={notebookBodyRef}>
           <ArtImg art={OCTOPUS_EMPTY_HANDED_ART} puppetRef={notebookFigureRef} />
         </span>
       )}
@@ -4880,6 +4881,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         // row and the actions row, while the backdrop art still fills every
         // pixel of the viewport including behind them.
         insetTop={chromeInsets.top}
+        armBodyRef={onNotebookPage ? notebookBodyRef : undefined}
         insetBottom={chromeInsets.bottom}
         insetLeft={SIDE_INSET}
         insetRight={SIDE_INSET}

@@ -17,16 +17,18 @@ export function prefersReducedMotion(): boolean {
 }
 
 /** The two papers of the arm, redrawn together. */
-function useArmPaths(root: Vec, tipAt: ((t: number) => Vec) | null) {
+function useArmPaths(root: Vec, tipAt: ((t: number) => Vec) | null, baseWidth?: number) {
   const paper = useRef<SVGPathElement | null>(null)
   const shadow = useRef<SVGPathElement | null>(null)
   // A parent re-render hands over an equal root: that must not restart the arm.
   const rootRef = useRef(root)
   rootRef.current = root
+  const widthRef = useRef(baseWidth)
+  widthRef.current = baseWidth
   useEffect(() => {
     if (!tipAt) return undefined
     const draw = (t: number): void => {
-      const d = tentacleOutline(rootRef.current, tipAt(t))
+      const d = tentacleOutline(rootRef.current, tipAt(t), widthRef.current)
       paper.current?.setAttribute('d', d)
       shadow.current?.setAttribute('d', d)
     }
@@ -52,31 +54,34 @@ function ArmPaper({ arm, d }: { arm: ReturnType<typeof useArmPaths>; d?: string 
 
 export interface TentacleCueArmProps {
   root: Vec
+  /** Thickness at the shoulder, when he is a figure on the page and the arm must match his own. */
+  baseWidth?: number
   cue: TentacleCue
   reducedMotion: boolean
 }
 
 /** Keyed by the caller per occurrence: a new cue plays from its beginning. */
-export function TentacleCueArm({ root, cue, reducedMotion }: TentacleCueArmProps) {
+export function TentacleCueArm({ root, baseWidth, cue, reducedMotion }: TentacleCueArmProps) {
   const [tipAt] = useState(() => (t: number) => cueTipAt(cue, root, t))
-  const arm = useArmPaths(root, reducedMotion ? null : tipAt)
+  const arm = useArmPaths(root, reducedMotion ? null : tipAt, baseWidth)
   const still = reducedMotion ? cue.to : cue.from
   return (
     <g pointerEvents="none" data-idle-cue={cue.visual} data-tentacle-tip={`${still[0]} ${still[1]}`}>
-      <ArmPaper arm={arm} d={tentacleOutline(root, still)} />
+      <ArmPaper arm={arm} d={tentacleOutline(root, still, baseWidth)} />
     </g>
   )
 }
 
 export interface TentacleDemoArmProps {
   root: Vec
+  baseWidth?: number
   demos: readonly (DemoTiming & { readonly d: string; readonly strokeWidth: number })[]
   strokeColour: string
 }
 
 /** The stroke and the arm that draws it, on one clock: the tip is exactly where
  *  the stroke has reached. Evenly paced, so the speed it shows is a speed to copy. */
-export function TentacleDemoArm({ root, demos, strokeColour }: TentacleDemoArmProps) {
+export function TentacleDemoArm({ root, baseWidth, demos, strokeColour }: TentacleDemoArmProps) {
   const strokes = useRef<(SVGPathElement | null)[]>([])
   const [calm] = useState(prefersReducedMotion)
   const [tipAt] = useState(() => (t: number) => {
@@ -94,7 +99,7 @@ export function TentacleDemoArm({ root, demos, strokeColour }: TentacleDemoArmPr
     }
     return demoTipAt(demos, sample, at)
   })
-  const arm = useArmPaths(root, tipAt)
+  const arm = useArmPaths(root, tipAt, baseWidth)
   return (
     <g pointerEvents="none" data-tentacle-demo="">
       {/* Under the blue line: the arm draws it and never covers what it has drawn. */}

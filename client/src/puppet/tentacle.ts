@@ -29,10 +29,11 @@ export function tentacleSpine(root: Vec, tip: Vec): Vec[] {
   return out
 }
 
-export function tentacleOutline(root: Vec, tip: Vec): string {
+/** `baseWidth` is how thick the arm is where it leaves his body (default: a slim reach). */
+export function tentacleOutline(root: Vec, tip: Vec, baseWidth: number = BASE_WIDTH): string {
   // A short reach must not be a stub thicker than it is long.
   const reach = Math.hypot(tip[0] - root[0], tip[1] - root[1])
-  const base = Math.min(BASE_WIDTH, TIP_WIDTH + reach * 0.08)
+  const base = Math.min(baseWidth, TIP_WIDTH + reach * 0.08)
   return tubePath(tentacleSpine(root, tip), (s) => lerp(base, TIP_WIDTH, s))
 }
 
@@ -40,6 +41,35 @@ export function tentacleOutline(root: Vec, tip: Vec): string {
 export function armRootOf(box: { x: number; y: number; width: number; height: number }, toward: { x: number; y: number }): Vec {
   const right = toward.x >= box.x + box.width / 2
   return [box.x + box.width * (right ? 0.7 : 0.3), box.y + box.height * 0.7]
+}
+
+/** A figure standing somewhere the sheet only overlaps (the notebook's Pulpito in the corner, a
+ *  page element rather than a drawing on it), as a box in the sheet's own units. */
+export interface BodyBox {
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+}
+
+/** Where his arm leaves him on the notebook page: the shoulder on the side that faces the
+ *  target, beside the head and not under the face, at the middle of his body. */
+export function bodyArmRoot(box: BodyBox, toward: { x: number; y: number }): Vec {
+  const right = toward.x >= box.x + box.width / 2
+  return [box.x + box.width * (right ? 0.72 : 0.28), box.y + box.height * 0.52]
+}
+
+/** As thick at the shoulder as his own arms are. */
+export function bodyArmWidth(box: BodyBox): number {
+  return box.width * 0.11
+}
+
+/** A client-pixel rectangle in an svg's own units, given its screen matrix (uniform scale `a`). */
+export function clientRectToUnits(
+  rect: { left: number; top: number; width: number; height: number },
+  ctm: { a: number; d: number; e: number; f: number },
+): BodyBox {
+  return { x: (rect.left - ctm.e) / ctm.a, y: (rect.top - ctm.f) / ctm.d, width: rect.width / ctm.a, height: rect.height / ctm.d }
 }
 
 const easeInOut = (t: number): number => t * t * (3 - 2 * t)

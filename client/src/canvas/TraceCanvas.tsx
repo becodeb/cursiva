@@ -35,7 +35,7 @@
 //   `hazards`          timed obstacles crossing the route (`levels/obstacles.ts`).
 //   `carrier`          a small character riding the fingertip.
 //   `resetSignal`      the run goes back to the start (docs/01 principle 2).
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref, type RefObject } from 'react'
 import { inkPath, inkPolicyAllowsLive, inkPolicyAllowsSettled, traceInk, type InkRenderPolicy } from './ink'
 import { taperedCorridor, type CorridorSegment } from './corridorTaper'
 import type { ScatterMark } from './groundScatter'
@@ -49,7 +49,7 @@ import { ArtCorridorLayer } from './ArtCorridorLayer'
 import { SpineLayer } from './SpineLayer'
 import { WaypointLayer } from './WaypointLayer'
 import { TentacleCueArm, TentacleDemoArm } from './Tentacle'
-import { armRootOf } from '../puppet/tentacle'
+import { armRootOf, bodyArmRoot, bodyArmWidth, clientRectToUnits, type BodyBox } from '../puppet/tentacle'
 import { ScenePicture } from '../puppet/scene/Scene'
 import type { CutScene } from '../puppet/scene/engine'
 import { devCheckpointState, type DevCheckpointState } from './devCheckpointState'
@@ -1258,6 +1258,10 @@ export interface TraceCanvasProps {
    * ="contain"` with a `backdrop` (`fitContentWithInsets`'s own guard).
    */
   insetTop?: number
+  /** A figure standing on the page under this sheet (the notebook's Pulpito, an HTML box rather
+   *  than a drawing on it): his arm grows out of him, at his own thickness. Absent = the arm
+   *  comes in from the sheet's corner, as it always did. */
+  armBodyRef?: RefObject<HTMLElement | null>
   insetBottom?: number
   insetLeft?: number
   insetRight?: number
@@ -1325,6 +1329,7 @@ export default function TraceCanvas({
   camera,
   resetSignal,
   insetTop,
+  armBodyRef,
   insetBottom,
   insetLeft,
   insetRight,
@@ -1720,6 +1725,30 @@ export default function TraceCanvas({
   const inkFadeStyle: CSSProperties | undefined = settledInkFade
     ? { opacity: settledInkFade.opacity, transition: settledInkFade.ms > 0 ? `opacity ${settledInkFade.ms}ms ease-out` : 'none' }
     : undefined
+  // Where that figure stands, in this sheet's units: read after layout and again whenever the
+  // sheet or the window changes size, since the sheet is fitted to the screen.
+  const [bodyBox, setBodyBox] = useState<BodyBox | null>(null)
+  useEffect(() => {
+    const body = armBodyRef?.current
+    const svg = svgRef.current
+    if (!body || !svg) return undefined
+    const measure = (): void => {
+      const ctm = svg.getScreenCTM()
+      if (!ctm || ctm.a === 0) return
+      const next = clientRectToUnits(body.getBoundingClientRect(), ctm)
+      setBodyBox((prev) =>
+        prev && Math.abs(prev.x - next.x) + Math.abs(prev.y - next.y) + Math.abs(prev.width - next.width) < 0.5 ? prev : next,
+      )
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure)
+    observer?.observe(svg)
+    return () => {
+      window.removeEventListener('resize', measure)
+      observer?.disconnect()
+    }
+  }, [armBodyRef, displayBounds.x, displayBounds.y, displayBounds.width, displayBounds.height])
   const armTarget = idleCue?.to ?? startMarker ?? { x: viewBoxWidth / 2, y: viewBoxY }
   // From his body when he is on the sheet; otherwise in from the sheet's corner.
   const armRoot: readonly [number, number] =
@@ -1728,7 +1757,10 @@ export default function TraceCanvas({
           clampArtBox(placeArt({ ...standingStartArt, grip: STANDING_GRIP }, standingStartArt.size, standingStartArt.at ?? startMarker), sheetBounds),
           armTarget,
         )
-      : [-30, viewBoxY + viewBoxHeight + 30]
+      : bodyBox
+        ? bodyArmRoot(bodyBox, armTarget)
+        : [-30, viewBoxY + viewBoxHeight + 30]
+  const armBaseWidth = !standingStartArt && bodyBox ? bodyArmWidth(bodyBox) : undefined
 
   return (
     <svg
@@ -2348,6 +2380,7 @@ export default function TraceCanvas({
       {demo && !inkHidden && (
         <TentacleDemoArm
           root={armRoot}
+          baseWidth={armBaseWidth}
           demos={Array.isArray(demo) ? demo : [demo]}
           strokeColour={backdrop?.channel ? SHEET_PAPER : DEMO_STROKE}
         />
@@ -2359,6 +2392,7 @@ export default function TraceCanvas({
         <TentacleCueArm
           key={idleCue.cueKey}
           root={armRoot}
+          baseWidth={armBaseWidth}
           cue={{ visual: idleCue.visual, from: [idleCue.from.x, idleCue.from.y], to: [idleCue.to.x, idleCue.to.y] }}
           reducedMotion={idleCue.reducedMotion}
         />

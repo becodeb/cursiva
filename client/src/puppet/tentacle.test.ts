@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { armRootOf, cueTipAt, demoTipAt, REACH_SECONDS, tentacleOutline, tentacleSpine, type TentacleCue } from './tentacle'
+import { armRootOf, bodyArmRoot, bodyArmWidth, clientRectToUnits, cueTipAt, demoTipAt, REACH_SECONDS, tentacleOutline, tentacleSpine, type TentacleCue } from './tentacle'
 import type { Vec } from './geometry'
 
 const ROOT: Vec = [100, 100]
@@ -95,5 +95,23 @@ describe('the arm on the sheet', () => {
     const spine = tentacleSpine([0, 0], [600, 0])
     const middle = spine[Math.floor(spine.length / 2)]
     expect(Math.abs(middle[1])).toBeGreaterThan(600 * 0.2)
+  })
+})
+
+describe('the arm grows out of the body on the notebook page', () => {
+  const box = { x: 100, y: 400, width: 200, height: 200 }
+  it('starts on the side facing the target, level with the upper arm and below the face', () => {
+    const right = bodyArmRoot(box, { x: 900, y: 300 })
+    const left = bodyArmRoot(box, { x: -50, y: 300 })
+    expect(right[0]).toBeGreaterThan(box.x + box.width / 2)
+    expect(left[0]).toBeLessThan(box.x + box.width / 2)
+    expect(right[1]).toBeGreaterThan(box.y + box.height * 0.4)
+  })
+  it('is as thick as his arms', () => {
+    expect(bodyArmWidth(box)).toBeCloseTo(22)
+  })
+  it('converts a client rect to viewBox units', () => {
+    const ctm = { a: 2, d: 2, e: 10, f: 20 } as DOMMatrix
+    expect(clientRectToUnits({ left: 110, top: 220, width: 40, height: 60 } as DOMRect, ctm)).toEqual({ x: 50, y: 100, width: 20, height: 30 })
   })
 })
