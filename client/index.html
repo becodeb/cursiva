@@ -76,6 +76,21 @@
       body {
         font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       }
+
+      /* Form controls do not inherit the family: the user agent gives them its
+         own system font, so a word inside a <button> (the map's speech bubble,
+         "Volver", "Borrar") rendered in a different face from the rest of the
+         screen. Only the FAMILY is inherited here, never the whole `font`
+         shorthand: the shorthand would also reset every control's size and
+         weight to its parent's, and several rely on the UA's own. Components
+         that set a font themselves (the grown-ups' card) still win, as these
+         selectors have no extra specificity. */
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+      }
     </style>
   </head>
   <body>
