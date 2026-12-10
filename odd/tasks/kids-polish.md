@@ -67,8 +67,9 @@ T1 and T2 is under 300 authored lines. Push, merge and deploy are the user's dec
 - T7 done (`059888a`).
 - The delivery budget of 400 lines was passed while working on this one local branch; slicing is for the user to decide
   together with the push.
-- Evidence on the merge: `npx tsc --noEmit` clean, the full client suite, `npm run build` and the server tests, all run
-  by the parent on the merged branch; captures read by the parent.
+- Evidence on the merge: `npx tsc --noEmit` clean, the full client suite (162 files, 4829
+  tests), `npm run build` and `npm run test:server` (18 tests, after fixing its script, which failed on Node 24), all run by
+  the parent on the merged branch; captures read by the parent.
 - Not verified: real children, real tablets, real speech; the demo stroke drawn by the new arm.
 
 ## Next step
