@@ -30,9 +30,9 @@ Requested by the user on 2026-12-10 ("sigamos mejorando y avanzando"). Known at 
 
 ## Tasks
 
-- [ ] T1: Upright map: the whole map at full width, with Pulpito's bubble in the free band and text
+- [x] T1: Upright map: the whole map at full width, with Pulpito's bubble in the free band and text
   of at least 22 px at 800x1280. Landscape stays as it is. Route: delegated (writer trigger).
-- [ ] T2: Picker cards keep their place when a profile is added. Route: delegated, same writer.
+- [x] T2: Picker cards keep their place when a profile is added. Route: delegated, same writer.
 - [ ] T3: Play-through findings, to be listed when the report arrives. Route: decided per finding.
 
 ## Delivery
@@ -42,8 +42,14 @@ T1 and T2 is under 300 authored lines. Push, merge and deploy are the user's dec
 
 ## Progress
 
-Not started.
+- T1 done (`0fee05b`, `89c3327`): `screen/mapLayout.ts` decides the layout. Upright, the bubble leaves the map
+  units, its tail points at the plaza Pulpito, and its text measures 28 px at 800x1280 (was 12). Landscape
+  measured unchanged. The first version had a loose Pulpito head beside the bubble; the parent review removed it.
+- T2 done (`8b01056`, `5b61b73`): `profiles/pickerLayout.ts`. Up to 3 profiles keep the large centred row; from 4
+  a 12-place shelf where no card moves. The one move, from 3 to 4, is accepted.
+- Evidence: `npx tsc --noEmit` clean; `npx vitest run --maxWorkers=2 src/screen src/profiles src/zoo src/canvas`
+  96 files, 2406 tests (writer); parent re-ran the new tests, 8 files, 79 passed, and read the captures.
 
 ## Next step
 
-T1 and T2.
+T3, when the play-through reports.
