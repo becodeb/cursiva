@@ -2,13 +2,13 @@
 // the registry picture it always used and gets a scene when it has one, the PNG
 // otherwise (`ArtFigure.tsx` does the same for characters). A scene is static paths,
 // with CSS keyframes on a few groups when it may breathe: no JS clock, no ticker.
-import { memo, type CSSProperties, type ReactNode, type Ref } from 'react'
+import { memo, useMemo, type CSSProperties, type ReactNode, type Ref } from 'react'
 import {
   SECTOR_BACKGROUND_ART,
   ZOO_MAP_ART,
 } from '../../detective/assets'
 import { PAPER_SHADOW_FILL } from '../rig'
-import { cutScene, SCENE_SHADOW_TRANSFORM, type CutScene } from './engine'
+import { clearScene, cutScene, SCENE_SHADOW_TRANSFORM, type CutScene, type SceneRect } from './engine'
 import { ZOO_MAP_SCENE } from './zooMap'
 import { SCENES, type SceneName } from './scenes'
 
@@ -150,12 +150,16 @@ export interface ArtBackdropProps {
   className?: string
   /** Who stands on the place: a picture with no scene has nowhere to stand them. */
   children?: ReactNode
+  /** A zone, in scene units, that no prop of the place may stand in (`clearScene`). */
+  clear?: SceneRect
 }
 
 /** For HTML surfaces: a scene, or the `<img>` it replaces. Breathes by default: only
  *  the trace screen asks for it `still`, and it does not come through here. */
-export function ArtBackdrop({ art, still = false, className, children }: ArtBackdropProps) {
-  const scene = sceneFor(art)
+export function ArtBackdrop({ art, still = false, className, children, clear }: ArtBackdropProps) {
+  const whole = sceneFor(art)
+  const [cx, cy, cw, ch] = clear ? [clear.x, clear.y, clear.w, clear.h] : [0, 0, 0, 0]
+  const scene = useMemo(() => (whole && clear ? clearScene(whole, { x: cx, y: cy, w: cw, h: ch }) : whole), [whole, clear !== undefined, cx, cy, cw, ch])
   if (!scene) return <img className={className} src={art.href} alt="" />
   return (
     <ScenePicture scene={scene} still={still} className={className} artHref={art.href}>

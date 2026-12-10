@@ -67,6 +67,7 @@ import { CELEBRATE_SKIP_GRACE_MS, LAYOUT_CSS, REVEAL_HOLD_MS } from './LevelPlay
 import { SHEET_PAPER } from '../canvas/TraceCanvas'
 import { backdropFor } from '../zoo/backdrops'
 import { ArtBackdrop, SCENE_CSS } from '../puppet/scene/Scene'
+import { screenRectToScene } from '../puppet/scene/engine'
 import { BUBBLE_POP_CSS } from './BubblePop'
 import { ZOO_SPEECH_BUBBLE_TAIL, type BubblePlacement } from './bubblePlacement'
 import {
@@ -743,6 +744,8 @@ export function DeductionView({
   const clueArt = deductionClueArt(kase)
   const instruction = DEDUCTION_INSTRUCTION[kase.form]
   const frame = deductionFrameRect(viewport)
+  // Nothing of the place may stand where Pulpito and his bubble do.
+  const speaker = screenRectToScene(deductionPulpitoZone(kase, viewport), viewport)
   const { placement, content } = deductionBubble(hintText)
   const m = layout.metrics
   // [T46] The cards in their fixed, seeded display order (`lineupOrder`):
@@ -775,7 +778,7 @@ export function DeductionView({
       }}
     >
       <style>{LAYOUT_CSS + DEDUCTION_CSS + SCENE_CSS}</style>
-      {backdrop && <ArtBackdrop className="cv-deduction-backdrop" art={backdrop.art} />}
+      {backdrop && <ArtBackdrop className="cv-deduction-backdrop" art={backdrop.art} clear={speaker} />}
       <header className="cv-head">
         <button
           type="button"
