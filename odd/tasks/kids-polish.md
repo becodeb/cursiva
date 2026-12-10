@@ -33,7 +33,15 @@ Requested by the user on 2026-12-10 ("sigamos mejorando y avanzando"). Known at 
 - [x] T1: Upright map: the whole map at full width, with Pulpito's bubble in the free band and text
   of at least 22 px at 800x1280. Landscape stays as it is. Route: delegated (writer trigger).
 - [x] T2: Picker cards keep their place when a profile is added. Route: delegated, same writer.
-- [ ] T3: Play-through findings, to be listed when the report arrives. Route: decided per finding.
+- [x] T3: Play-through of a fresh child, read by the parent. Its findings are T4 to T7.
+- [ ] T4: The copy and memory steps tell a child, without sound, what happened. A rejected stroke today gets
+  a wave, the same gesture as a greeting, and its ink stays as dark as the model. Also: the model is drawn in the
+  child own ink, and the green start dot touches the end of the model. Route: delegated (writer trigger).
+- [ ] T5: Map text: the caption sits in a button and falls back to the system font instead of Nunito, and it is
+  9 px at 844x390. The footprints cover the keepsake line. Route: delegated, same writer as T4.
+- [ ] T6: Deduction cards: the feather reads as a leaf, the footprint is a black shape, and the animal silhouettes
+  are still PNG. Route: delegated, isolated worktree.
+- [ ] T7: Quiet console in production: the svgLetter authoring warnings. Route: delegated, with T6.
 
 ## Delivery
 
@@ -52,4 +60,4 @@ T1 and T2 is under 300 authored lines. Push, merge and deploy are the user's dec
 
 ## Next step
 
-T3, when the play-through reports.
+T4 and T5 in this worktree; T6 and T7 in `~/projects/cursiva-wt/kids-deduction` (`feat/kids-deduction`).
