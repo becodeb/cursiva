@@ -144,8 +144,10 @@ describe('the clue marks', () => {
 
   it('stays cheap: one path, few points, because it repeats about 40 times', () => {
     for (const kind of kinds) {
-      const mark = paperMarkFor(CLUE_ART[kind].art.earned)!
-      expect(mark.d.length, kind).toBeLessThan(1500)
+      // Every drawing of the kind: the trail alternates them.
+      for (const pair of [CLUE_ART[kind].art, ...(CLUE_ART[kind].variations ?? [])]) {
+        expect(paperMarkFor(pair.earned)!.d.length, `${kind} ${pair.earned.href}`).toBeLessThan(1500)
+      }
     }
   })
 
