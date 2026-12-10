@@ -9,7 +9,7 @@
     "dev": "npm run dev -w client",
     "build": "npm run build -w client",
     "test": "npm run test -w client",
-    "test:server": "node --test server",
+    "test:server": "node --test \"server/**/*.test.mjs\"",
     "start": "node server/index.mjs"
   },
   "engines": {
