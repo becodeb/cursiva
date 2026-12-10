@@ -16,6 +16,7 @@ import {
   type PuppetPlacement,
   type ViewBox,
 } from './rig'
+import { silhouetteView } from './silhouette'
 import { puppetTicker } from './ticker'
 
 export interface PuppetAccessories {
@@ -344,7 +345,7 @@ export default function Puppet({
   )
 
   if (box) {
-    const view = puppetView(name, box.width / box.height, state)
+    const view = silhouette ? silhouetteView(name, box.width / box.height, state) : puppetView(name, box.width / box.height, state)
     const k = box.width / view.w
     return (
       <g ref={placedRef} transform={placement ? placementTransform(placement, feet(box)) : undefined}>
@@ -359,7 +360,7 @@ export default function Puppet({
     )
   }
 
-  const view: ViewBox = puppetView(name, aspect ?? null, state)
+  const view: ViewBox = silhouette && aspect ? silhouetteView(name, aspect, state) : puppetView(name, aspect ?? null, state)
   return (
     <svg
       ref={svgRef}

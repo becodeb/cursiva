@@ -51,7 +51,7 @@ import {
   type ArtImage,
   type ZooAnimalId,
 } from '../detective/assets'
-import { ArtImg, ArtInSvg } from '../puppet/ArtFigure'
+import { ArtImg, ArtInSvg, lineupArt } from '../puppet/ArtFigure'
 import { PAPER_CARD_SHADOW, PAPER_EDGE, PAPER_LIP } from '../puppet/rig'
 import { playSfx } from '../audio/sfx'
 import { clueKindsOf, lineupOrder, type DeductionForm, type DetectiveCase } from '../detective/cases'
@@ -510,9 +510,10 @@ function Animal({
   // signs, samples, prints). [T27] Otherwise a placeholder animal (`mono`)
   // draws `PawPrintIcon` before the reveal instead of its featureless block.
   const placeholder = !revealed && !kase.optionArt?.[id] && PLACEHOLDER_ZOO_ANIMALS.has(id)
-  const art = revealed
+  const picked = revealed
     ? ZOO_ANIMAL_ART[id]
     : (kase.optionArt?.[id] ?? (placeholder ? undefined : silhouetteArtFor(id)))
+  const art = picked && lineupArt(picked)
   // A wrong pick is gentle (`docs/01` principle 2: no red, no failure
   // sound): one soft shake on the card just picked, never replayed for an
   // older dismissal.
