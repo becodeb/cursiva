@@ -7,7 +7,7 @@ import { useNarration } from '../voice/useNarration'
 import { ANIMAL_SPOKEN, colourOf, PROFILE_ANIMALS, PROFILE_COLOURS, type ProfileAnimal, type ProfileColourId } from './animals'
 import { KEY_LINE, keyNoticeView, noticeAfterLookup, type KeyNotice } from './keyNotice'
 import { KEY_LENGTH, type PictureKey } from './pictureKey'
-import type { Profile } from './registry'
+import { MAX_PROFILES, type Profile } from './registry'
 import { hasSign, type ProgressSign } from './progressSign'
 import { ZOO_ANIMAL_ART } from '../detective/assets'
 import { LetterInk } from '../screen/LetterStrip'
@@ -79,10 +79,14 @@ export interface PickerProps {
 export function ProfilePicker({ profiles, progress, onPick, onNew, onKey }: PickerProps) {
   useNarration(WHO_PLAYS_LINE)
   return (
-    <div className="cv-prof" data-screen="profile-picker">
+    <div className="cv-prof cv-prof--pick" data-screen="profile-picker">
       <Top line={WHO_PLAYS_LINE} />
-      <div className="cv-prof-body">
-        <div className="cv-prof-grid">
+      {/* Each child keeps their own place: a fixed number of columns, profiles in the order they
+          were made. The shelf always holds all twelve places (free ones drawn faintly), so the
+          composition is the same size with one child or twelve and nothing re-centres; the plus
+          and key cards sit in a row of their own beneath it. */}
+      <div className="cv-prof-body cv-prof-body--shelf">
+        <div className="cv-prof-shelf">
           {profiles.map((p) => {
             const sign = progress?.[p.id]
             return (
@@ -103,13 +107,20 @@ export function ProfilePicker({ profiles, progress, onPick, onNew, onKey }: Pick
             </button>
             )
           })}
-          <button type="button" className="cv-pick cv-pick--dashed" data-action="new" aria-label="Un niño o niña nuevo" onClick={onNew}>
-            <PlusIcon />
-          </button>
-          <button type="button" className="cv-pick cv-pick--key" data-action="key" aria-label="Tengo una llave" onClick={onKey}>
-            <KeyIcon />
-          </button>
+          {/* The places still free, so the shelf is the same size with one child or twelve:
+              a new card replaces a slot and nothing else moves. */}
+          {Array.from({ length: Math.max(0, MAX_PROFILES - profiles.length) }, (_, i) => (
+            <span key={`free-${i}`} className="cv-pick-slot" data-free-slot="" aria-hidden="true" />
+          ))}
         </div>
+      <div className="cv-prof-actions">
+        <button type="button" className="cv-pick cv-pick--dashed" data-action="new" aria-label="Un niño o niña nuevo" onClick={onNew}>
+          <PlusIcon />
+        </button>
+        <button type="button" className="cv-pick cv-pick--key" data-action="key" aria-label="Tengo una llave" onClick={onKey}>
+          <KeyIcon />
+        </button>
+      </div>
       </div>
     </div>
   )
