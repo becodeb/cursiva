@@ -7,6 +7,7 @@ import { useNarration } from '../voice/useNarration'
 import { ANIMAL_SPOKEN, colourOf, PROFILE_ANIMALS, PROFILE_COLOURS, type ProfileAnimal, type ProfileColourId } from './animals'
 import { KEY_LINE, keyNoticeView, noticeAfterLookup, type KeyNotice } from './keyNotice'
 import { KEY_LENGTH, type PictureKey } from './pictureKey'
+import { pickerLayout } from './pickerLayout'
 import { MAX_PROFILES, type Profile } from './registry'
 import { hasSign, type ProgressSign } from './progressSign'
 import { ZOO_ANIMAL_ART } from '../detective/assets'
@@ -78,49 +79,63 @@ export interface PickerProps {
 /** Shown at every app open. With profiles it doubles as the "continue" button. */
 export function ProfilePicker({ profiles, progress, onPick, onNew, onKey }: PickerProps) {
   useNarration(WHO_PLAYS_LINE)
+  const layout = pickerLayout(profiles.length)
+  const cards = profiles.map((p) => {
+    const sign = progress?.[p.id]
+    return (
+      <button
+        key={p.id}
+        type="button"
+        className={hasSign(sign) ? 'cv-pick cv-pick--sign' : 'cv-pick'}
+        data-profile={p.id}
+        style={ColourSwatchStyle(p.colour)}
+        aria-label={`Jugar con ${ANIMAL_SPOKEN[p.animal]}`}
+        onClick={() => {
+          playSfx('tap')
+          onPick(p)
+        }}
+      >
+        <AnimalFace animal={p.animal} />
+        {hasSign(sign) && <ProgressSignRow sign={sign} />}
+      </button>
+    )
+  })
+  const actions = [
+    <button key="new" type="button" className="cv-pick cv-pick--dashed" data-action="new" aria-label="Un niño o niña nuevo" onClick={onNew}>
+      <PlusIcon />
+    </button>,
+    <button key="key" type="button" className="cv-pick cv-pick--key" data-action="key" aria-label="Tengo una llave" onClick={onKey}>
+      <KeyIcon />
+    </button>,
+  ]
+  if (layout === 'roomy') {
+    return (
+      <div className="cv-prof" data-screen="profile-picker" data-picker-layout="roomy">
+        <Top line={WHO_PLAYS_LINE} />
+        <div className="cv-prof-body">
+          <div className="cv-prof-grid">
+            {cards}
+            {actions}
+          </div>
+        </div>
+      </div>
+    )
+  }
   return (
-    <div className="cv-prof cv-prof--pick" data-screen="profile-picker">
+    <div className="cv-prof cv-prof--pick" data-screen="profile-picker" data-picker-layout="shelf">
       <Top line={WHO_PLAYS_LINE} />
       {/* Each child keeps their own place: a fixed number of columns, profiles in the order they
-          were made. The shelf always holds all twelve places (free ones drawn faintly), so the
-          composition is the same size with one child or twelve and nothing re-centres; the plus
-          and key cards sit in a row of their own beneath it. */}
+          were made, the shelf anchored to the top so growing it never moves a card. It holds
+          every place up to the maximum (free ones drawn faintly) and only grows downward past
+          it; the plus and key cards sit in a row of their own beneath it. */}
       <div className="cv-prof-body cv-prof-body--shelf">
         <div className="cv-prof-shelf">
-          {profiles.map((p) => {
-            const sign = progress?.[p.id]
-            return (
-            <button
-              key={p.id}
-              type="button"
-              className={hasSign(sign) ? 'cv-pick cv-pick--sign' : 'cv-pick'}
-              data-profile={p.id}
-              style={ColourSwatchStyle(p.colour)}
-              aria-label={`Jugar con ${ANIMAL_SPOKEN[p.animal]}`}
-              onClick={() => {
-                playSfx('tap')
-                onPick(p)
-              }}
-            >
-              <AnimalFace animal={p.animal} />
-              {hasSign(sign) && <ProgressSignRow sign={sign} />}
-            </button>
-            )
-          })}
-          {/* The places still free, so the shelf is the same size with one child or twelve:
-              a new card replaces a slot and nothing else moves. */}
+          {cards}
           {Array.from({ length: Math.max(0, MAX_PROFILES - profiles.length) }, (_, i) => (
             <span key={`free-${i}`} className="cv-pick-slot" data-free-slot="" aria-hidden="true" />
           ))}
         </div>
-      <div className="cv-prof-actions">
-        <button type="button" className="cv-pick cv-pick--dashed" data-action="new" aria-label="Un niño o niña nuevo" onClick={onNew}>
-          <PlusIcon />
-        </button>
-        <button type="button" className="cv-pick cv-pick--key" data-action="key" aria-label="Tengo una llave" onClick={onKey}>
-          <KeyIcon />
-        </button>
-      </div>
+        <div className="cv-prof-actions">{actions}</div>
       </div>
     </div>
   )

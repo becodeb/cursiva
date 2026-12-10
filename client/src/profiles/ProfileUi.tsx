@@ -12,13 +12,14 @@ export const PROFILE_CSS = `
 .cv-prof-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1dvh 3% 3dvh; gap: 2dvh; }
 .cv-prof-grid { width: 100%; max-width: 980px; display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(10px, 2.4dvmin, 22px); }
 /* The picker: a fixed number of columns so a child's card keeps its place when another child is
-   added. The shelf always holds every place (MAX_PROFILES, free ones drawn as faint slots), so
-   the block under the title is the same size whatever the count and centring it moves nothing;
-   the + and key cards sit in a row of their own beneath it. */
+   added (four children or more; up to three use the large centred row, pickerLayout.ts). The
+   shelf is anchored to the top and holds every place (MAX_PROFILES, free ones drawn as faint
+   slots), so no count moves a card; past the maximum it only grows downward and the body
+   scrolls. The + and key cards sit in a row of their own beneath it. */
 .cv-prof--pick { --cols: 4; --gap: clamp(10px, 2.4dvmin, 22px); --cv-card: min(clamp(84px, 19dvmin, 160px), calc((90vw - (var(--cols) - 1) * var(--gap)) / var(--cols))); }
 @media (orientation: landscape) { .cv-prof--pick { --cols: 6; } }
-.cv-prof-body--shelf { justify-content: safe center; gap: 0; }
-.cv-prof-shelf { box-sizing: content-box; display: grid; grid-template-columns: repeat(var(--cols), var(--cv-card)); grid-auto-rows: var(--cv-card); gap: var(--gap); justify-content: center; align-content: start; padding: var(--gap); border-radius: 28px; width: max-content; max-width: 100%; background: rgba(255, 255, 255, 0.4); border: 3px solid rgba(143, 174, 159, 0.5); min-height: var(--cv-card); }
+.cv-prof-body--shelf { justify-content: flex-start; gap: 0; padding-top: 2.5dvh; }
+.cv-prof-shelf { flex: none; box-sizing: content-box; display: grid; grid-template-columns: repeat(var(--cols), var(--cv-card)); grid-auto-rows: var(--cv-card); gap: var(--gap); justify-content: center; align-content: start; padding: var(--gap); border-radius: 28px; width: max-content; max-width: 100%; background: rgba(255, 255, 255, 0.4); border: 3px solid rgba(143, 174, 159, 0.5); min-height: var(--cv-card); }
 .cv-prof-shelf > .cv-pick { width: 100%; height: 100%; }
 .cv-pick-slot { display: block; border-radius: 22%; background: rgba(255, 255, 255, 0.5); }
 .cv-prof-actions { flex: none; display: flex; justify-content: center; gap: calc(var(--gap, 14px) * 2); padding: 2dvh 0 0; }
