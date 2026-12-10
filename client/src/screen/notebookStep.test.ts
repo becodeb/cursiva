@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LevelAttempt } from '../game/types'
 import { INK_COLOR } from '../canvas/TraceCanvas'
-import { exitCueOf, letterCoachLine, MODEL_INK, notebookHelpFor, REJECTED_ACT, REJECTED_INK_OPACITY, rejectedFadeMs, rejectedStroke } from './notebookStep'
+import { exitCueOf, letterCoachLine, MODEL_INK, notebookHelpFor, notebookBandFor, REJECTED_ACT, REJECTED_INK_OPACITY, rejectedFadeMs, rejectedStroke } from './notebookStep'
 
 const attempt = (over: Partial<LevelAttempt>): LevelAttempt => ({
   accuracy: 80,
@@ -133,5 +133,16 @@ describe('a stroke that did not count', () => {
   it('offers to go on from the fourth miss, and the plan itself never blocks', () => {
     expect(notebookHelpFor(4)).toBe('offer-continue')
     expect(rejectedStroke(4, false).clearAtMs).toBeLessThan(3000)
+  })
+})
+
+describe('notebookBandFor', () => {
+  const band = { y: 100, height: 400 }
+  it('adds paper above the sheet only on a short, sideways phone', () => {
+    const short = notebookBandFor(band, 390)
+    expect(short.y).toBeLessThan(band.y)
+    expect(short.y + short.height).toBe(band.y + band.height)
+    expect(notebookBandFor(band, 768)).toBe(band)
+    expect(notebookBandFor(band, 1280)).toBe(band)
   })
 })

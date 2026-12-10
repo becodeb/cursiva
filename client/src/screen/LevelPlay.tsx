@@ -195,7 +195,9 @@ import {
   letterCoachLine,
   MODEL_INK,
   notebookHelpFor,
+  notebookBandFor,
   REJECTED_ACT,
+  SHORT_NOTEBOOK_PX,
   REJECTED_ACT_SECONDS,
   REJECTED_INK_OPACITY,
   rejectedFadeMs,
@@ -1127,6 +1129,7 @@ export function seedCameraFor(
 export const LAYOUT_CSS = `
 .cv-nb-octopus { position: absolute; left: 3%; bottom: 2%; height: min(30dvh, 200px); aspect-ratio: 1 / 1; pointer-events: none; z-index: 0; }
 .cv-nb-octopus > * { display: block; width: 100%; height: 100%; }
+@media (max-height: ${SHORT_NOTEBOOK_PX - 1}px) { .cv-nb-octopus { display: none; } }
 .cv-play, .cv-play * { box-sizing: border-box; }
 html, body, #root { margin: 0; padding: 0; }
 .cv-play {
@@ -2221,19 +2224,25 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   // protecting, unlike the top/bottom rows).
   const topChromeRef = useRef<HTMLDivElement | null>(null)
   const bottomChromeRef = useRef<HTMLDivElement | null>(null)
+  const [viewportH, setViewportH] = useState(() => (typeof window === 'undefined' ? 1000 : window.innerHeight))
   const [chromeInsets, setChromeInsets] = useState<{ top: number; bottom: number }>({ top: 0, bottom: 0 })
   useEffect(() => {
     const topEl = topChromeRef.current
     const bottomEl = bottomChromeRef.current
     if (!topEl || !bottomEl || typeof ResizeObserver === 'undefined') return undefined
     const measure = (): void => {
+      setViewportH(window.innerHeight)
       setChromeInsets({ top: topEl.getBoundingClientRect().height, bottom: bottomEl.getBoundingClientRect().height })
     }
+    window.addEventListener('resize', measure)
     const observer = new ResizeObserver(measure)
     observer.observe(topEl)
     observer.observe(bottomEl)
     measure()
-    return () => observer.disconnect()
+    return () => {
+      window.removeEventListener('resize', measure)
+      observer.disconnect()
+    }
   }, [])
   const SIDE_INSET = LEVEL_CHROME_SIDE_INSET
 
@@ -4084,6 +4093,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   // that said where to start and end would only sit over it.
   const letterDone = onNotebookPage && !!attempt?.approved
   const backdropEntry = useMemo(() => (level.notebook ? undefined : backdropFor(level.id)), [level.id, level.notebook])
+  const sheetBand = onNotebookPage ? notebookBandFor(band, viewportH) : band
   const backdrop = useMemo<TraceBackdrop | undefined>(() => {
     const b = backdropEntry
     if (!b) return undefined
@@ -4874,8 +4884,8 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         camera={traceCamera}
         // Crop the dead margin and fill the flex area in both axes, so the
         // sheet is as large as BOTH limits allow (docs/02 §3, docs/04 §3.3).
-        viewBoxY={band.y}
-        viewBoxHeight={band.height}
+        viewBoxY={sheetBand.y}
+        viewBoxHeight={sheetBand.height}
         fit="contain"
         // T7 rework #2: the chrome's own measured safe insets (this
         // component's own `topChromeRef`/`bottomChromeRef` effect above) —

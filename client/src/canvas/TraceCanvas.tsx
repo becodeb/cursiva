@@ -1735,7 +1735,13 @@ export default function TraceCanvas({
     const measure = (): void => {
       const ctm = svg.getScreenCTM()
       if (!ctm || ctm.a === 0) return
-      const next = clientRectToUnits(body.getBoundingClientRect(), ctm)
+      const rect = body.getBoundingClientRect()
+      // Not shown (a phone held sideways leaves him out): the arm comes in from the corner.
+      if (rect.width === 0) {
+        setBodyBox(null)
+        return
+      }
+      const next = clientRectToUnits(rect, ctm)
       setBodyBox((prev) =>
         prev && Math.abs(prev.x - next.x) + Math.abs(prev.y - next.y) + Math.abs(prev.width - next.width) < 0.5 ? prev : next,
       )

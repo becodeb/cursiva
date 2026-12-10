@@ -73,6 +73,17 @@ export function rejectedStroke(fails: number, reducedMotion: boolean): RejectedS
   return { letGoAtMs, fadeMs, clearAtMs, showAgainAtMs: notebookHelpFor(fails) === 'show-again' ? clearAtMs : null }
 }
 
+/** A phone held sideways (844x390): the page is height-limited, so a tall letter reaches up to the
+ *  progress bar and there is no free corner for Pulpito. */
+export const SHORT_NOTEBOOK_PX = 480
+/** The sheet's vertical window with a little paper added above it on a short screen, so a tall
+ *  letter's loop clears the progress bar. Unchanged on any larger screen. */
+export function notebookBandFor(band: { y: number; height: number }, viewportHeight: number): { y: number; height: number } {
+  if (viewportHeight >= SHORT_NOTEBOOK_PX) return band
+  const extra = band.height * 0.07
+  return { y: band.y - extra, height: band.height + extra }
+}
+
 const EXIT_TAIL = 46
 
 /** Where the sign for a high exit goes: on the letter's last point, with a dotted
