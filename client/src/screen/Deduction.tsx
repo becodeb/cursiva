@@ -51,7 +51,7 @@ import {
   type ArtImage,
   type ZooAnimalId,
 } from '../detective/assets'
-import { ArtImg, ArtInSvg } from '../puppet/ArtFigure'
+import { ArtImg, ArtInSvg, lineupArt } from '../puppet/ArtFigure'
 import { PAPER_CARD_SHADOW, PAPER_EDGE, PAPER_LIP } from '../puppet/rig'
 import { playSfx } from '../audio/sfx'
 import { clueKindsOf, lineupOrder, type DeductionForm, type DetectiveCase } from '../detective/cases'
@@ -67,6 +67,7 @@ import { CELEBRATE_SKIP_GRACE_MS, LAYOUT_CSS, REVEAL_HOLD_MS } from './LevelPlay
 import { SHEET_PAPER } from '../canvas/TraceCanvas'
 import { backdropFor } from '../zoo/backdrops'
 import { ArtBackdrop, SCENE_CSS } from '../puppet/scene/Scene'
+import { screenRectToScene } from '../puppet/scene/engine'
 import { BUBBLE_POP_CSS } from './BubblePop'
 import { ZOO_SPEECH_BUBBLE_TAIL, type BubblePlacement } from './bubblePlacement'
 import {
@@ -107,7 +108,7 @@ export {
 function Art({ art, size }: { art: ArtImage; size: number }) {
   const width = (size * art.w) / art.h
   return (
-    <ArtInSvg art={art} box={{ x: -width / 2, y: -size / 2, width, height: size }} />
+    <ArtInSvg art={art} box={{ x: -width / 2, y: -size / 2, width, height: size }} ground />
   )
 }
 
@@ -510,9 +511,10 @@ function Animal({
   // signs, samples, prints). [T27] Otherwise a placeholder animal (`mono`)
   // draws `PawPrintIcon` before the reveal instead of its featureless block.
   const placeholder = !revealed && !kase.optionArt?.[id] && PLACEHOLDER_ZOO_ANIMALS.has(id)
-  const art = revealed
+  const picked = revealed
     ? ZOO_ANIMAL_ART[id]
     : (kase.optionArt?.[id] ?? (placeholder ? undefined : silhouetteArtFor(id)))
+  const art = picked && lineupArt(picked)
   // A wrong pick is gentle (`docs/01` principle 2: no red, no failure
   // sound): one soft shake on the card just picked, never replayed for an
   // older dismissal.
@@ -546,6 +548,7 @@ function Animal({
             label={ANIMAL_LABEL[id]}
             size={fittedHeight(art, layout.picture)}
             className={revealed ? 'cv-reveal-pop' : undefined}
+            ground
           />
         ) : (
           <span className="cv-captioned">
@@ -741,6 +744,8 @@ export function DeductionView({
   const clueArt = deductionClueArt(kase)
   const instruction = DEDUCTION_INSTRUCTION[kase.form]
   const frame = deductionFrameRect(viewport)
+  // Nothing of the place may stand where Pulpito and his bubble do.
+  const speaker = screenRectToScene(deductionPulpitoZone(kase, viewport), viewport)
   const { placement, content } = deductionBubble(hintText)
   const m = layout.metrics
   // [T46] The cards in their fixed, seeded display order (`lineupOrder`):
@@ -773,7 +778,7 @@ export function DeductionView({
       }}
     >
       <style>{LAYOUT_CSS + DEDUCTION_CSS + SCENE_CSS}</style>
-      {backdrop && <ArtBackdrop className="cv-deduction-backdrop" art={backdrop.art} />}
+      {backdrop && <ArtBackdrop className="cv-deduction-backdrop" art={backdrop.art} clear={speaker} />}
       <header className="cv-head">
         <button
           type="button"

@@ -675,6 +675,20 @@ describe('anchor-aware diagnostics (start vs entry anchor; end vs exit corner)',
     expect(message).toContain('no arranca cerca del extremo')
   })
 
+  it('a production build logs none of these authoring warnings, a dev build still does', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    vi.stubEnv('DEV', false)
+    try {
+      buildLetterConfig('a', WRONG_START)
+      buildLetterConfig('a', ENDS_TOP_RIGHT)
+      expect(warn).not.toHaveBeenCalled()
+    } finally {
+      vi.unstubAllEnvs()
+    }
+    buildLetterConfig('a', WRONG_START)
+    expect(warn).toHaveBeenCalled()
+  })
+
   it("the 'i' dot jump is an intentional pen lift: the gap warning is suppressed", () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const cfg = buildLetterConfig('i', I_DOT_FIRST)

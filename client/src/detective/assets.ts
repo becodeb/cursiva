@@ -458,18 +458,13 @@ export const PLACEHOLDER_CLUE_ART: Readonly<Partial<Record<ClueKind, string>>> =
  * T45 (the author's decision of 2026-10-02): the sheep deduction compares
  * three samples (the wool, a duck feather, cat fur). Cat fur is not a clue
  * on any level (nobody collects it), so it is one picture, not a `ClueKind`
- * pair. It borrows the cat's own lineup silhouette — clearly not fur, and
- * the card says GATO under it either way. T48: `pista pelo de gato.png`
- * (`docs/23` D1) was not shipped because it reads as a flame; its redo is
- * `docs/23` D38, `pista pelo de gato v2.png`.
- *
- * Swap: one `SINGLES` row in `build_art.py`
- * (`('pista pelo de gato v2.png', 'sample-cat-fur.png', 256, 'contour', True)`)
- * plus its `AUTHORED_SOURCE_SIZES` entry, run it, point this constant at the
- * new file (registering it in `artManifest.test.ts`) and drop the entry from
- * `PLACEHOLDER_SAMPLE_SOURCES`.
+ * pair. It is drawn in paper (`puppet/marks.ts`, a ginger fan of straight
+ * hairs, nothing like the curly wool beside it), so there is no PNG behind
+ * this href. T48: `pista pelo de gato.png` (`docs/23` D1) was not shipped
+ * because it reads as a flame; if its redo (`docs/23` D38, `pista pelo de
+ * gato v2.png`) ever lands, `PLACEHOLDER_SAMPLE_SOURCES` says so.
  */
-export const CAT_FUR_SAMPLE_ART: ArtImage = { href: '/art/animal-gato-silhouette.png', w: 448, h: 414 }
+export const CAT_FUR_SAMPLE_ART: ArtImage = { href: '/art/sample-cat-fur.png', w: 256, h: 256 }
 
 /** T45: placeholder pictures that are not clue kinds, each mapped to the
  *  `art-source/` file that will replace it. Guarded the same way as

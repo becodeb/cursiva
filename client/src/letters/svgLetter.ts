@@ -868,6 +868,13 @@ export function transformPathD(
   return out
 }
 
+/** Authoring diagnostics are for whoever draws the letters: the dev server shows them, a
+ *  production build stays quiet (a child's console has nothing to fix). Read when called,
+ *  so a test can switch the build kind. */
+function authoringWarn(message: string): void {
+  if (import.meta.env.DEV) console.warn(message)
+}
+
 /**
  * Build a complete LetterConfig from a single-stroke path `d`:
  *  - The path is flattened to a dense polyline, then REORDERED into writing
@@ -917,7 +924,7 @@ export function buildLetterConfig(character: string, d: string): LetterConfig {
   // dot / cross / second-diagonal pen lift, so the gap warning is suppressed.
   const reordered = reorderForWriting(flat.points, flat.starts)
   if (reordered.hasGaps && !SECONDARY_STROKE_CHARS.has(character.toLowerCase())) {
-    console.warn(
+    authoringWarn(
       `[svgLetter] El SVG de '${character}' tiene subpaths separados por más de 15px; ` +
         'el orden de checkpoints es main-first (el subpath principal primero y los ' +
         'secundarios después). Para un recorrido de escritura perfecto exportá la letra ' +
@@ -975,7 +982,7 @@ export function buildLetterConfig(character: string, d: string): LetterConfig {
   // is far from that corner the author must fix the draw in the editor;
   // checkpoint 1 will land wherever the (non-rotated) path begins.
   if (Math.hypot(entry.x - mainMinX, entry.y - mainMaxY) > 80) {
-    console.warn(
+    authoringWarn(
       `[svgLetter] El trazo de ${character} no arranca cerca del extremo inferior-izquierdo del renglón (ancla de entrada); revisá en el editor que el primer nodo toque la línea base abajo a la izquierda.`,
     )
   }
@@ -989,7 +996,7 @@ export function buildLetterConfig(character: string, d: string): LetterConfig {
   else if (exitKind === 'mid') cornerY = (mainMinY + mainMaxY) / 2
   const kindLabel = exitKind === 'top' ? 'superior' : exitKind === 'mid' ? 'medio' : 'inferior'
   if (Math.hypot(exit.x - mainMaxX, exit.y - cornerY) > 80) {
-    console.warn(
+    authoringWarn(
       `[svgLetter] El trazo de ${character} no termina cerca del extremo ${kindLabel}-derecho; revisá la letra en Figma.`,
     )
   }
@@ -1151,7 +1158,7 @@ export function loadSvgLetters(): Record<string, LetterConfig> {
     if (!fileName) continue
     const d = extractPathD(raw)
     if (!d) {
-      console.warn(`[svgLetter] No <path> found in ${filePath}; skipping.`)
+      authoringWarn(`[svgLetter] No <path> found in ${filePath}; skipping.`)
       continue
     }
     result[fileName] = buildLetterConfig(fileName, d)

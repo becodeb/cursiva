@@ -6,6 +6,7 @@
 import type { CSSProperties, ReactNode, Ref } from 'react'
 import {
   ANIMAL_ART,
+  ANIMAL_SILHOUETTE_ART,
   CARRIER_LENS_ART,
   DUCKLING_ART,
   GOAL_MEDUSA_ART,
@@ -17,13 +18,17 @@ import {
   PULPITO_POSE_ART,
   SECTOR_ADVENTURE_ART,
   TRANSITION_LENS_ART,
+  ZOO_ANIMAL_ART,
+  ZOO_ANIMAL_SILHOUETTE_ART,
   ZOO_CARETAKER_ART,
   ZOO_OCTOPUS_BACKPACK_ART,
+  type ZooAnimalId,
 } from '../detective/assets'
 import type { TracePaper } from '../canvas/TraceCanvas'
 import type { ActName, RigState } from './actor'
 import { markTransform, MARK_EDGE_PAPER, MARK_EDGE_WIDTH, paperMarkFor } from './marks'
 import { paperPropFor } from './props'
+import { silhouetteAspect } from './silhouette'
 import { SceneLayers, sceneFor } from './scene/Scene'
 import type { CutScene } from './scene/engine'
 import type { PuppetName } from './characters'
@@ -83,6 +88,37 @@ export function puppetFigureFor(art: { readonly href: string }): PuppetFigure | 
   return PUPPET_FIGURES.get(art.href)
 }
 
+/** The ink of an animal not found yet where it stands in a line-up: one dark flat colour
+ *  for every animal, so no suspect looks more or less likely than another. */
+export const LINEUP_SILHOUETTE = '#27313c'
+
+/** Each flat silhouette picture of the registry, mapped to the puppet that is the same
+ *  animal: the puppet's own outline, in one colour, replaces the PNG. Built from the
+ *  coloured art each silhouette was cut from, so the two can never name different animals. */
+const SILHOUETTE_FIGURES: ReadonlyMap<string, PuppetFigure> = (() => {
+  const out = new Map<string, PuppetFigure>()
+  for (const id of Object.keys(ZOO_ANIMAL_ART) as ZooAnimalId[]) {
+    const flat = ANIMAL_SILHOUETTE_ART[id] ?? ZOO_ANIMAL_SILHOUETTE_ART[id]
+    const figure = PUPPET_FIGURES.get(ZOO_ANIMAL_ART[id].href)
+    if (flat && figure) out.set(flat.href, figure)
+  }
+  return out
+})()
+
+/** The puppet that stands in a registry silhouette, if there is one. */
+export function puppetSilhouetteFor(art: { readonly href: string }): PuppetFigure | undefined {
+  return SILHOUETTE_FIGURES.get(art.href)
+}
+
+/** A registry picture as it must be boxed to stand in a line-up: a silhouette that is a
+ *  puppet is boxed to the aspect of what the puppet really paints, so each animal fills
+ *  its card by its own longer side instead of standing small in a PNG's old box. */
+export function lineupArt<T extends { readonly href: string; readonly w: number; readonly h: number }>(art: T): T {
+  const flat = puppetSilhouetteFor(art)
+  if (!flat) return art
+  return { ...art, w: Math.round(1000 * silhouetteAspect(flat.name, flat.state)), h: 1000 }
+}
+
 /** The Pulpito wears what the child chose wherever he appears. What a picture's own
  *  story has him hold (the lens) goes on top of that choice. */
 function dressed(figure: PuppetFigure, look: PulpitoLook): { accessories?: PuppetAccessories; colors?: Readonly<Record<string, string>> } {
@@ -121,6 +157,10 @@ export function ArtImg({ art, className, style, still = true, entrance, holding,
   const look = usePulpitoLook()
   const figure = puppetFigureFor(art)
   if (!figure) {
+    const flat = puppetSilhouetteFor(art)
+    if (flat) {
+      return <Puppet name={flat.name} state={flat.state} aspect={art.w / art.h} artHref={art.href} silhouette={LINEUP_SILHOUETTE} className={className} style={style} still />
+    }
     const thing = paperPropFor(art)
     if (thing) {
       return (
@@ -168,6 +208,8 @@ export interface ArtBox {
 export interface ArtInSvgProps extends FigureLife {
   art: ArtPicture
   box: ArtBox
+  /** Lay a mark on what it lies on: for a picture standing by itself on paper. */
+  ground?: boolean
 }
 
 function PropInSvg({ art, thing, box }: { art: ArtPicture; thing: CutScene; box: ArtBox }) {
@@ -179,10 +221,12 @@ function PropInSvg({ art, thing, box }: { art: ArtPicture; thing: CutScene; box:
 }
 
 /** For SVG surfaces: a puppet `<g>` filling `box`, or the `<image>` it replaces. */
-export function ArtInSvg({ art, box, still = true, entrance, holding, followPointer, puppetRef }: ArtInSvgProps) {
+export function ArtInSvg({ art, box, still = true, entrance, holding, followPointer, puppetRef, ground = false }: ArtInSvgProps) {
   const look = usePulpitoLook()
   const figure = puppetFigureFor(art)
   if (!figure) {
+    const flat = puppetSilhouetteFor(art)
+    if (flat) return <Puppet name={flat.name} state={flat.state} box={box} artHref={art.href} silhouette={LINEUP_SILHOUETTE} still />
     const thing = paperPropFor(art)
     if (thing) return <PropInSvg art={art} thing={thing} box={box} />
     const scene = sceneFor(art)
@@ -197,17 +241,29 @@ export function ArtInSvg({ art, box, still = true, entrance, holding, followPoin
     }
     const mark = paperMarkFor(art)
     if (mark) {
-      return (
+      const grounded = ground && mark.ground !== undefined
+      const transform = markTransform(mark, box.x + box.width / 2, box.y + box.height / 2, 0, grounded ? box.height * 0.64 : box.height, 0)
+      const path = (
         <path
           d={mark.d}
           fill={mark.fill}
-          stroke={MARK_EDGE_PAPER}
+          stroke={grounded ? 'none' : MARK_EDGE_PAPER}
           strokeWidth={MARK_EDGE_WIDTH}
           strokeLinejoin="round"
           paintOrder="stroke"
           data-art={art.href}
-          transform={markTransform(mark, box.x + box.width / 2, box.y + box.height / 2, 0, box.height, 0)}
+          transform={transform}
         />
+      )
+      if (!grounded) return path
+      const under = markTransform(mark, box.x + box.width / 2, box.y + box.height / 2, 0, box.height * 0.82, 0)
+      return (
+        <>
+          {mark.ground?.map((layer, i) => (
+            <path key={i} d={layer.d} fill={layer.fill} data-ground="" transform={under} />
+          ))}
+          {path}
+        </>
       )
     }
     return <image href={art.href} {...box} preserveAspectRatio="xMidYMid meet" />

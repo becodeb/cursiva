@@ -173,3 +173,72 @@ export function coloursInReach(scene: CutScene, reach?: { top: number; bottom: n
   }
   return [...out]
 }
+
+export interface SceneRect {
+  readonly x: number
+  readonly y: number
+  readonly w: number
+  readonly h: number
+}
+
+/** Where a screen rectangle lands on a scene shown `slice` in a viewport: the scene is
+ *  scaled to cover the screen and centred, so the part that overflows is cut off. */
+export function screenRectToScene(rect: SceneRect, viewport: { readonly w: number; readonly h: number }): SceneRect {
+  const k = Math.max(viewport.w / SCENE_W, viewport.h / SCENE_H)
+  const ox = (viewport.w - SCENE_W * k) / 2
+  const oy = (viewport.h - SCENE_H * k) / 2
+  return { x: (rect.x - ox) / k, y: (rect.y - oy) / k, w: rect.w / k, h: rect.h / k }
+}
+
+/** A prop is a piece that is not a sheet: narrower than this share of the scene's width. */
+const PROP_MAX_SHARE = 0.3
+const CLEAR_MARGIN = 12
+
+interface PieceBox {
+  readonly left: number
+  readonly right: number
+  readonly top: number
+  readonly bottom: number
+}
+
+const touches = (a: PieceBox, b: PieceBox): boolean =>
+  a.right + CLEAR_MARGIN >= b.left && b.right + CLEAR_MARGIN >= a.left && a.bottom + CLEAR_MARGIN >= b.top && b.bottom + CLEAR_MARGIN >= a.top
+
+/** The scene without the props that stand in `zone`, so scenery never grows out of
+ *  whatever is drawn there (a speaker, say). A prop is taken whole: the pieces that touch
+ *  one another (a crown over its trunk, cattails on their reeds, a lamp and its pole) go
+ *  or stay together, and the sheets (sky, hills, water) are never touched. The same scene
+ *  comes back when nothing stands in the zone. */
+export function clearScene(scene: CutScene, zone: SceneRect): CutScene {
+  const zoneBox: PieceBox = { left: zone.x, right: zone.x + zone.w, top: zone.y, bottom: zone.y + zone.h }
+  const props: { layer: number; piece: number }[] = []
+  scene.layers.forEach((layer, li) =>
+    layer.pieces.forEach((piece, pi) => {
+      if (piece.right - piece.left <= scene.w * PROP_MAX_SHARE) props.push({ layer: li, piece: pi })
+    }),
+  )
+  const box = (p: { layer: number; piece: number }): PieceBox => scene.layers[p.layer].pieces[p.piece]
+  // Each prop piece is joined to the ones it touches.
+  const root = props.map((_, i) => i)
+  const find = (i: number): number => (root[i] === i ? i : (root[i] = find(root[i])))
+  for (let i = 0; i < props.length; i++) {
+    for (let j = i + 1; j < props.length; j++) {
+      if (touches(box(props[i]), box(props[j]))) root[find(i)] = find(j)
+    }
+  }
+  const doomed = new Set<number>()
+  props.forEach((p, i) => {
+    if (touches(box(p), zoneBox)) doomed.add(find(i))
+  })
+  if (doomed.size === 0) return scene
+  const gone = new Set<string>()
+  props.forEach((p, i) => {
+    if (doomed.has(find(i))) gone.add(`${p.layer}:${p.piece}`)
+  })
+  return {
+    ...scene,
+    layers: scene.layers
+      .map((layer, li) => ({ ...layer, pieces: layer.pieces.filter((_, pi) => !gone.has(`${li}:${pi}`)) }))
+      .filter((layer) => layer.pieces.length > 0),
+  }
+}

@@ -83,3 +83,45 @@ export function measureSilhouette(name: PuppetName, state: RigState, aspect: num
   }
   return { centroid: [(cx - view.x) / view.w, (cy - view.y) / view.h], radii }
 }
+
+const tightViews = new Map<string, { minX: number; minY: number; maxX: number; maxY: number }>()
+
+/** The window onto a puppet painted as one flat colour, for a box of `aspect`: tight round
+ *  what is really drawn (no shadow, no room kept for an act), centred, so every animal in a
+ *  line-up fills its card alike instead of standing small beside its own padding. */
+function tightBox(name: PuppetName, state?: RigState): { minX: number; minY: number; maxX: number; maxY: number } {
+  const key = `${name}:${state ? JSON.stringify(state) : ''}`
+  let box = tightViews.get(key)
+  if (!box) {
+    const rig = getRig(name)
+    const frame = computeFrame(rig, createActor(7, undefined, state), true)
+    box = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity }
+    for (const { points, node } of frameOutlines(rig, frame, 4)) {
+      if (node.shadow) continue
+      const grow = node.style.stroke ? node.halfStroke : 0
+      for (const [x, y] of points) {
+        box.minX = Math.min(box.minX, x - grow)
+        box.minY = Math.min(box.minY, y - grow)
+        box.maxX = Math.max(box.maxX, x + grow)
+        box.maxY = Math.max(box.maxY, y + grow)
+      }
+    }
+    tightViews.set(key, box)
+  }
+  return box
+}
+
+/** Width over height of what a flat silhouette of this puppet really paints. */
+export function silhouetteAspect(name: PuppetName, state?: RigState): number {
+  const box = tightBox(name, state)
+  return (box.maxX - box.minX) / (box.maxY - box.minY)
+}
+
+export function silhouetteView(name: PuppetName, aspect: number, state?: RigState): ViewBox {
+  const box = tightBox(name, state)
+  let w = (box.maxX - box.minX) * 1.04
+  let h = (box.maxY - box.minY) * 1.04
+  if (w / h < aspect) w = h * aspect
+  else h = w / aspect
+  return { x: (box.minX + box.maxX) / 2 - w / 2, y: (box.minY + box.maxY) / 2 - h / 2, w, h }
+}

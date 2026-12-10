@@ -1,9 +1,10 @@
 import { isValidElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { ANIMAL_ART, ANIMAL_SILHOUETTE_ART, OCTOPUS_ART, OCTOPUS_EMPTY_HANDED_ART, PULPITO_POSE_ART, SIGN_ART, ZOO_ANIMAL_ART, ZOO_OCTOPUS_BACKPACK_ART } from '../detective/assets'
+import { ANIMAL_ART, ANIMAL_SILHOUETTE_ART, ZOO_ANIMAL_SILHOUETTE_ART, CLUE_ART, OCTOPUS_ART, OCTOPUS_EMPTY_HANDED_ART, PULPITO_POSE_ART, SIGN_ART, ZOO_ANIMAL_ART, ZOO_OCTOPUS_BACKPACK_ART } from '../detective/assets'
 import { stageSpeechTarget } from '../screen/pulpitoStance'
-import { ArtImg, ArtInSvg, puppetFigureFor, standingFigure } from './ArtFigure'
+import { ArtImg, ArtInSvg, lineupArt, LINEUP_SILHOUETTE, puppetFigureFor, puppetSilhouetteFor, standingFigure } from './ArtFigure'
+import { silhouetteAspect } from './silhouette'
 import { puppetView } from './characters'
 
 const BOX = { x: 10, y: 20, width: 80, height: 100 }
@@ -82,5 +83,54 @@ describe('the speech bubble on the puppet', () => {
     // arm on that side starts below y 180.
     expect(x).toBeGreaterThan(296)
     expect(y).toBeLessThan(180)
+  })
+})
+
+describe('the line-up silhouettes are the puppets own', () => {
+  const flats = [...Object.entries(ANIMAL_SILHOUETTE_ART), ...Object.entries(ZOO_ANIMAL_SILHOUETTE_ART)].filter(([, art]) => art)
+
+  it('every silhouette picture of the registry has a puppet that is the same animal', () => {
+    for (const [id, art] of flats) {
+      const figure = puppetSilhouetteFor(art!)
+      expect(figure, `${id}: ${art!.href}`).toBeDefined()
+      expect(figure!.name, id).toBe(puppetFigureFor(ZOO_ANIMAL_ART[id as keyof typeof ZOO_ANIMAL_ART])!.name)
+    }
+  })
+
+  it('draws no PNG: one flat colour, no shadow, standing in the box it is given', () => {
+    for (const [id, art] of flats) {
+      const html = renderToString(<svg><ArtInSvg art={lineupArt(art!)} box={BOX} /></svg>)
+      expect(html, id).toContain('data-puppet')
+      expect(html, id).not.toContain('<image')
+      expect(html, id).toContain(`data-art="${art!.href}"`)
+      // Every painted colour is the one ink: no face, no body colour showing through.
+      const fills = [...html.matchAll(/(?:fill|stroke):\s*(#[0-9a-f]{3,8}|rgb[^;"]*)/gi)].map((m) => m[1].toLowerCase())
+      expect(new Set(fills.filter((f) => f !== 'none')), id).toEqual(new Set([LINEUP_SILHOUETTE]))
+    }
+  })
+
+  it('is boxed to what the puppet paints, so each animal fills its own card', () => {
+    for (const [id, art] of flats) {
+      const boxed = lineupArt(art!)
+      const figure = puppetSilhouetteFor(art!)!
+      expect(boxed.w / boxed.h, id).toBeCloseTo(silhouetteAspect(figure.name, figure.state), 2)
+      expect(boxed.href).toBe(art!.href)
+    }
+  })
+
+  it('leaves a picture that is not a silhouette as it was', () => {
+    expect(lineupArt(ANIMAL_ART.pato)).toBe(ANIMAL_ART.pato)
+  })
+
+  it('a mark takes its ground only when asked, and only a print or a tuft has one', () => {
+    const grounded = (kind: keyof typeof CLUE_ART, ground: boolean) =>
+      renderToString(<svg><ArtInSvg art={CLUE_ART[kind].art.earned} box={BOX} ground={ground} /></svg>)
+    for (const kind of ['webfoot', 'footprint', 'handprint', 'hedgehogPrint', 'turtlePrint', 'wool'] as const) {
+      expect(grounded(kind, true), kind).toContain('data-ground')
+      expect(grounded(kind, false), kind).not.toContain('data-ground')
+    }
+    for (const kind of ['puddle', 'seeds', 'duckFeather', 'scale', 'feather', 'corn'] as const) {
+      expect(grounded(kind, true), kind).not.toContain('data-ground')
+    }
   })
 })
