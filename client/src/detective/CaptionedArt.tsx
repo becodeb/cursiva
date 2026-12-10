@@ -55,10 +55,12 @@ export interface CaptionedArtProps {
    * identical to every call site that predates this prop.
    */
   cropHeight?: number
+  /** A trace on its own patch of ground (`ArtInSvg`'s `ground`). */
+  ground?: boolean
 }
 
 /** A picture and its word, welded so neither can ship without the other. */
-export default function CaptionedArt({ art, label, size, className, cropHeight }: CaptionedArtProps) {
+export default function CaptionedArt({ art, label, size, className, cropHeight, ground }: CaptionedArtProps) {
   const width = (size * art.w) / art.h
   const visibleHeight = cropHeight ?? size
   return (
@@ -69,8 +71,10 @@ export default function CaptionedArt({ art, label, size, className, cropHeight }
         height={visibleHeight}
         aria-hidden="true"
         focusable="false"
+        // The ground a trace lies on is wider than the trace's own box.
+        style={ground ? { overflow: 'visible' } : undefined}
       >
-        <ArtInSvg art={art} box={{ x: -width / 2, y: -size / 2, width, height: size }} />
+        <ArtInSvg art={art} box={{ x: -width / 2, y: -size / 2, width, height: size }} ground={ground} />
       </svg>
       <span className="cv-caption">{label}</span>
     </span>

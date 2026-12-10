@@ -168,6 +168,8 @@ export interface ArtBox {
 export interface ArtInSvgProps extends FigureLife {
   art: ArtPicture
   box: ArtBox
+  /** Lay a mark on what it lies on: for a picture standing by itself on paper. */
+  ground?: boolean
 }
 
 function PropInSvg({ art, thing, box }: { art: ArtPicture; thing: CutScene; box: ArtBox }) {
@@ -179,7 +181,7 @@ function PropInSvg({ art, thing, box }: { art: ArtPicture; thing: CutScene; box:
 }
 
 /** For SVG surfaces: a puppet `<g>` filling `box`, or the `<image>` it replaces. */
-export function ArtInSvg({ art, box, still = true, entrance, holding, followPointer, puppetRef }: ArtInSvgProps) {
+export function ArtInSvg({ art, box, still = true, entrance, holding, followPointer, puppetRef, ground = false }: ArtInSvgProps) {
   const look = usePulpitoLook()
   const figure = puppetFigureFor(art)
   if (!figure) {
@@ -197,17 +199,29 @@ export function ArtInSvg({ art, box, still = true, entrance, holding, followPoin
     }
     const mark = paperMarkFor(art)
     if (mark) {
-      return (
+      const grounded = ground && mark.ground !== undefined
+      const transform = markTransform(mark, box.x + box.width / 2, box.y + box.height / 2, 0, grounded ? box.height * 0.64 : box.height, 0)
+      const path = (
         <path
           d={mark.d}
           fill={mark.fill}
-          stroke={MARK_EDGE_PAPER}
+          stroke={grounded ? 'none' : MARK_EDGE_PAPER}
           strokeWidth={MARK_EDGE_WIDTH}
           strokeLinejoin="round"
           paintOrder="stroke"
           data-art={art.href}
-          transform={markTransform(mark, box.x + box.width / 2, box.y + box.height / 2, 0, box.height, 0)}
+          transform={transform}
         />
+      )
+      if (!grounded) return path
+      const under = markTransform(mark, box.x + box.width / 2, box.y + box.height / 2, 0, box.height * 0.82, 0)
+      return (
+        <>
+          {mark.ground?.map((layer, i) => (
+            <path key={i} d={layer.d} fill={layer.fill} data-ground="" transform={under} />
+          ))}
+          {path}
+        </>
       )
     }
     return <image href={art.href} {...box} preserveAspectRatio="xMidYMid meet" />

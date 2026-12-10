@@ -1,7 +1,7 @@
 import { isValidElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { ANIMAL_ART, ANIMAL_SILHOUETTE_ART, OCTOPUS_ART, OCTOPUS_EMPTY_HANDED_ART, PULPITO_POSE_ART, SIGN_ART, ZOO_ANIMAL_ART, ZOO_OCTOPUS_BACKPACK_ART } from '../detective/assets'
+import { ANIMAL_ART, ANIMAL_SILHOUETTE_ART, CLUE_ART, OCTOPUS_ART, OCTOPUS_EMPTY_HANDED_ART, PULPITO_POSE_ART, SIGN_ART, ZOO_ANIMAL_ART, ZOO_OCTOPUS_BACKPACK_ART } from '../detective/assets'
 import { stageSpeechTarget } from '../screen/pulpitoStance'
 import { ArtImg, ArtInSvg, puppetFigureFor, standingFigure } from './ArtFigure'
 import { puppetView } from './characters'
@@ -82,5 +82,19 @@ describe('the speech bubble on the puppet', () => {
     // arm on that side starts below y 180.
     expect(x).toBeGreaterThan(296)
     expect(y).toBeLessThan(180)
+  })
+})
+
+describe('a mark on its ground', () => {
+  it('takes its ground only when asked, and only a print or a tuft has one', () => {
+    const grounded = (kind: keyof typeof CLUE_ART, ground: boolean) =>
+      renderToString(<svg><ArtInSvg art={CLUE_ART[kind].art.earned} box={BOX} ground={ground} /></svg>)
+    for (const kind of ['webfoot', 'footprint', 'handprint', 'hedgehogPrint', 'turtlePrint', 'wool'] as const) {
+      expect(grounded(kind, true), kind).toContain('data-ground')
+      expect(grounded(kind, false), kind).not.toContain('data-ground')
+    }
+    for (const kind of ['puddle', 'seeds', 'duckFeather', 'scale', 'feather', 'corn'] as const) {
+      expect(grounded(kind, true), kind).not.toContain('data-ground')
+    }
   })
 })

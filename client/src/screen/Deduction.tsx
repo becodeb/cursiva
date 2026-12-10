@@ -107,7 +107,7 @@ export {
 function Art({ art, size }: { art: ArtImage; size: number }) {
   const width = (size * art.w) / art.h
   return (
-    <ArtInSvg art={art} box={{ x: -width / 2, y: -size / 2, width, height: size }} />
+    <ArtInSvg art={art} box={{ x: -width / 2, y: -size / 2, width, height: size }} ground />
   )
 }
 
@@ -546,6 +546,7 @@ function Animal({
             label={ANIMAL_LABEL[id]}
             size={fittedHeight(art, layout.picture)}
             className={revealed ? 'cv-reveal-pop' : undefined}
+            ground
           />
         ) : (
           <span className="cv-captioned">
