@@ -1,0 +1,49 @@
+# Kids polish: the rough edges left after "ready for children"
+
+## Objective
+
+Close the defects that `odd/tasks/kids-ready.md` left open, plus those found by a full play-through
+as a fresh child, before the game reaches real children.
+
+## Problem and why
+
+Requested by the user on 2026-12-10 ("sigamos mejorando y avanzando"). Known at the start:
+
+- D5: with a tablet held upright (800x1280) the map is 800x480 in the middle of the screen and the
+  bubble text is about 11 px, because the bubble is sized in map units (`screen/ZooMap.tsx`).
+- D4: the picker cards live in a centred wrapping flex row, so every card moves when a profile is
+  added, and a child who finds their card by place loses it.
+- A full adventure and a letter chapter with real strokes were never driven end to end.
+
+## Scope and constraints
+
+- Same constraints as `odd/tasks/kids-ready.md` (no `url(#)`, level ids are persisted, child-facing
+  copy in Spanish es-AR, at most 3 writers on the Pi, vitest with `--maxWorkers=2`).
+- Out of scope: deploying (the user decides) and the animated intro of `docs/26`, whose script still
+  needs the user's approval.
+
+## Checks
+
+- TDD: off, source `openspec/config.yaml` (`strict_tdd: false`); runner vitest.
+- RDD: off, decided globally by the user (recorded in `odd/tasks/papel-world.md`).
+- `npx vitest run --maxWorkers=2` in `client/`, `npm run build`, and browser captures read by the parent.
+
+## Tasks
+
+- [ ] T1: Upright map: the whole map at full width, with Pulpito's bubble in the free band and text
+  of at least 22 px at 800x1280. Landscape stays as it is. Route: delegated (writer trigger).
+- [ ] T2: Picker cards keep their place when a profile is added. Route: delegated, same writer.
+- [ ] T3: Play-through findings, to be listed when the report arrives. Route: decided per finding.
+
+## Delivery
+
+Branch `feat/kids-polish` from `feat/kids-ready` (`723be5c`). Strategy: `ask-on-risk`; the forecast for
+T1 and T2 is under 300 authored lines. Push, merge and deploy are the user's decisions.
+
+## Progress
+
+Not started.
+
+## Next step
+
+T1 and T2.
