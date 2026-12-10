@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { fitContentWithInsets } from '../canvas/TraceCanvas'
 import { MAP_STAGE_BOX } from '../zoo/sectors'
+import { ZOO_SPEECH_BUBBLE_TAIL } from './bubblePlacement'
 import { MAP_CAPTION_MIN_PX, MAP_HUD_RESERVE_PX, mapLayout } from './mapLayout'
 
 describe('mapLayout (the map held upright)', () => {
@@ -20,20 +21,36 @@ describe('mapLayout (the map held upright)', () => {
   })
 
   it('takes the free band at 800x1280 with text of at least 22 px', () => {
-    const layout = mapLayout(MAP_STAGE_BOX, 800, 1280)
+    const layout = mapLayout(MAP_STAGE_BOX, 800, 1280, { focusX: 498, clearTop: 150 })
     if (layout.mode !== 'band') throw new Error('expected a band')
     expect(layout.captionPx).toBeGreaterThanOrEqual(MAP_CAPTION_MIN_PX)
     // The whole map stays at full width: 1000 stage units across 800 px.
     const bounds = fitContentWithInsets(MAP_STAGE_BOX, 800, 1280, layout.insets)
     expect(800 / bounds.width).toBeCloseTo(0.8)
-    // Bubble above the map, clear of the HUD, inside the screen.
+    // Bubble inside the screen and clear of the HUD.
     expect(layout.bubble.top).toBeGreaterThanOrEqual(MAP_HUD_RESERVE_PX)
-    expect(layout.bubble.top + layout.bubble.height).toBeLessThanOrEqual(layout.insets.top)
+    expect(layout.bubble.left).toBeGreaterThanOrEqual(0)
     expect(layout.bubble.left + layout.bubble.width).toBeLessThanOrEqual(800)
-    expect(layout.speaker.left).toBeGreaterThanOrEqual(0)
-    // The pair (speech plus map) is centred as one composition: equal space above and below.
+    // The pair (bubble plus map) is centred as one composition: equal space above and below.
     const mapBottom = 1280 - layout.insets.bottom
     expect(layout.bubble.top).toBeCloseTo(1280 - mapBottom, 0)
+  })
+
+  it('points the tail tip at the speaker and stops short of what must stay clear', () => {
+    const layout = mapLayout(MAP_STAGE_BOX, 800, 1280, { focusX: 498, clearTop: 150 })
+    if (layout.mode !== 'band') throw new Error('expected a band')
+    const tipX = layout.bubble.left + layout.bubble.width * ZOO_SPEECH_BUBBLE_TAIL.tailX
+    expect(tipX).toBeCloseTo(498 * 0.8, 0)
+    // The tip sinks into the map, but no lower than the clear line (150 units at 0.8, less a margin).
+    const tipY = layout.bubble.top + layout.bubble.height
+    expect(tipY).toBeGreaterThan(layout.insets.top)
+    expect(tipY).toBeLessThanOrEqual(layout.insets.top + 150 * 0.8)
+  })
+
+  it('does not sink into the map when something sits at its very top', () => {
+    const layout = mapLayout(MAP_STAGE_BOX, 800, 1280, { focusX: 498, clearTop: 0 })
+    if (layout.mode !== 'band') throw new Error('expected a band')
+    expect(layout.bubble.top + layout.bubble.height).toBeLessThan(layout.insets.top)
   })
 
   it('works on a 768x1024 tablet and gives up when the band cannot hold a readable bubble', () => {

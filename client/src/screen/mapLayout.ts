@@ -1,4 +1,4 @@
-// Where the zoo map and Pulpito's speech sit on a screen held upright.
+// Where the zoo map and Pulpito's speech bubble sit on a screen held upright.
 //
 // The map is a wide diorama (1000x600 stage units), fitted at full width and
 // never cropped, so on a tall screen it is a band across the middle and the
@@ -11,6 +11,7 @@
 
 import type { ArtBox } from '../canvas/placeArt'
 import { ZOO_SPEECH_BUBBLE_ART } from '../detective/assets'
+import { ZOO_SPEECH_BUBBLE_TAIL } from './bubblePlacement'
 
 export interface PxRect {
   left: number
@@ -23,15 +24,22 @@ export type MapLayout =
   | { mode: 'overlay' }
   | {
       mode: 'band'
-      /** Insets for `fitContentWithInsets`: they park the map under the speech band. */
+      /** Insets for `fitContentWithInsets`: they park the map under the bubble. */
       insets: { top: number; right: number; bottom: number; left: number }
-      /** The speech bubble, in container pixels. */
+      /** The speech bubble, in container pixels (tail at its bottom left, unmirrored). */
       bubble: PxRect
-      /** Pulpito's head beside it, in container pixels. */
-      speaker: PxRect
       /** The bubble's own font size in px (6.4cqw of its width, see ZOO_CSS). */
       captionPx: number
     }
+
+export interface MapLayoutOptions {
+  /** Stage x of the one speaker (the Pulpito in the plaza): the bubble's tail tip lands above it. */
+  focusX?: number
+  /** Stage y of the highest thing the bubble must not cover (the Pulpito, the highlighted
+   *  sector with its arrow, the footprints, a rescued animal). The bubble sinks into the
+   *  map's top (fog) no further than this. */
+  clearTop?: number
+}
 
 /** Narrower than this the whole map is replaced by the "rotate" notice. */
 export const MAP_BAND_MIN_WIDTH = 560
@@ -45,33 +53,38 @@ const BUBBLE_SHARE = 0.62
 const CAPTION_SHARE = 0.064
 const GAP_PX = 16
 const SIDE_PX = 12
+/** How far above whatever must stay clear the tail tip stops, px. */
+const CLEAR_MARGIN_PX = 12
 
 const NONE: MapLayout = { mode: 'overlay' }
 
-export function mapLayout(box: ArtBox, width: number, height: number): MapLayout {
+export function mapLayout(box: ArtBox, width: number, height: number, options: MapLayoutOptions = {}): MapLayout {
   if (!(width >= MAP_BAND_MIN_WIDTH) || !(height > 0) || !(box.width > 0) || !(box.height > 0)) return NONE
   const k = width / box.width
   // Height-limited screens (every landscape one) have no free band.
   if (box.height * k > height) return NONE
   const mapHeight = box.height * k
   const ratio = ZOO_SPEECH_BUBBLE_ART.h / ZOO_SPEECH_BUBBLE_ART.w
-  const room = height - MAP_HUD_RESERVE_PX - GAP_PX - mapHeight
-  // The tallest bubble that still fits above the map, and no wider than the share.
-  const bubbleWidth = Math.floor(Math.min(width * BUBBLE_SHARE, room / ratio))
+  const tailX = ZOO_SPEECH_BUBBLE_TAIL.tailX
+  const focusPx = width / 2 + ((options.focusX ?? box.x + box.width / 2) - (box.x + box.width / 2)) * k
+  // Where the bubble's bottom (its tail tip) sits relative to the map's top: a gap above it by
+  // default, sinking into the map as far as the options allow so the tail reaches the speaker.
+  const sinkLimit = (options.clearTop ?? 0) * k - CLEAR_MARGIN_PX
+  const bottomRel = Math.max(-GAP_PX, Math.min(sinkLimit, width * 0.2))
+  // As wide as reads well: the tail tip stays over the speaker, so the body reaches right.
+  const reach = (width - SIDE_PX - focusPx) / (1 - tailX)
+  const room = (height - MAP_HUD_RESERVE_PX - mapHeight + bottomRel) / ratio
+  const bubbleWidth = Math.floor(Math.min(width * BUBBLE_SHARE, reach, room))
   if (bubbleWidth * CAPTION_SHARE < MAP_CAPTION_MIN_PX) return NONE
   const bubbleHeight = bubbleWidth * ratio
-  const group = bubbleHeight + GAP_PX + mapHeight
-  // One composition, centred as a whole: the speech and the map read as a pair.
+  // One composition, centred as a whole: the bubble and the map read as a pair.
+  const group = bubbleHeight - bottomRel + mapHeight
   const top = Math.max(MAP_HUD_RESERVE_PX, (height - group) / 2)
-  const mapTop = top + bubbleHeight + GAP_PX
-  const speakerSize = Math.min(bubbleHeight * 0.62, width - bubbleWidth - SIDE_PX * 2)
-  const rowWidth = speakerSize + bubbleWidth - speakerSize * 0.06
-  const left = (width - rowWidth) / 2
+  const mapTop = top + bubbleHeight - bottomRel
   return {
     mode: 'band',
     insets: { top: mapTop, right: 0, bottom: height - mapTop - mapHeight, left: 0 },
-    bubble: { left: left + speakerSize - speakerSize * 0.06, top, width: bubbleWidth, height: bubbleHeight },
-    speaker: { left, top: top + bubbleHeight - speakerSize, width: speakerSize, height: speakerSize },
+    bubble: { left: Math.max(SIDE_PX, focusPx - tailX * bubbleWidth), top, width: bubbleWidth, height: bubbleHeight },
     captionPx: bubbleWidth * CAPTION_SHARE,
   }
 }

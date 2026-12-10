@@ -17,7 +17,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import CaptionedArt from '../detective/CaptionedArt'
 import { fitContentWithInsets, SHEET_PAPER } from '../canvas/TraceCanvas'
-import { mapLayout, type PxRect } from './mapLayout'
+import { mapLayout } from './mapLayout'
 import {
   isPlaceholderArt,
   OCTOPUS_ART,
@@ -360,10 +360,6 @@ html, body, #root { margin: 0; height: 100%; }
    itself a percent of the stage) and nothing inside needs a px length -
    unchanged from the single-placement version this replaces. */
 .cv-zoo-bubble { position: absolute; container-type: inline-size; isolation: isolate; }
-/* Held upright: Pulpito's head and the bubble sit in the band above the map. */
-.cv-zoo-speaker { position: absolute; padding: 0; border: none; background: none; cursor: pointer; }
-.cv-zoo-speaker > svg { display: block; width: 100%; height: 100%; }
-.cv-zoo-speaker:focus-visible { outline: 4px solid #1d4ed8; outline-offset: 6px; border-radius: 50%; }
 /* T8 item 2: the bubble's own pop-in (BubblePop.ts). Applied directly to
    .cv-zoo-bubble-dismiss — unlike the three stage screens' own bubble box,
    this one carries no static positional transform of its own (its own
@@ -945,6 +941,8 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
   // pure function over `bubblePlaced?.anchor ?? 'above-left'`) rather than
   // only inside the render below, so the JSX there stays a plain lookup.
   const tailOrigin = tailOriginFor(bubblePlaced?.anchor ?? 'above-left')
+  // The band bubble is never mirrored or flipped: its tail hangs at the bottom left.
+  const bandTailOrigin = tailOriginFor('above-right')
   // Arrival/dismiss/reopen (D4): the bubble shows the instant its own
   // subject sector changes (a fresh `ZooMap` mount counts as an "arrival" in
   // its own right — `App.tsx` never keeps this component mounted across a
@@ -1123,7 +1121,14 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
   // layout (`screen/mapLayout.ts`) parks the map under a speech band through
   // the same insets a level's chrome uses, so the map is never cropped. In
   // landscape it answers "overlay" and the insets stay zero, byte for byte.
-  const layout = containerSize ? mapLayout(MAP_STAGE_BOX, containerSize.width, containerSize.height) : null
+  const clearTop = Math.min(
+    pulpitoBox.y,
+    ...(spotlightSector?.hit ? [spotlightSector.hit.y - SPOTLIGHT_PAD] : []),
+    ...recoveredBoxes.map((b) => b.y),
+  )
+  const layout = containerSize
+    ? mapLayout(MAP_STAGE_BOX, containerSize.width, containerSize.height, { focusX: PLAZA_CENTRE.x, clearTop })
+    : null
   const band = layout?.mode === 'band' ? layout : null
   const displayBounds: ArtBox = containerSize
     ? fitContentWithInsets(MAP_STAGE_BOX, containerSize.width, containerSize.height, band?.insets)
@@ -1628,44 +1633,33 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
             no-journey-step fallback still surfaces a sector's own
             most-recently-recovered animal, or — once NOTHING is left in the
             whole zoo — the finale. */}
-        {band && containerSize && bubbleContent && bubblePlaced && (() => {
-          const pct = (r: PxRect) => ({
-            left: `${((r.left / containerSize.width) * 100).toFixed(2)}%`,
-            top: `${((r.top / containerSize.height) * 100).toFixed(2)}%`,
-            width: `${((r.width / containerSize.width) * 100).toFixed(2)}%`,
-            height: `${((r.height / containerSize.height) * 100).toFixed(2)}%`,
-          })
-          return (
-            <>
-              {/* Pulpito's own head beside the speech: it is who is talking, and tapping it says it again. */}
-              <button
-                type="button"
-                className="cv-zoo-speaker"
-                aria-label="Pulpito: escuchar de nuevo"
-                style={pct(band.speaker)}
-                onClick={reopenBubble}
-              >
-                <PulpitoHead body={lookPaper.body} pink={lookPaper.pink} />
-              </button>
-              {bubbleVisible && (
-                <div className="cv-zoo-bubble cv-zoo-bubble--band" data-bubble-band="" style={pct(band.bubble)}>
-                  <button
-                    key={bubbleContent.label}
-                    type="button"
-                    className="cv-zoo-bubble-dismiss cv-bubble-pop"
-                    aria-label="Cerrar el mensaje del Pulpito"
-                    onClick={dismissBubble}
-                    style={{ transformOrigin: `${tailOrigin.x}% ${tailOrigin.y}%` }}
-                  >
-                    <ArtImg art={ZOO_SPEECH_BUBBLE_ART} />
-                    <CaptionedArt {...bubbleContent} size={76} />
-                  </button>
-                  {finale && <RescueCelebration />}
-                </div>
-              )}
-            </>
-          )
-        })()}
+        {band && containerSize && bubbleContent && bubblePlaced && bubbleVisible && (
+          <div
+            className="cv-zoo-bubble cv-zoo-bubble--band"
+            data-bubble-band=""
+            style={{
+              left: `${((band.bubble.left / containerSize.width) * 100).toFixed(2)}%`,
+              top: `${((band.bubble.top / containerSize.height) * 100).toFixed(2)}%`,
+              width: `${((band.bubble.width / containerSize.width) * 100).toFixed(2)}%`,
+              height: `${((band.bubble.height / containerSize.height) * 100).toFixed(2)}%`,
+            }}
+          >
+            {/* The same bubble, tail down towards the one Pulpito on the map. Tapping it
+                dismisses it and tapping him says it again, exactly as in landscape. */}
+            <button
+              key={bubbleContent.label}
+              type="button"
+              className="cv-zoo-bubble-dismiss cv-bubble-pop"
+              aria-label="Cerrar el mensaje del Pulpito"
+              onClick={dismissBubble}
+              style={{ transformOrigin: `${bandTailOrigin.x}% ${bandTailOrigin.y}%` }}
+            >
+              <ArtImg art={ZOO_SPEECH_BUBBLE_ART} />
+              <CaptionedArt {...bubbleContent} size={76} />
+            </button>
+            {finale && <RescueCelebration />}
+          </div>
+        )}
         {!band &&
           bubbleContent &&
           bubblePlaced &&
