@@ -11,7 +11,7 @@ import { coloursInReach, cutScene, SCENE_H } from './engine'
 import { SCENES } from './scenes'
 import { ZOO_MAP_SCENE } from './zooMap'
 import { ArtImg, ArtInSvg } from '../ArtFigure'
-import { paperMarkFor } from '../marks'
+import { paperMarkFor, PRESSED_BROWN, PRINT_KINDS } from '../marks'
 import { paperPropFor } from '../props'
 import { SECTOR_ADVENTURE_ART, HAZARD_STARFISH_ART } from '../../detective/assets'
 import { DRAWN_SPINE } from '../../levels/artCorridor'
@@ -137,7 +137,7 @@ describe('the clue marks', () => {
       const earned = paperMarkFor(pair.earned)!
       const drained = paperMarkFor(pair.drained)!
       expect(earned.d).toBe(drained.d)
-      expect(earned.fill).toBe(art.earned)
+      expect(earned.fill).toBe(PRINT_KINDS.has(kind) ? PRESSED_BROWN : art.earned)
       expect(drained.fill).toBe(CLUE_DRAINED)
     }
   })

@@ -80,57 +80,41 @@ const piece = (points: readonly Vec[], cut = false): string => {
   return polygon(sum > 0 !== cut ? [...points].reverse() : points)
 }
 
-const disc = (cx: number, cy: number, r: number): Vec[] =>
-  Array.from({ length: 20 }, (_, i): Vec => [cx + Math.cos((i / 20) * Math.PI * 2) * r, cy + Math.sin((i / 20) * Math.PI * 2) * r])
+/** A polygon for an oval, many-sided enough to read round. */
+const oval = (cx: number, cy: number, rx: number, ry: number, n = 14): Vec[] =>
+  Array.from({ length: n }, (_, i): Vec => [cx + Math.cos((i / n) * Math.PI * 2) * rx, cy + Math.sin((i / n) * Math.PI * 2) * ry])
 
-/** The duck's foot: three round toes spread wide, joined near their tips by skin whose
- *  edge is bowed in, so it reads as a webbed foot and never as an arrow. Every part is
- *  one piece in one winding, so where they overlap they fill and never cut. */
-const web = (spread: number): string => {
-  const at = (angle: number, length: number): Vec => [-38 + Math.cos((angle * Math.PI) / 180) * length, Math.sin((angle * Math.PI) / 180) * length]
-  const angles = [-spread, 0, spread]
-  const reach = [64, 68, 64]
-  const tips = angles.map((a, i) => at(a, reach[i]))
-  const roots = angles.map((a) => at(a, 0))
-  const bar = (angle: number, length: number): Vec[] => {
-    const [px, py] = [-Math.sin((angle * Math.PI) / 180) * 5.5, Math.cos((angle * Math.PI) / 180) * 5.5]
-    const [ex, ey] = at(angle, length)
-    return [[-38 + px, py], [ex + px, ey + py], [ex - px, ey - py], [-38 - px, -py]]
-  }
-  const edge = (a: Vec, b: Vec): Vec[] =>
-    Array.from({ length: 7 }, (_, i): Vec => {
-      const t = i / 6
-      const c: Vec = [(a[0] + b[0]) / 2 - 20, (a[1] + b[1]) / 2]
-      return [(1 - t) * (1 - t) * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1]]
-    })
+/** The classic duck print: a small round heel, three toes spread about 70 degrees in all,
+ *  joined by skin right to their tips, so the front is two shallow scallops between three
+ *  round toe ends. One solid piece: no balls, no sticks, no slits. `fan` widens it a little. */
+const web = (fan: number): string => {
+  const y = (v: number): string => fmt(v * fan)
+  const r = (v: number): string => fmt(v * fan)
   return (
-    angles.map((a, i) => piece(bar(a, reach[i])) + piece(disc(tips[i][0], tips[i][1], 12))).join('') +
-    piece(disc(-38, 0, 9)) +
-    piece([roots[0], tips[0], ...edge(tips[0], tips[1]), tips[1], roots[1]]) +
-    piece([roots[2], tips[2], ...edge(tips[2], tips[1]), tips[1], roots[1]]) +
-    // The cuts between the toes, wound the other way so they are paper showing through.
-    [edge(tips[0], tips[1]), edge(tips[2], tips[1])]
-      .map((curve) => {
-        const [nx, ny] = curve[3]
-        const [dx, dy] = [-38 - nx, -ny]
-        const len = Math.hypot(dx, dy)
-        const [ux, uy] = [(dx / len) * 30, (dy / len) * 30]
-        const [qx, qy] = [-uy / 30 * 1.4, ux / 30 * 1.4]
-        return [[nx - qx, ny - qy], [nx + ux - qx, ny + uy - qy], [nx + ux + qx, ny + uy + qy], [nx + qx, ny + qy]] as Vec[]
-      })
-      .map((hole) => piece(hole, true))
-      .join('')
+    `M-58 ${y(-5)}Q-42 ${y(-7)} -30 ${y(-14)}L-2 ${y(-46)}A14.4 ${r(14.4)} 0 0 1 22 ${y(-30)}Q25 ${y(-18)} 36.5 ${y(-13)}` +
+    `A15 ${r(15)} 0 1 1 36.5 ${y(13)}Q25 ${y(18)} 22 ${y(30)}A14.4 ${r(14.4)} 0 0 1 -2 ${y(46)}L-30 ${y(14)}Q-42 ${y(7)} -58 ${y(5)}Q-64 0 -58 ${y(-5)}Z`
   )
 }
 
-/** A palm and five fingers, the thumb spread to the side. */
-const hand = (spread: number): string => {
-  const fingers = [-spread * 1.6, -spread * 0.55, spread * 0.55, spread * 1.6]
-  return (
-    blob([-20, -24], [10, -26], [22, 0], [10, 26], [-20, 24], [-28, 0]) +
-    fingers.map((a, i) => digit(14, (i - 1.5) * 13, a, i === 0 || i === 3 ? 22 : 30, 5.6)).join('') +
-    digit(-12, 22, 60 + spread, 26, 6.4)
-  )
+/** A rounded stick: a finger or a toe, one piece with its round end. */
+const capsule = (x1: number, y1: number, x2: number, y2: number, w: number): Vec[] => {
+  const a = Math.atan2(y2 - y1, x2 - x1)
+  const cap = (x: number, y: number, from: number): Vec[] =>
+    Array.from({ length: 5 }, (_, i): Vec => [x + Math.cos(from + (i / 4) * Math.PI) * w, y + Math.sin(from + (i / 4) * Math.PI) * w])
+  return [...cap(x2, y2, a - Math.PI / 2), ...cap(x1, y1, a + Math.PI / 2)]
+}
+
+/** One clean hand print: a round palm, four round fingers fanned a little apart with
+ *  thin even gaps, and the thumb out to the side. `fan` is how far they spread. */
+const hand = (fan: number): string => {
+  const reach = [25, 33, 35, 29]
+  const fingers = reach.map((len, i) => {
+    const a = ((i - 1.5) * fan * Math.PI) / 180
+    const y = (i - 1.5) * 12.4
+    return piece(capsule(0, y, Math.cos(a) * len, y + Math.sin(a) * len, 6))
+  })
+  const thumb = piece(capsule(-12, 16, -4 + fan * 0.3, 38, 7.4))
+  return piece(oval(-15, 0, 26, 27, 22)) + fingers.join('') + thumb
 }
 
 /** A small round pad with four tiny claws. */
@@ -215,50 +199,95 @@ const cob = (): string => {
   return d + 'M0 50C-9 46 -30 30 -33 -2C-22 14 -10 26 0 30Z' + 'M0 30C10 26 22 14 33 -2C30 30 9 46 0 50Z'
 }
 
-/** A feather: a stiff quill up the middle, a vane to each side cut into barbs, and a
- *  bare stem at the foot. Cut apart from the quill by a thin gap of paper. */
+/** A feather: one solid vane, a long curved almond widest about 60% up and rounded at
+ *  the tip, a few short slits cut in from its edge towards the base, a thin gap for the
+ *  shaft and a bare quill below. */
 const feather = (curl: number): string => {
-  const start = 0.22
-  const bits = 6
-  const lean = (t: number): number => -3 + 8 * t + curl * 0.45 * t * t
-  const at = (t: number, off: number): Vec => [lean(t) + off, 46 - 92 * t]
-  const half = (t: number): number => 5 + 21 * Math.sin(Math.PI * ((t - start) / (1 - start))) ** 0.7
-  const vane = (side: number): string => {
-    const edge: Vec[] = [at(start, 5 * side)]
-    for (let k = 0; k < bits; k++) {
-      const t0 = start + ((1 - start) * k) / bits
-      const tip = t0 + ((1 - start) / bits) * 0.85
-      edge.push(at(tip, half(tip) * side))
-      const next = start + ((1 - start) * (k + 1)) / bits
-      if (k < bits - 1) edge.push(at(next, (5 + (half(next) - 5) * 0.55) * side))
+  const cx = (s: number): number => -9 + (20 + curl * 0.4) * s * s
+  const cy = (s: number): number => 46 - 92 * s
+  const half = (s: number, side: number): number => (s < 0.24 ? 2.6 : 2.6 + (side > 0 ? 17 : 14) * Math.sin(Math.PI * ((s - 0.24) / 0.76) ** 1.357) ** 0.7)
+  const slits: Readonly<Record<string, readonly number[]>> = { '1': [0.44, 0.62, 0.8], '-1': [0.36, 0.55, 0.74] }
+  const edge = (side: number): Vec[] => {
+    const at = (s: number): Vec => [cx(s) + side * half(s, side), cy(s)]
+    const cuts = slits[String(side)]
+    const items: (readonly [number, readonly Vec[]])[] = []
+    const samples = [...Array.from({ length: 24 }, (_, i) => i / 24), 0.97, 0.99, 0.998, 1]
+    for (const s of samples) if (!cuts.some((c) => s > c - 0.03 && s < c + 0.03)) items.push([s, [at(s)]])
+    for (const c of cuts) {
+      const a = at(c)
+      items.push([c, [a, [a[0] - side * 11, a[1] + 7], at(c + 0.018)]])
     }
-    edge.push(at(1, 5 * side))
-    return polygon(side > 0 ? [...edge].reverse() : edge)
+    return items.sort((p, q) => p[0] - q[0]).flatMap(([, pts]) => pts)
   }
-  const rib = polygon([at(0, -1.9), at(1, 0), at(0, 1.9)].reverse())
-  return vane(1) + vane(-1) + rib
+  const shaft = [0.3, 0.45, 0.6, 0.75, 0.9]
+  const gap = [...shaft.map((s): Vec => [cx(s) + 1.1, cy(s)]), ...[...shaft].reverse().map((s): Vec => [cx(s) - 1.1, cy(s)])]
+  return piece([...edge(1), ...edge(-1).reverse()]) + piece(gap, true)
 }
 
-/** A puff of cut wool, with the curls of the fleece cut into it. */
-const wool = (a: number): string => {
-  const lobes: readonly (readonly [number, number, number])[] = [[-22, -6, 21], [0, -22 + a, 23], [22, -8, 20], [14, 14, 19], [-12, 16, 19]]
-  return (
-    lobes.map(([x, y, r]) => ell(x, y, r, r)).join('') +
-    shine(-18, -2, 8, 190, 330, 3.2, 4) +
-    shine(8, -14 + a, 9, 200, 340, 3.2, 4) +
-    shine(2, 18, 8, 190, 330, 3.2, 4)
-  )
+/** A spiral band: a curl, as wide as `thick` across. */
+const curl = (x: number, y: number, r: number, from: number, turns: number, thick: number): Vec[] => {
+  const out: Vec[] = []
+  const inner: Vec[] = []
+  for (let i = 0; i <= 14; i++) {
+    const t = i / 14
+    const ang = from + t * Math.PI * 2 * turns
+    const rad = r * (0.3 + 0.7 * t)
+    out.push([x + Math.cos(ang) * (rad + thick), y + Math.sin(ang) * (rad + thick) * 0.92])
+    inner.push([x + Math.cos(ang) * (rad - thick), y + Math.sin(ang) * (rad - thick) * 0.92])
+  }
+  return [...out, ...inner.reverse()]
 }
 
-/** One fish scale: a fan, flat across the top and round below, with the arc of the next
- *  scale's edge cut into it. */
-const scale = (x: number, y: number, r: number): string =>
-  `M${fmt(x - r)} ${fmt(y - r * 0.55)}Q${fmt(x)} ${fmt(y - r * 0.85)} ${fmt(x + r)} ${fmt(y - r * 0.55)}L${fmt(x + r)} ${fmt(y)}C${fmt(x + r)} ${fmt(y + r * 0.7)} ${fmt(x + r * 0.5)} ${fmt(y + r)} ${fmt(x)} ${fmt(y + r)}C${fmt(x - r * 0.5)} ${fmt(y + r)} ${fmt(x - r)} ${fmt(y + r * 0.7)} ${fmt(x - r)} ${fmt(y)}Z` +
-  shine(x, y - r * 0.15, r * 0.55, 30, 150, 2.6, 3)
+/** A wide, low, loose tuft of wool: an irregular cloud of lobes, two curls cut into it
+ *  and one loose strand curling out at the side. */
+const wool = (a: number): string =>
+  blob(
+    ...Array.from({ length: 18 }, (_, i): Vec => {
+      const t = (i / 18) * Math.PI * 2
+      const lump = i % 2 === 0 ? 1 : 0.88
+      return [-4 + Math.cos(t) * 44 * lump, Math.sin(t) * (24 + (i === 4 ? a : 0)) * lump]
+    }),
+  ) +
+  piece(curl(-18, 2, 14, 0.5, 1.6, 1.5)) +
+  piece(curl(14, -1 + a, 13, 2.6, 1.6, 1.5)) +
+  piece(curl(41, 11, 7, 3.6, 1.3, 2))
 
-/** Rows of scales, each row shifted half a scale, the way they cover a fish. */
-const skin = (rows: readonly (readonly number[])[]): string =>
-  rows.map((xs, row) => xs.map((x) => scale(x, (row - 0.5) * 30, 17)).join('')).join('')
+/** Fish scales as tiles on a roof: every row of discs sits a half scale along and a
+ *  little lower, and the row above takes a scalloped bite out of it, with a thin gap, so
+ *  each tile is a round U and the overlap shows without any line drawn inside. */
+const skin = (counts: readonly number[]): string => {
+  const r = 16
+  const pitch = 15
+  const R = r + 2
+  let d = ''
+  counts.forEach((count, row) => {
+    for (let i = 0; i < count; i++) {
+      const x = (i - (count - 1) / 2) * 2 * r
+      const y = (row - (counts.length - 1) / 2) * pitch
+      if (row === 0) {
+        d += `M${fmt(x - r)} ${fmt(y)}A${r} ${r} 0 1 0 ${fmt(x + r)} ${fmt(y)}A${r} ${r} 0 1 0 ${fmt(x - r)} ${fmt(y)}Z`
+        continue
+      }
+      // The two scales of the row above that overlap this one.
+      const up = [-r, r].map((dx): Vec => [x + dx, y - pitch])
+      const cuts = up.map(([ux, uy]) => {
+        const dist = Math.hypot(ux - x, uy - y)
+        const along = (r * r - R * R + dist * dist) / (2 * dist)
+        const h = Math.sqrt(Math.max(0, r * r - along * along))
+        const ex = (ux - x) / dist
+        const ey = (uy - y) / dist
+        const base: Vec = [x + ex * along, y + ey * along]
+        return [[base[0] - ey * h, base[1] + ex * h], [base[0] + ey * h, base[1] - ex * h]] as [Vec, Vec]
+      })
+      // The outer meeting point of each: the one lower on the sheet and further out.
+      const outer = cuts.map((pair, k) => (up[k][0] < x ? (pair[0][0] < pair[1][0] ? pair[0] : pair[1]) : pair[0][0] > pair[1][0] ? pair[0] : pair[1]))
+      const cusp: Vec = [x, up[0][1] + Math.sqrt(R * R - r * r)]
+      const span = (Math.atan2(outer[0][1] - y, outer[0][0] - x) - Math.atan2(outer[1][1] - y, outer[1][0] - x) + Math.PI * 4) % (Math.PI * 2)
+      d += `M${fmt(outer[0][0])} ${fmt(outer[0][1])}A${r} ${r} 0 ${span > Math.PI ? 1 : 0} 0 ${fmt(outer[1][0])} ${fmt(outer[1][1])}A${R} ${R} 0 0 1 ${fmt(cusp[0])} ${fmt(cusp[1])}A${R} ${R} 0 0 1 ${fmt(outer[0][0])} ${fmt(outer[0][1])}Z`
+    }
+  })
+  return d
+}
 
 const banana = (bend: number): string =>
   `M-34 -22C-30 ${fmt(12 + bend)} -2 ${fmt(30 + bend)} 32 20C36 18 38 14 36 10C14 ${fmt(14 + bend * 0.6)} -8 ${fmt(2 + bend * 0.5)} -22 -30C-26 -36 -36 -30 -34 -22Z`
@@ -290,14 +319,14 @@ const DRAWINGS: Readonly<Record<ClueKind, readonly string[]>> = {
   corn: [cob()],
   footprint: [hen(48)],
   feather: [feather(0)],
-  webfoot: [web(36), web(33), web(39)],
+  webfoot: [web(1), web(0.93), web(1.07)],
   breadcrumb: [crumb()],
   bubble: [bubble(0), bubble(5), bubble(-5)],
   puddle: [puddle(0, 0), puddle(5, -5), puddle(-5, 6)],
   seeds: [mound([8, -30, 40, -12, 25, -35, 10, 30, -20, 5]), mound([-25, 20, -40, 15, -10, 35, -30, 12, 45, -8]), mound([30, -35, 5, 22, -18, 40, -8, -25, 15, 33])],
   duckFeather: [feather(0), feather(10), feather(-10)],
-  scale: [skin([[-18, 18], [-36, 0, 36]]), skin([[-36, 0, 36], [-18, 18]])],
-  handprint: [hand(16), hand(20), hand(13)],
+  scale: [skin([3, 2, 3, 2]), skin([2, 3, 2, 3])],
+  handprint: [hand(5), hand(7), hand(3.5)],
   banana: [banana(0), banana(8), banana(-6)],
   hedgehogPrint: [paw(13), paw(15), paw(11)],
   bananaPeel: [peel(0), peel(6), peel(-6)],
@@ -312,10 +341,11 @@ const MUD: readonly PaperGround[] = [
   { d: blob([-46, 4], [-30, -30], [4, -42], [36, -32], [48, 4], [30, 34], [-4, 44], [-36, 32]), fill: '#b3834f' },
 ]
 
-/** The grass a tuft of wool was caught on. */
+/** Grass blades standing behind a tuft of wool, so cream has something to lie against. */
+const blade = (x: number, lean: number, top: number): string => `M${x - 5} 46L${x + lean} ${top}L${x + 5} 46Z`
 const MEADOW: readonly PaperGround[] = [
-  { d: blob([-58, 6], [-40, -38], [4, -54], [46, -40], [60, 4], [40, 44], [-4, 56], [-46, 42]), fill: '#6fae4e' },
-  { d: blob([-46, 4], [-30, -30], [4, -42], [36, -32], [48, 4], [30, 34], [-4, 44], [-36, 32]), fill: '#86c161' },
+  { d: blade(-38, -4, -34) + blade(-8, 3, -46) + blade(26, -2, -40) + blade(46, 4, -22), fill: '#6fae4e' },
+  { d: blade(-22, 6, -42) + blade(10, -5, -36) + blade(38, 6, -44) + blade(-48, 2, -18), fill: '#8cc766' },
 ]
 
 const GROUNDS: Readonly<Partial<Record<ClueKind, readonly PaperGround[]>>> = {
@@ -327,7 +357,11 @@ const GROUNDS: Readonly<Partial<Record<ClueKind, readonly PaperGround[]>>> = {
   wool: MEADOW,
 }
 
-const ALTERNATING: ReadonlySet<ClueKind> = new Set<ClueKind>(['footprint', 'webfoot', 'handprint', 'hedgehogPrint', 'turtlePrint'])
+/** Prints are pressed into the mud, so they are a dark warm brown and not a pure black. */
+export const PRESSED_BROWN = '#4a2f1c'
+export const PRINT_KINDS: ReadonlySet<ClueKind> = new Set<ClueKind>(['footprint', 'webfoot', 'handprint', 'hedgehogPrint', 'turtlePrint'])
+
+const ALTERNATING = PRINT_KINDS
 
 const MARKS: ReadonlyMap<string, PaperMark> = (() => {
   const out = new Map<string, PaperMark>()
@@ -339,7 +373,7 @@ const MARKS: ReadonlyMap<string, PaperMark> = (() => {
       const d = drawings[i % drawings.length]
       const alternates = ALTERNATING.has(kind)
       const scale = 1 / MARK_BOX
-      out.set(pair.earned.href, { d, fill: art.earned, alternates, scale, ground: GROUNDS[kind] })
+      out.set(pair.earned.href, { d, fill: PRINT_KINDS.has(kind) ? PRESSED_BROWN : art.earned, alternates, scale, ground: GROUNDS[kind] })
       out.set(pair.drained.href, { d, fill: CLUE_DRAINED, alternates, scale })
     })
   }
