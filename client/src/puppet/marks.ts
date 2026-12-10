@@ -84,15 +84,16 @@ const piece = (points: readonly Vec[], cut = false): string => {
 const oval = (cx: number, cy: number, rx: number, ry: number, n = 14): Vec[] =>
   Array.from({ length: n }, (_, i): Vec => [cx + Math.cos((i / n) * Math.PI * 2) * rx, cy + Math.sin((i / n) * Math.PI * 2) * ry])
 
-/** The classic duck print: a small round heel, three toes spread about 70 degrees in all,
- *  joined by skin right to their tips, so the front is two shallow scallops between three
- *  round toe ends. One solid piece: no balls, no sticks, no slits. `fan` widens it a little. */
+/** The classic duck print: a narrow heel, three toes spread wide and the skin between
+ *  them cut in two deep scallops, so a toe reads as a toe. One solid piece, no slits.
+ *  `fan` opens the toes a little. */
 const web = (fan: number): string => {
-  const y = (v: number): string => fmt(v * fan)
-  const r = (v: number): string => fmt(v * fan)
+  const p = (x: number, y: number): string => `${fmt(x)} ${fmt(y * fan)}`
   return (
-    `M-58 ${y(-5)}Q-42 ${y(-7)} -30 ${y(-14)}L-2 ${y(-46)}A14.4 ${r(14.4)} 0 0 1 22 ${y(-30)}Q25 ${y(-18)} 36.5 ${y(-13)}` +
-    `A15 ${r(15)} 0 1 1 36.5 ${y(13)}Q25 ${y(18)} 22 ${y(30)}A14.4 ${r(14.4)} 0 0 1 -2 ${y(46)}L-30 ${y(14)}Q-42 ${y(7)} -58 ${y(5)}Q-64 0 -58 ${y(-5)}Z`
+    `M${p(-46, -6)}C${p(-26, -8)} ${p(-6, -24)} ${p(16, -46)}C${p(24, -54)} ${p(38, -46)} ${p(33, -35)}` +
+    `C${p(17, -25)} ${p(13, -9)} ${p(40, -8)}C${p(53, -8)} ${p(53, 8)} ${p(40, 8)}` +
+    `C${p(13, 9)} ${p(17, 25)} ${p(33, 35)}C${p(38, 46)} ${p(24, 54)} ${p(16, 46)}` +
+    `C${p(-6, 24)} ${p(-26, 8)} ${p(-46, 6)}C${p(-54, 4)} ${p(-54, -4)} ${p(-46, -6)}Z`
   )
 }
 
@@ -224,33 +225,42 @@ const feather = (curl: number): string => {
   return piece([...edge(1), ...edge(-1).reverse()]) + piece(gap, true)
 }
 
-/** A spiral band: a curl, as wide as `thick` across. */
+/** A spiral band: a curl, `thick` on each side of its line. */
 const curl = (x: number, y: number, r: number, from: number, turns: number, thick: number): Vec[] => {
   const out: Vec[] = []
   const inner: Vec[] = []
-  for (let i = 0; i <= 14; i++) {
-    const t = i / 14
+  const steps = 13
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps
     const ang = from + t * Math.PI * 2 * turns
-    const rad = r * (0.3 + 0.7 * t)
-    out.push([x + Math.cos(ang) * (rad + thick), y + Math.sin(ang) * (rad + thick) * 0.92])
-    inner.push([x + Math.cos(ang) * (rad - thick), y + Math.sin(ang) * (rad - thick) * 0.92])
+    const rad = r * (0.2 + 0.8 * t)
+    out.push([x + Math.cos(ang) * (rad + thick), y + Math.sin(ang) * (rad + thick)])
+    inner.push([x + Math.cos(ang) * (rad - thick), y + Math.sin(ang) * (rad - thick)])
   }
   return [...out, ...inner.reverse()]
 }
 
-/** A wide, low, loose tuft of wool: an irregular cloud of lobes, two curls cut into it
- *  and one loose strand curling out at the side. */
-const wool = (a: number): string =>
-  blob(
-    ...Array.from({ length: 18 }, (_, i): Vec => {
-      const t = (i / 18) * Math.PI * 2
-      const lump = i % 2 === 0 ? 1 : 0.88
-      return [-4 + Math.cos(t) * 44 * lump, Math.sin(t) * (24 + (i === 4 ? a : 0)) * lump]
-    }),
-  ) +
-  piece(curl(-18, 2, 14, 0.5, 1.6, 1.5)) +
-  piece(curl(14, -1 + a, 13, 2.6, 1.6, 1.5)) +
-  piece(curl(41, 11, 7, 3.6, 1.3, 2))
+/** A fluffy outline: round lobes of uneven size bulging from an oval. Wound like
+ *  `piece`, so a curl cut the other way shows through it. */
+const fleece = (rx: number, ry: number, turn = 0): string => {
+  const at = [0, 0.74, 1.3, 2.02, 2.6, 3.24, 3.9, 4.52, 5.06, 5.7].map((t): Vec => [Math.cos(-t - turn) * rx, Math.sin(-t - turn) * ry])
+  return (
+    `M${fmt(at[0][0])} ${fmt(at[0][1])}` +
+    at.map((from, i) => {
+      const to = at[(i + 1) % at.length]
+      const r = Math.hypot(to[0] - from[0], to[1] - from[1]) * 0.56
+      return `A${fmt(r)} ${fmt(r)} 0 0 0 ${fmt(to[0])} ${fmt(to[1])}`
+    }).join('') + 'Z'
+  )
+}
+
+/** A tuft of wool: a fluffy cloud with three curls cut in it, never two side by side,
+ *  which would look back like eyes. */
+const wool = (turn: number): string =>
+  fleece(44, 31, turn) +
+  piece(curl(-23, 9, 16, 0.6, 1.5, 2), true) +
+  piece(curl(6, -14, 13, 2.4, 1.4, 2), true) +
+  piece(curl(26, 13, 12, 4, 1.4, 2), true)
 
 /** Fish scales as tiles on a roof: every row of discs sits a half scale along and a
  *  little lower, and the row above takes a scalloped bite out of it, with a thin gap, so
@@ -289,26 +299,36 @@ const skin = (counts: readonly number[]): string => {
   return d
 }
 
-/** A tuft of cat fur: short straight hairs fanned out from one spot, each tapering to a
- *  point. Nothing in it curls, so it can never be taken for the wool beside it. */
-const fur = (): string => {
-  const reach = [40, 48, 54, 58, 60, 58, 54, 48, 40]
-  return (
-    reach
-      .map((len, i) => {
-        const a = (((i - 4) * 14 - 90) * Math.PI) / 180
-        const [ux, uy] = [Math.cos(a), Math.sin(a)]
-        const [nx, ny] = [-uy, ux]
-        const [bx, by] = [0, 34]
-        const [tx, ty] = [bx + ux * len, by + uy * len]
-        return piece([[bx + nx * 3.6, by + ny * 3.6], [tx + nx * 0.7, ty + ny * 0.7], [tx - nx * 0.7, ty - ny * 0.7], [bx - nx * 3.6, by - ny * 3.6]])
-      })
-      .join('') + piece(oval(0, 36, 11, 7, 10))
-  )
+/** A band of a cat tail, from `from` to `to` along it (0 the cut end, 1 the tip). It
+ *  runs along an arc that curls over, growing a little fuller towards a round tip. */
+const tail = (from: number, to: number, wide: number): Vec[] => {
+  const side = (t: number, sign: number): Vec => {
+    const angle = Math.PI * (0.98 + t * 1.32)
+    const radius = 31 + sign * wide * (0.8 + 0.3 * t)
+    return [Math.cos(angle) * radius, 6 + Math.sin(angle) * radius * 1.05]
+  }
+  const steps = Array.from({ length: 9 }, (_, i) => from + ((to - from) * i) / 8)
+  const end = Math.PI * (0.98 + to * 1.32)
+  const r = wide * (0.8 + 0.3 * to)
+  const cap: Vec[] = to < 1 ? [] : [1, 0.5, 0, -0.5, -1].map((u): Vec => {
+    const a = (u * Math.PI) / 2
+    return [Math.cos(end) * 31 - Math.sin(end) * r * Math.cos(a) - Math.cos(end) * r * Math.sin(a), 6 + Math.sin(end) * 32.5 + Math.cos(end) * r * Math.cos(a) - Math.sin(end) * r * Math.sin(a)]
+  })
+  return [...steps.map((t) => side(t, -1)), ...cap, ...steps.reverse().map((t) => side(t, 1))]
 }
 
-/** Ginger: the colour of the cat the fur came from. */
-const GINGER = '#d9822b'
+/** All of it, down to where it meets the cat. */
+const WHOLE_TAIL: readonly Vec[] = [[-41.5, 46], [-20.5, 46], ...tail(0, 1, 13)]
+
+/** A cat tail, striped: what a child calls a cat by when its face is hidden, and nothing
+ *  like the curls of wool beside it. */
+const catTail = (): string =>
+  piece(WHOLE_TAIL) +
+  [0.14, 0.36, 0.58, 0.8].map((t) => piece(tail(t, t + 0.09, 13), true)).join('')
+
+/** Ginger, and the darker ginger of its stripes. */
+const GINGER = '#e08a35'
+const GINGER_STRIPE = '#a65a1e'
 
 const banana = (bend: number): string =>
   `M-34 -22C-30 ${fmt(12 + bend)} -2 ${fmt(30 + bend)} 32 20C36 18 38 14 36 10C14 ${fmt(14 + bend * 0.6)} -8 ${fmt(2 + bend * 0.5)} -22 -30C-26 -36 -36 -30 -34 -22Z`
@@ -352,7 +372,7 @@ const DRAWINGS: Readonly<Record<ClueKind, readonly string[]>> = {
   hedgehogPrint: [paw(13), paw(15), paw(11)],
   bananaPeel: [peel(0), peel(6), peel(-6)],
   seaweed: [weed(0), weed(8), weed(-6)],
-  wool: [wool(0), wool(6), wool(-5)],
+  wool: [wool(0), wool(0.25), wool(-0.25)],
   turtlePrint: [flipper(0), flipper(4), flipper(-4)],
 }
 
@@ -362,12 +382,10 @@ const MUD: readonly PaperGround[] = [
   { d: blob([-46, 4], [-30, -30], [4, -42], [36, -32], [48, 4], [30, 34], [-4, 44], [-36, 32]), fill: '#b3834f' },
 ]
 
-/** Grass blades standing behind a tuft of wool, so cream has something to lie against. */
-const blade = (x: number, lean: number, top: number): string => `M${x - 5} 46L${x + lean} ${top}L${x + 5} 46Z`
-const MEADOW: readonly PaperGround[] = [
-  { d: blade(-38, -4, -34) + blade(-8, 3, -46) + blade(26, -2, -40) + blade(46, 4, -22), fill: '#6fae4e' },
-  { d: blade(-22, 6, -42) + blade(10, -5, -36) + blade(38, 6, -44) + blade(-48, 2, -18), fill: '#8cc766' },
-]
+/** What a cut-through drawing shows behind it. A ground is drawn a little larger than
+ *  its mark (`ArtFigure`), so these are authored smaller to peek out evenly. */
+const FLEECE_SHADE: readonly PaperGround[] = [{ d: fleece(36.6, 26.4), fill: '#b09a76' }]
+const TAIL_SHADE: readonly PaperGround[] = [{ d: piece(WHOLE_TAIL.map(([x, y]): Vec => [x * 0.78, y * 0.78])), fill: GINGER_STRIPE }]
 
 const GROUNDS: Readonly<Partial<Record<ClueKind, readonly PaperGround[]>>> = {
   footprint: MUD,
@@ -375,7 +393,7 @@ const GROUNDS: Readonly<Partial<Record<ClueKind, readonly PaperGround[]>>> = {
   handprint: MUD,
   hedgehogPrint: MUD,
   turtlePrint: MUD,
-  wool: MEADOW,
+  wool: FLEECE_SHADE,
 }
 
 /** Prints are pressed into the mud, so they are a dark warm brown and not a pure black. */
@@ -398,7 +416,7 @@ const MARKS: ReadonlyMap<string, PaperMark> = (() => {
       out.set(pair.drained.href, { d, fill: CLUE_DRAINED, alternates, scale })
     })
   }
-  out.set(CAT_FUR_SAMPLE_ART.href, { d: fur(), fill: GINGER, alternates: false, scale: 1 / MARK_BOX })
+  out.set(CAT_FUR_SAMPLE_ART.href, { d: catTail(), fill: GINGER, alternates: false, scale: 1 / MARK_BOX, ground: TAIL_SHADE })
   return out
 })()
 
