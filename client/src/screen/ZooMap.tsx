@@ -17,6 +17,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import CaptionedArt from '../detective/CaptionedArt'
 import { fitContentWithInsets, SHEET_PAPER } from '../canvas/TraceCanvas'
+import { growBubbleForPhone } from './mapBubbleGrow'
 import { mapLayout } from './mapLayout'
 import {
   isPlaceholderArt,
@@ -940,7 +941,6 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
   // `tailOriginFor`'s own header, above. Computed unconditionally (a cheap
   // pure function over `bubblePlaced?.anchor ?? 'above-left'`) rather than
   // only inside the render below, so the JSX there stays a plain lookup.
-  const tailOrigin = tailOriginFor(bubblePlaced?.anchor ?? 'above-left')
   // The band bubble is never mirrored or flipped: its tail hangs at the bottom left.
   const bandTailOrigin = tailOriginFor('above-right')
   // Arrival/dismiss/reopen (D4): the bubble shows the instant its own
@@ -1133,6 +1133,25 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
   const displayBounds: ArtBox = containerSize
     ? fitContentWithInsets(MAP_STAGE_BOX, containerSize.width, containerSize.height, band?.insets)
     : MAP_STAGE_BOX
+  // On a small landscape screen the bubble grows until its text reaches a readable
+  // size (`screen/mapBubbleGrow.ts`); anywhere it already reads, it is the placed box.
+  const bubbleShown =
+    bubblePlaced && containerSize && !band
+      ? growBubbleForPhone({
+          box: bubblePlaced,
+          pxPerUnit: containerSize.width / displayBounds.width,
+          bounds: displayBounds,
+          pulpito: { x: pulpitoBox.x, y: pulpitoBox.y, w: pulpitoBox.width, h: pulpitoBox.height },
+          plazaCentre: PLAZA_CENTRE,
+          avoid: [
+            ...(spotlightSector?.hit
+              ? [{ x: spotlightSector.hit.x - SPOTLIGHT_PAD, y: spotlightSector.hit.y - SPOTLIGHT_PAD, w: spotlightSector.hit.w + 2 * SPOTLIGHT_PAD, h: spotlightSector.hit.h + 2 * SPOTLIGHT_PAD }]
+              : []),
+            ...recoveredBoxes,
+          ],
+        })
+      : bubblePlaced
+  const tailOrigin = tailOriginFor(bubbleShown?.anchor ?? 'above-left')
   // Guards `takeDeparture` (a destructive, consume-ONCE read) against
   // StrictMode's dev-only double effect-invoke on the SAME mounted instance
   // — the ref itself persists across that replay, so the second run sees it
@@ -1662,7 +1681,7 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
         )}
         {!band &&
           bubbleContent &&
-          bubblePlaced &&
+          bubbleShown &&
           bubbleVisible &&
           (() => {
             // T32: `bubblePlaced` is still authored in stage units — this
@@ -1670,10 +1689,10 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
             // never children), so they cannot inherit its viewBox transform
             // and need `stageRectToPercent`'s own conversion against the
             // CURRENT `displayBounds` instead of a fixed `/1000`, `/600`.
-            const bubblePercent = stageRectToPercent(bubblePlaced, displayBounds)
+            const bubblePercent = stageRectToPercent(bubbleShown, displayBounds)
             return (
               <div
-                className={bubbleClassName(bubblePlaced.anchor)}
+                className={bubbleClassName(bubbleShown.anchor)}
                 style={{
                   left: `${bubblePercent.left.toFixed(2)}%`,
                   top: `${bubblePercent.top.toFixed(2)}%`,

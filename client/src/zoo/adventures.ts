@@ -860,7 +860,7 @@ const BUBBLE_HEIGHT = (BUBBLE_WIDTH * ZOO_SPEECH_BUBBLE_ART.h) / ZOO_SPEECH_BUBB
  *  enough that the mirrored/flipped tail (design.md's own ~10%/~91%-of-file
  *  position) still reads as touching the Pulpito, large enough that the box
  *  never overlaps his own standing art (150-unit tall, `ZooMap.tsx`). */
-const BUBBLE_GAP = 20
+export const BUBBLE_GAP = 20
 
 const BUBBLE_ANCHORS: readonly BubbleAnchor[] = ['above-left', 'above-right', 'below-left', 'below-right']
 
