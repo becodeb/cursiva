@@ -34,6 +34,12 @@ export function notebookHelpFor(fails: number): NotebookHelp {
   return 'none'
 }
 
+/** The ink of the model the child copies: a warm brown from the paper palette (`docs/09` §0,
+ *  the wood of the desk, darker). The child's own line is slate (`INK_COLOR`), so the two
+ *  cannot be taken for one another, and the brown still reads strongly on the cream page and
+ *  on the pale blue band (about 6:1). Not red, and not the pale colour of a guide. */
+export const MODEL_INK = '#7a4b2a'
+
 /** A stroke that did not count. With the sound off, in a classroom, nothing a child hears can
  *  tell them so, so the page does it: the ink lets go (it fades to pale, then clears), Pulpito
  *  does a gesture of his own, and his arm points at where to begin again. No red, no failure

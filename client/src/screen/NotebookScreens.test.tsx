@@ -7,11 +7,13 @@ import { getLevel } from '../levels/catalog'
 import { EMPTY_RECORD } from '../game/types'
 import type { Writing } from '../zoo/notebookWriting'
 import DetectiveNotebook from './DetectiveNotebook'
+import { INK_COLOR } from '../canvas/TraceCanvas'
 import { guideLevelFor } from './LevelPlay'
 import LetterMorph from './LetterMorph'
 import LevelPlay from './LevelPlay'
 import NotebookKeepsake, { keepsakeLine, writingViewBox } from './NotebookKeepsake'
 import { resolveNextAction } from './GameScreen'
+import { MODEL_INK } from './notebookStep'
 import { backdropFor } from '../zoo/backdrops'
 
 const line = Array.from({ length: 30 }, (_, i) => ({ x: i * 6, y: 300 + Math.sin(i / 3) * 50 }))
@@ -44,6 +46,17 @@ describe('the letter step on the notebook page', () => {
     expect(memory).not.toContain('data-cv-letter-dots')
     expect(memory).not.toContain('data-cv-letter-model')
     expect(memory).not.toContain('data-cv-exit-cue')
+  })
+
+  it('draws the model in its own ink, never the ink the child writes with', () => {
+    for (const id of ['m-copia', 'l-copia']) {
+      const html = renderLevel(id)
+      const model = html.slice(html.indexOf('data-cv-letter-model'))
+      const modelEnd = model.indexOf('</g>')
+      expect(model.slice(0, modelEnd)).toContain(`stroke="${MODEL_INK}"`)
+      expect(model.slice(0, modelEnd)).not.toContain(INK_COLOR)
+      expect(model.slice(0, modelEnd)).not.toContain('#2a3442')
+    }
   })
 
   it('a letter that ends high has its own sign, and one that does not has none', () => {

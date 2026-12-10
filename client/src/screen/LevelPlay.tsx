@@ -193,6 +193,7 @@ import NotebookPaper, { NotebookFrame, NotebookRule, PeekingRule } from './Noteb
 import {
   exitCueOf,
   letterCoachLine,
+  MODEL_INK,
   notebookHelpFor,
   REJECTED_ACT,
   REJECTED_ACT_SECONDS,
@@ -4649,7 +4650,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
                 key={i}
                 d={transformPathD(d, 1, 1, -modelDx, 0)}
                 fill="none"
-                stroke="#2a3442"
+                stroke={MODEL_INK}
                 strokeWidth={9}
                 strokeLinecap="round"
                 strokeLinejoin="round"
