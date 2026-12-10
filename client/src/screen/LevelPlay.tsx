@@ -190,7 +190,16 @@ import { recordWriting } from '../zoo/notebookWriting'
 import { transformPathD } from '../letters/svgLetter'
 import { exitKindFor } from '../letters/anchors'
 import NotebookPaper, { NotebookFrame, NotebookRule, PeekingRule } from './NotebookPaper'
-import { exitCueOf, letterCoachLine, notebookHelpFor } from './notebookStep'
+import {
+  exitCueOf,
+  letterCoachLine,
+  notebookHelpFor,
+  REJECTED_ACT,
+  REJECTED_ACT_SECONDS,
+  REJECTED_INK_OPACITY,
+  rejectedFadeMs,
+  rejectedStroke,
+} from './notebookStep'
 import SpeakButton from '../voice/SpeakButton'
 
 /** Keeps the child's own approved line for the closing finale (`zoo/tracedLine.ts`).
@@ -2336,6 +2345,8 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   // see the shape again — not even on the day they cannot remember it. Earning
   // the lighter guide must not mean losing the right to ask for help.
   const [guideRequested, setGuideRequested] = useState(false)
+  // Where a rejected stroke's ink is in letting go (`notebookStep.ts`'s `rejectedStroke`).
+  const [inkLetGo, setInkLetGo] = useState<'held' | 'fading' | 'gone'>('held')
   const earnedGuideLevel = guideLevelFor(record, level)
   // A request restores the full guide for THIS visit only; nothing is persisted,
   // so the earned band is exactly where the child left it next time.
@@ -3996,10 +4007,12 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
     // stroke ever drawn this attempt, exactly what `evaluateLevel` scores —
     // this filtering is render-only.
     if (level.spines) return []
+    // A rejected stroke that has let go is gone from the page; `strokes` itself still holds it.
+    if (inkLetGo === 'gone') return []
     // T45: only the strokes that completed a segment stay (`segmentInk`).
     const kept = level.segments ? segmentInk : strokes
     return inkWarp ? kept.map((stroke) => stroke.map((p) => inkWarp(p))) : kept
-  }, [strokes, inkWarp, level.spines, level.segments, segmentInk])
+  }, [strokes, inkWarp, level.spines, level.segments, segmentInk, inkLetGo])
   const fluencyEvaluated = level.rules.minFluency > 0
   // Same cost as the ideal grid and the same inputs, so it rides along.
   const band = useMemo(() => levelBand(target), [target])
@@ -4560,16 +4573,53 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   const replayDemoRef = useRef(replayDemo)
   replayDemoRef.current = replayDemo
   const lastReactedAttemptRef = useRef<LevelAttempt | null>(null)
+  // A stroke that did not count lets go (`notebookStep.ts`'s `rejectedStroke`): the ink
+  // stays as drawn for a beat, fades, then clears, while the ink's own record (`strokes`)
+  // stays whole, because `forgiveAndGoOn` still files it as the child's writing. A new
+  // touch ends the attempt (`resetSurface`), and with it every timer below.
+  const letGoTimersRef = useRef<number[]>([])
+  const cancelLetGo = (): void => {
+    for (const t of letGoTimersRef.current) window.clearTimeout(t)
+    letGoTimersRef.current = []
+  }
+  useEffect(() => cancelLetGo, [])
+  useEffect(() => {
+    if (attempt) return
+    cancelLetGo()
+    setInkLetGo('held')
+    notebookFigureRef.current?.act(REJECTED_ACT, 0)
+  }, [attempt])
   useEffect(() => {
     if (!level.notebook || !attempt || lastReactedAttemptRef.current === attempt) return
     lastReactedAttemptRef.current = attempt
-    notebookFigureRef.current?.act(attempt.approved ? 'cheer' : 'wave', 2)
-    if (attempt.approved) return
+    if (attempt.approved) {
+      notebookFigureRef.current?.act('cheer', 2)
+      return
+    }
     const fails = notebookFails + 1
     setNotebookFails(fails)
-    if (notebookHelpFor(fails) === 'show-again') {
-      setGuideRequested(true)
-      replayDemoRef.current()
+    const plan = rejectedStroke(fails, reducedMotionRef.current)
+    notebookFigureRef.current?.act(REJECTED_ACT, REJECTED_ACT_SECONDS)
+    cancelLetGo()
+    const later = (ms: number, run: () => void): void => {
+      letGoTimersRef.current.push(window.setTimeout(run, ms))
+    }
+    later(plan.letGoAtMs, () => {
+      setInkLetGo('fading')
+      // His arm goes to the start of the letter, as after a restart on any other level.
+      setRestarted(true)
+    })
+    later(plan.clearAtMs, () => {
+      setInkLetGo('gone')
+      // The canvas keeps the last live stroke on the sheet after the finger lifts: clear
+      // that too. `strokes` (the scored record) is untouched.
+      setClearSignal((n) => n + 1)
+    })
+    if (plan.showAgainAtMs !== null) {
+      later(plan.showAgainAtMs, () => {
+        setGuideRequested(true)
+        replayDemoRef.current()
+      })
     }
   }, [attempt, level.notebook, notebookFails])
   const forgiveAndGoOn = (): void => {
@@ -4970,6 +5020,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         inkColor={worldInk(inWorld && !level.torch, backdropEntry).ink}
         inkDimColor={worldInk(inWorld && !level.torch, backdropEntry).inkDim}
         inkHidden={arrangeOpen}
+        settledInkFade={inkLetGo === 'fading' ? { opacity: REJECTED_INK_OPACITY, ms: rejectedFadeMs(reducedMotionRef.current) } : undefined}
         inkPolicy={inkPolicy}
         artCorridor={traceArtCorridor}
         paper={backdrop?.scene ? TRACE_PAPER : undefined}

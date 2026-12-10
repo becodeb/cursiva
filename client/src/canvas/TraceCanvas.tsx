@@ -35,7 +35,7 @@
 //   `hazards`          timed obstacles crossing the route (`levels/obstacles.ts`).
 //   `carrier`          a small character riding the fingertip.
 //   `resetSignal`      the run goes back to the start (docs/01 principle 2).
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { inkPath, inkPolicyAllowsLive, inkPolicyAllowsSettled, traceInk, type InkRenderPolicy } from './ink'
 import { taperedCorridor, type CorridorSegment } from './corridorTaper'
 import type { ScatterMark } from './groundScatter'
@@ -1166,6 +1166,10 @@ export interface TraceCanvasProps {
    * sets one), so this is a no-op for the static markup a test can see.
    * Absent or `false` renders exactly as before this change. */
   inkHidden?: boolean
+  /** The settled ink letting go: it eases to `opacity` over `ms` (0 = at once). Set by the
+   *  caller when a stroke did not count, so the page says so without a sound or a colour.
+   *  Absent = the ink as it always was. Nothing moves: only its opacity changes. */
+  settledInkFade?: { readonly opacity: number; readonly ms: number }
   /** Explicit child-ink lifecycle. 'settled' persists released marks; 'live-only' shows only the active stroke; 'none' renders no child ink. */
   inkPolicy?: InkRenderPolicy
   /** The snake adventure's drawn-cutout corridor pieces (`art-corridor`/
@@ -1304,6 +1308,7 @@ export default function TraceCanvas({
   carrierArt,
   inkOnly = false,
   inkHidden = false,
+  settledInkFade,
   inkPolicy = 'settled',
   artCorridor,
   clues,
@@ -1520,7 +1525,10 @@ export default function TraceCanvas({
     const path = inkRef.current
     if (!path) return
     let raf = 0
-    let lastD = ''
+    // What the DOM already holds, not '': the loop restarts whenever `onFrame` changes
+    // identity, and a restarted loop that assumed an empty path could never clear the stroke
+    // the last one left on the sheet.
+    let lastD = path.getAttribute('d') ?? ''
     const frame = (): void => {
       // ONE clock for the whole surface, read exactly once per frame: the ink,
       // the hazard positions, the dev throttle and the caller's `onFrame` all
@@ -1707,6 +1715,11 @@ export default function TraceCanvas({
   // (`viewBoxY`/`viewBoxHeight`), not the full 600: a cropped level shows less
   // paper, and the character has to fit in what is actually shown.
   const sheetBounds = { x: 0, y: viewBoxY, width: viewBoxWidth, height: viewBoxHeight }
+  // The ink letting go (`settledInkFade`): the settled strokes AND the last live stroke, which
+  // stays on the sheet after the finger lifts, ease to pale together.
+  const inkFadeStyle: CSSProperties | undefined = settledInkFade
+    ? { opacity: settledInkFade.opacity, transition: settledInkFade.ms > 0 ? `opacity ${settledInkFade.ms}ms ease-out` : 'none' }
+    : undefined
   const armTarget = idleCue?.to ?? startMarker ?? { x: viewBoxWidth / 2, y: viewBoxY }
   // From his body when he is on the sheet; otherwise in from the sheet's corner.
   const armRoot: readonly [number, number] =
@@ -2369,7 +2382,7 @@ export default function TraceCanvas({
       )}
       {settledDs.length > 0 && !inkHidden && showSettledInk && (
         // Settled ink of the strokes already released in this attempt.
-        <g pointerEvents="none">
+        <g pointerEvents="none" style={inkFadeStyle}>
           {settledDs.map((d, idx) => (
             <path
               key={idx}
@@ -2464,7 +2477,7 @@ export default function TraceCanvas({
         strokeWidth={inkWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
-        style={showLiveInkLayer ? undefined : { display: 'none' }}
+        style={showLiveInkLayer ? inkFadeStyle : { display: 'none' }}
       />
       {hazards && hazards.radii.length > 0 && (
         // Timed hazards, drawn ABOVE the ink on purpose: the child has to see

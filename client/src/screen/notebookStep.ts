@@ -4,6 +4,7 @@
 import type { LevelAttempt } from '../game/types'
 import type { Point } from '../letters/types'
 import type { NotebookStep } from '../levels/types'
+import type { ActName } from '../puppet/actor'
 
 /** Spoken and never written; names the gesture, never the fault (`docs/03` §7). */
 export function letterCoachLine(attempt: LevelAttempt, step: NotebookStep): string {
@@ -31,6 +32,39 @@ export function notebookHelpFor(fails: number): NotebookHelp {
   if (fails >= 4) return 'offer-continue'
   if (fails >= 2) return 'show-again'
   return 'none'
+}
+
+/** A stroke that did not count. With the sound off, in a classroom, nothing a child hears can
+ *  tell them so, so the page does it: the ink lets go (it fades to pale, then clears), Pulpito
+ *  does a gesture of his own, and his arm points at where to begin again. No red, no failure
+ *  sound, and nothing blocks (`docs/01` §5): a new touch cancels all of it at once. */
+export interface RejectedStroke {
+  /** How long the ink stays as dark as it was drawn, so the child sees what they made. */
+  readonly letGoAtMs: number
+  /** How long it takes to fade to `REJECTED_INK_OPACITY`; 0 under reduced motion, where it just changes. */
+  readonly fadeMs: number
+  /** When the pale ink is cleared and the way is free to start again. */
+  readonly clearAtMs: number
+  /** After two tries he shows it again with the guide back, once the page is clear. */
+  readonly showAgainAtMs: number | null
+}
+
+/** How faint the rejected ink gets before it clears (the paper stays readable under it). */
+export const REJECTED_INK_OPACITY = 0.14
+/** Not a greeting (`wave`) and not a cheer: a short startled "uy", with his eyes on the start. */
+export const REJECTED_ACT: ActName = 'scare'
+export const REJECTED_ACT_SECONDS = 0.8
+
+/** The ink's fade, ms: none under reduced motion, where it simply changes. */
+export function rejectedFadeMs(reducedMotion: boolean): number {
+  return reducedMotion ? 0 : 1000
+}
+
+export function rejectedStroke(fails: number, reducedMotion: boolean): RejectedStroke {
+  const letGoAtMs = 700
+  const fadeMs = rejectedFadeMs(reducedMotion)
+  const clearAtMs = letGoAtMs + (reducedMotion ? 900 : fadeMs + 150)
+  return { letGoAtMs, fadeMs, clearAtMs, showAgainAtMs: notebookHelpFor(fails) === 'show-again' ? clearAtMs : null }
 }
 
 const EXIT_TAIL = 46

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { LevelAttempt } from '../game/types'
-import { exitCueOf, letterCoachLine, notebookHelpFor } from './notebookStep'
+import { exitCueOf, letterCoachLine, notebookHelpFor, REJECTED_ACT, REJECTED_INK_OPACITY, rejectedFadeMs, rejectedStroke } from './notebookStep'
 
 const attempt = (over: Partial<LevelAttempt>): LevelAttempt => ({
   accuracy: 80,
@@ -58,5 +58,46 @@ describe('exitCueOf', () => {
   it('has nothing to say about a degenerate line', () => {
     expect(exitCueOf([])).toBeUndefined()
     expect(exitCueOf([{ x: 1, y: 1 }])).toBeUndefined()
+  })
+})
+
+describe('a stroke that did not count', () => {
+  it('lets the ink go after a beat, fades it, and only then clears the way', () => {
+    const plan = rejectedStroke(1, false)
+    expect(plan.letGoAtMs).toBeGreaterThanOrEqual(500)
+    expect(plan.fadeMs).toBeGreaterThan(0)
+    expect(plan.clearAtMs).toBeGreaterThan(plan.letGoAtMs + plan.fadeMs)
+    expect(plan.showAgainAtMs).toBeNull()
+  })
+
+  it('leaves the ink faint but still there while it fades, so the page stays readable under it', () => {
+    expect(REJECTED_INK_OPACITY).toBeGreaterThan(0.05)
+    expect(REJECTED_INK_OPACITY).toBeLessThan(0.3)
+  })
+
+  it('does not wave (a greeting) or cheer', () => {
+    expect(REJECTED_ACT).not.toBe('wave')
+    expect(REJECTED_ACT).not.toBe('cheer')
+  })
+
+  it('changes without moving under reduced motion: no fade, the same clearing', () => {
+    expect(rejectedFadeMs(true)).toBe(0)
+    const plan = rejectedStroke(1, true)
+    expect(plan.fadeMs).toBe(0)
+    expect(plan.clearAtMs).toBeGreaterThan(plan.letGoAtMs)
+  })
+
+  it('shows the letter again on the second miss, once the ink has cleared', () => {
+    for (const reduced of [false, true]) {
+      const plan = rejectedStroke(2, reduced)
+      expect(plan.showAgainAtMs).toBe(plan.clearAtMs)
+      expect(rejectedStroke(3, reduced).showAgainAtMs).toBe(rejectedStroke(3, reduced).clearAtMs)
+    }
+    expect(notebookHelpFor(2)).toBe('show-again')
+  })
+
+  it('offers to go on from the fourth miss, and the plan itself never blocks', () => {
+    expect(notebookHelpFor(4)).toBe('offer-continue')
+    expect(rejectedStroke(4, false).clearAtMs).toBeLessThan(3000)
   })
 })
