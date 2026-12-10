@@ -34,14 +34,14 @@ Requested by the user on 2026-12-10 ("sigamos mejorando y avanzando"). Known at 
   of at least 22 px at 800x1280. Landscape stays as it is. Route: delegated (writer trigger).
 - [x] T2: Picker cards keep their place when a profile is added. Route: delegated, same writer.
 - [x] T3: Play-through of a fresh child, read by the parent. Its findings are T4 to T7.
-- [ ] T4: The copy and memory steps tell a child, without sound, what happened. A rejected stroke today gets
+- [x] T4: The copy and memory steps tell a child, without sound, what happened. A rejected stroke today gets
   a wave, the same gesture as a greeting, and its ink stays as dark as the model. Also: the model is drawn in the
   child own ink, and the green start dot touches the end of the model. Route: delegated (writer trigger).
-- [ ] T5: Map text: the caption sits in a button and falls back to the system font instead of Nunito, and it is
+- [x] T5: Map text: the caption sits in a button and falls back to the system font instead of Nunito, and it is
   9 px at 844x390. The footprints cover the keepsake line. Route: delegated, same writer as T4.
-- [ ] T6: Deduction cards: the feather reads as a leaf, the footprint is a black shape, and the animal silhouettes
+- [x] T6: Deduction cards: the feather reads as a leaf, the footprint is a black shape, and the animal silhouettes
   are still PNG. Route: delegated, isolated worktree.
-- [ ] T7: Quiet console in production: the svgLetter authoring warnings. Route: delegated, with T6.
+- [x] T7: Quiet console in production: the svgLetter authoring warnings. Route: delegated, with T6.
 
 ## Delivery
 
@@ -58,6 +58,19 @@ T1 and T2 is under 300 authored lines. Push, merge and deploy are the user's dec
 - Evidence: `npx tsc --noEmit` clean; `npx vitest run --maxWorkers=2 src/screen src/profiles src/zoo src/canvas`
   96 files, 2406 tests (writer); parent re-ran the new tests, 8 files, 79 passed, and read the captures.
 
+- T4 done (`8fd4a7b`, `a73675d`, `3251f6c`, `d7a2d83`, `2bcc62a`, `cf87e26`, `2794b47`): a rejected letter fades and clears and
+  Pulpito points at the start with his own arm; the model has its own brown ink and stands clear of the start dot; an
+  approved letter is alone on the page; on a phone held sideways a tall letter clears the bar.
+- T5 done (`f06cd0b`, `8854da7`, `6646d04`): Nunito in every control, 14 px floor for the map bubble, the keepsake line clear.
+- T6 done on `feat/kids-deduction`, merged: clue marks redrawn, suspects drawn from their puppets, prints in mud, scenery
+  off the speaker. The parent redrew the duck print, the wool and the cat tail (`4477d5c`) after two delegated rounds.
+- T7 done (`059888a`).
+- The delivery budget of 400 lines was passed while working on this one local branch; slicing is for the user to decide
+  together with the push.
+- Evidence on the merge: `npx tsc --noEmit` clean, the full client suite, `npm run build` and the server tests, all run
+  by the parent on the merged branch; captures read by the parent.
+- Not verified: real children, real tablets, real speech; the demo stroke drawn by the new arm.
+
 ## Next step
 
-T4 and T5 in this worktree; T6 and T7 in `~/projects/cursiva-wt/kids-deduction` (`feat/kids-deduction`).
+The user tries it and decides on the deploy. Then the animated intro (`docs/26`), whose script needs approval.
