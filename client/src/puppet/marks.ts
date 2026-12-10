@@ -5,7 +5,7 @@
 //
 // Authored in a 100-unit box centred on the origin. A print points along +x, the way
 // the trail's tangent turns it; anything else is free to tumble with the route.
-import { CLUE_ART, type ClueKind } from '../detective/assets'
+import { CAT_FUR_SAMPLE_ART, CLUE_ART, type ClueKind } from '../detective/assets'
 import { CLUE_DRAINED } from '../detective/palette'
 import { ell, fmt, type Vec } from './geometry'
 
@@ -289,6 +289,27 @@ const skin = (counts: readonly number[]): string => {
   return d
 }
 
+/** A tuft of cat fur: short straight hairs fanned out from one spot, each tapering to a
+ *  point. Nothing in it curls, so it can never be taken for the wool beside it. */
+const fur = (): string => {
+  const reach = [40, 48, 54, 58, 60, 58, 54, 48, 40]
+  return (
+    reach
+      .map((len, i) => {
+        const a = (((i - 4) * 14 - 90) * Math.PI) / 180
+        const [ux, uy] = [Math.cos(a), Math.sin(a)]
+        const [nx, ny] = [-uy, ux]
+        const [bx, by] = [0, 34]
+        const [tx, ty] = [bx + ux * len, by + uy * len]
+        return piece([[bx + nx * 3.6, by + ny * 3.6], [tx + nx * 0.7, ty + ny * 0.7], [tx - nx * 0.7, ty - ny * 0.7], [bx - nx * 3.6, by - ny * 3.6]])
+      })
+      .join('') + piece(oval(0, 36, 11, 7, 10))
+  )
+}
+
+/** Ginger: the colour of the cat the fur came from. */
+const GINGER = '#d9822b'
+
 const banana = (bend: number): string =>
   `M-34 -22C-30 ${fmt(12 + bend)} -2 ${fmt(30 + bend)} 32 20C36 18 38 14 36 10C14 ${fmt(14 + bend * 0.6)} -8 ${fmt(2 + bend * 0.5)} -22 -30C-26 -36 -36 -30 -34 -22Z`
 
@@ -377,6 +398,7 @@ const MARKS: ReadonlyMap<string, PaperMark> = (() => {
       out.set(pair.drained.href, { d, fill: CLUE_DRAINED, alternates, scale })
     })
   }
+  out.set(CAT_FUR_SAMPLE_ART.href, { d: fur(), fill: GINGER, alternates: false, scale: 1 / MARK_BOX })
   return out
 })()
 

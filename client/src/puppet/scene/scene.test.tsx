@@ -3,7 +3,7 @@
 // is asserted here against the colours the corridor can really land on.
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { SECTOR_BACKGROUND_ART, ZOO_MAP_ART, CLUE_ART, type ClueKind } from '../../detective/assets'
+import { CAT_FUR_SAMPLE_ART, SECTOR_BACKGROUND_ART, ZOO_MAP_ART, CLUE_ART, type ClueKind } from '../../detective/assets'
 import { CLUE_DRAINED, luma } from '../../detective/palette'
 import { ADVENTURE_BACKDROP, dimmedHex } from '../../zoo/backdrops'
 import { ArtBackdrop, ScenePicture, sceneFor } from './Scene'
@@ -140,6 +140,14 @@ describe('the clue marks', () => {
       expect(earned.fill).toBe(PRINT_KINDS.has(kind) ? PRESSED_BROWN : art.earned)
       expect(drained.fill).toBe(CLUE_DRAINED)
     }
+  })
+
+  it('draws the cat fur sample in paper, short of 1500 characters and unlike the wool', () => {
+    const fur = paperMarkFor(CAT_FUR_SAMPLE_ART)!
+    expect(fur).toBeDefined()
+    expect(fur.d.length).toBeLessThan(1500)
+    expect(fur.fill).not.toBe(CLUE_ART.wool.earned)
+    expect(fur.d).not.toBe(paperMarkFor(CLUE_ART.wool.art.earned)!.d)
   })
 
   it('stays cheap: one path, few points, because it repeats about 40 times', () => {
