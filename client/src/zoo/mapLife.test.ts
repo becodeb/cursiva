@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { NOTEBOOK_ANIMAL_IDS } from './notebook'
-import { ANIMAL_LIFE, CYCLE_SECONDS, joyHop, layLine, LIFE_SECONDS, lifePose, MAX_MOVING, movingAt, pointAlong } from './mapLife'
+import { ANIMAL_LIFE, CYCLE_SECONDS, joyHop, KEEPSAKE_CLEARANCE, layLine, LIFE_SECONDS, lifePose, marksClearOfLines, MAX_MOVING, movingAt, pointAlong } from './mapLife'
 import type { TracedLine } from './tracedLine'
 
 const BOX = { x: 400, y: 200, width: 80, height: 70 }
@@ -76,5 +76,26 @@ describe('a hop of joy', () => {
     expect(joyHop(0, 1, 20)).toBe(0)
     expect(joyHop(1, 1, 20)).toBe(0)
     expect(joyHop(0.25, 1, 20)).toBeCloseTo(-20, 5)
+  })
+})
+
+describe('footprints and the keepsake line', () => {
+  const line = [[[100, 100], [200, 100]]] as const
+  const mark = (x: number, y: number) => ({ x, y, angle: 0 })
+
+  it('drops the prints that would sit on the child\'s line, near its ends too', () => {
+    const marks = [mark(150, 100), mark(150, 100 + KEEPSAKE_CLEARANCE - 2), mark(90, 100), mark(215, 100)]
+    expect(marksClearOfLines(marks, line)).toEqual([])
+  })
+
+  it('keeps every print that is clear of it, in order', () => {
+    const marks = [mark(150, 100 + KEEPSAKE_CLEARANCE + 2), mark(100 - KEEPSAKE_CLEARANCE - 2, 100), mark(400, 400)]
+    expect(marksClearOfLines(marks, line)).toEqual(marks)
+  })
+
+  it('treats a one-point line as a point and an empty list as nothing to avoid', () => {
+    expect(marksClearOfLines([mark(10, 10), mark(60, 60)], [[[10, 10]]])).toEqual([mark(60, 60)])
+    const marks = [mark(1, 1)]
+    expect(marksClearOfLines(marks, [])).toBe(marks)
   })
 })

@@ -79,6 +79,37 @@ export function layLine(line: TracedLine, box: Box): TracedPoint[][] {
   return line.strokes.map((stroke) => stroke.map(([x, y]): TracedPoint => [left + x * k, top + y * k]))
 }
 
+/** How close a footprint may come to a child's line on the map, stage units: a print is
+ *  about this big, so any nearer would sit on the line. */
+export const KEEPSAKE_CLEARANCE = 24
+
+function distanceToSegment(px: number, py: number, a: TracedPoint, b: TracedPoint): number {
+  const dx = b[0] - a[0]
+  const dy = b[1] - a[1]
+  const len2 = dx * dx + dy * dy
+  const t = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / len2))
+  return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy))
+}
+
+/** The marks that keep off every laid line. The child's own line is the reward on the map:
+ *  the trail that points the way onward walks round it instead of over it. */
+export function marksClearOfLines<M extends { readonly x: number; readonly y: number }>(
+  marks: readonly M[],
+  lines: readonly (readonly TracedPoint[])[],
+  clearance: number = KEEPSAKE_CLEARANCE,
+): readonly M[] {
+  if (lines.length === 0) return marks
+  return marks.filter((mark) =>
+    lines.every((stroke) => {
+      if (stroke.length === 1) return Math.hypot(mark.x - stroke[0][0], mark.y - stroke[0][1]) >= clearance
+      for (let i = 1; i < stroke.length; i++) {
+        if (distanceToSegment(mark.x, mark.y, stroke[i - 1], stroke[i]) < clearance) return false
+      }
+      return true
+    }),
+  )
+}
+
 /** The point `u` of the way along a laid line, every stroke in turn. */
 export function pointAlong(strokes: readonly (readonly TracedPoint[])[], u: number): TracedPoint {
   const points = strokes.flat()

@@ -69,6 +69,7 @@ import type { PuppetHandle } from '../puppet/Puppet'
 import { usePulpitoLook } from '../puppet/useLook'
 import { WEARABLE_ART } from '../puppet/wardrobe'
 import { currentLook, lookColours, PULPITO_COLOURS, pendingGifts, receiveGifts, setLook } from '../zoo/pulpitoLook'
+import { layLine, marksClearOfLines } from '../zoo/mapLife'
 import { loadTracedLines, type TracedLine } from '../zoo/tracedLine'
 import {
   MAP_STAGE_BOX,
@@ -1386,7 +1387,10 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
               what let the trail keep pointing at the pond long after the
               story had moved on to the mountains (`docs/18` D4/D28). */}
           {spotlightSector?.hit &&
-            footprintTrail(PLAZA_CENTRE, hitCentre(spotlightSector.hit)).map((mark, i) => (
+            marksClearOfLines(
+              footprintTrail(PLAZA_CENTRE, hitCentre(spotlightSector.hit)),
+              living.flatMap((animal) => (animal.line ? layLine(animal.line, animal.box) : [])),
+            ).map((mark, i) => (
               <Footprint key={`print-${i}`} {...mark} />
             ))}
 
