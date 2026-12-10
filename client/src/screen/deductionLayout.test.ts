@@ -187,3 +187,15 @@ describe('layoutProblems (the checker can fail)', () => {
     expect(deductionMetrics({ w: 1024, h: 768 }).compact).toBe(false)
   })
 })
+
+describe('the "which is the same" cases use the whole free area on a tablet', () => {
+  it.each(['sheep', 'turtles'])('%s at 1024x768: the sample above, the candidates below it, down to the bottom margin', (id) => {
+    const kase = resolveCase(DETECTIVE_CASES.find((c) => c.id === id)!, () => false)
+    const layout = deductionScreenLayout(kase, { w: 1024, h: 768 })
+    const cardsBottom = Math.max(...layout.cards.map((c) => c.y + c.h))
+    // Not a single row crowded into the top band with the lower half empty.
+    expect(layout.board.y).toBeLessThan(130)
+    expect(cardsBottom).toBeGreaterThan(768 * 0.9)
+    expect(layout.picture).toBeGreaterThanOrEqual(190)
+  })
+})

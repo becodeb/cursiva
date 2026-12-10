@@ -431,7 +431,9 @@ export function deductionLayout(input: DeductionLayoutInput): DeductionLayout {
     // One row of cards reads as "pick one of these"; a lone card on a second
     // row reads as a different thing. Only worth it when much bigger.
     if (layout.cards.length > 1 && layout.cards[layout.cards.length - 1].y > layout.cards[0].y) score *= 0.8
-    if (comparison ? c.arrangement === 'side' : c.arrangement === 'stacked') score *= 1.12
+    if (!comparison && c.arrangement === 'stacked') score *= 1.12
+    // A sample much smaller than what it is compared with is not a comparison any more.
+    if (comparison && Math.abs(layout.clueSize * 0.8 - layout.picture) / layout.picture > 0.2) score *= 0.7
     if (!best || (valid && !best.valid) || (valid === best.valid && score > best.score)) {
       best = { layout, score, valid }
     }
