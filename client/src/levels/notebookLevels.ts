@@ -36,10 +36,27 @@ function bandFor(paths: readonly string[]): { y: number; height: number; width: 
   return { y, height: 470 - y, width: Math.max(...xs) - Math.min(...xs) }
 }
 
+/** Room between the model's end and the child's start dot in the copy step, in the page's
+ *  own units. The dot is 22 wide on each side of the start, so this leaves a clear
+ *  stretch of paper about as long as the dot is wide: with less, the model reads as
+ *  the line the child has to carry on from. */
+export const MODEL_GAP = 80
+/** Margin the copy page keeps beside the model and the child's letter, in total. */
+const COPY_MARGIN = 110
+
+/** The page for one letter, whose writing is `letterWidth` wide: one size for all of its
+ *  steps, with room for the letter, its model and the gap between them. `modelDx` is how
+ *  far the model sits to the left of the child's own place, `shiftX` how far the child's
+ *  letter moves right of the page's middle so the pair is centred as a whole. */
+export function copyLayout(letterWidth: number): { width: number; modelDx: number; shiftX: number } {
+  const width = Math.max(640, Math.ceil(letterWidth * 2 + MODEL_GAP + COPY_MARGIN))
+  const modelDx = Math.max(Math.round(width * 0.42), Math.ceil(letterWidth + MODEL_GAP))
+  return { width, modelDx, shiftX: Math.round(modelDx / 2) }
+}
+
 function letterView(char: string, shift = 0): LevelView {
   const { y, height, width } = bandFor([LETTER_REGISTRY[char].pathDefinition.d])
-  // One size for all of a letter's steps: room for the letter and its model.
-  return { width: Math.max(640, Math.ceil(width * 2 + 160)), y, height, shiftX: shift }
+  return { width: copyLayout(width).width, y, height, shiftX: shift }
 }
 
 interface LetterRow {
@@ -126,9 +143,9 @@ function letterLevels(row: LetterRow): LevelConfig[] {
     demo: true,
   }
   const view = letterView(char)
+  const layout = copyLayout(bandFor(paths).width)
   const highExit = exitKindFor(char) === 'top'
   const [trace, dotted, copy, memory] = letterLevelIds(char)
-  const modelDx = Math.round(view.width * 0.42)
   return [
     {
       ...base,
@@ -158,11 +175,11 @@ function letterLevels(row: LetterRow): LevelConfig[] {
       title: `Copiá la ${char}`,
       hint: highExit ? `${STEP_HINT.copy} Terminá arriba, en la rayita.` : STEP_HINT.copy,
       rules: letterRules(FREEHAND_MIN_ACCURACY),
-      view: { ...view, shiftX: Math.round(view.width * 0.18) },
+      view: { ...view, shiftX: layout.shiftX },
       guideBand: 'minimal',
       demoSeconds: 5,
       keepWriting: char,
-      notebook: { step: 'copy', text: char, freehand: true, modelDx },
+      notebook: { step: 'copy', text: char, freehand: true, modelDx: layout.modelDx },
     },
     {
       ...base,

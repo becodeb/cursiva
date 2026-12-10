@@ -7,7 +7,7 @@ import { evaluateLevel } from '../game/evaluateLevel'
 import { EVENT_RATES, reportAt, wobblyFiveYearOldLine, zigzagLine } from '../testing/childStrokes'
 import { buildLevelTarget } from './buildLevel'
 import { DEGRADED_LEVEL_IDS, LEVELS, getLevel } from './catalog'
-import { BRIDGE_LEVELS, CHAPTER_LEVEL_IDS, LETTER_LEVELS, RESTING_LEVEL_IDS, WORDS, WORD_LEVELS, letterLevelIds } from './notebookLevels'
+import { BRIDGE_LEVELS, CHAPTER_LEVEL_IDS, LETTER_LEVELS, MODEL_GAP, RESTING_LEVEL_IDS, WORDS, WORD_LEVELS, copyLayout, letterLevelIds } from './notebookLevels'
 
 const ALL = [...BRIDGE_LEVELS, ...LETTER_LEVELS, ...WORD_LEVELS]
 
@@ -46,6 +46,30 @@ describe('the notebook levels', () => {
       expect(Math.max(...xs) - dx, char).toBeLessThan(Math.min(...xs) + 40)
       expect(Math.min(...xs) - dx, char).toBeGreaterThanOrEqual(0)
       expect(Math.max(...xs), char).toBeLessThanOrEqual(target.viewBoxWidth)
+    }
+  })
+
+  it('leaves clear paper between the model and the start dot, for every letter', () => {
+    // The dot is 22 wide on each side of the start, so with less than the model's gap the
+    // model reads as the line the child has to carry on from (m used to leave 16).
+    for (const char of 'mnuoale') {
+      const copy = getLevel(`${char}-copia`)
+      const target = buildLevelTarget(copy)
+      const xs = target.polyline.map((p) => p.x)
+      const modelEnd = Math.max(...xs) - copy.notebook!.modelDx!
+      expect(target.start!.x - modelEnd, char).toBeGreaterThanOrEqual(MODEL_GAP - 1)
+    }
+  })
+
+  it('does not shrink the widest letter by more than a few percent to make that room', () => {
+    // m, the widest, was on an 806-unit sheet before the gap; the sheet is what sets the size.
+    expect(copyLayout(323).width).toBeLessThanOrEqual(806 * 1.05)
+  })
+
+  it('keeps every step of a letter on one sheet size', () => {
+    for (const char of 'mnuoale') {
+      const widths = letterLevelIds(char).map((id) => getLevel(id).view?.width)
+      expect(new Set(widths).size, char).toBe(1)
     }
   })
 
