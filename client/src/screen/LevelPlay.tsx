@@ -4080,6 +4080,9 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   // `TraceBackdrop` deliberately does not carry (design.md §2.5, §4.1).
   // A letter is written on the notebook page, wherever its chapter happens.
   const onNotebookPage = !!level.notebook
+  // An approved letter is alone on the page while he cheers: the dot, the arrow and the signs
+  // that said where to start and end would only sit over it.
+  const letterDone = onNotebookPage && !!attempt?.approved
   const backdropEntry = useMemo(() => (level.notebook ? undefined : backdropFor(level.id)), [level.id, level.notebook])
   const backdrop = useMemo<TraceBackdrop | undefined>(() => {
     const b = backdropEntry
@@ -4885,7 +4888,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         insetBottom={chromeInsets.bottom}
         insetLeft={SIDE_INSET}
         insetRight={SIDE_INSET}
-        startMarker={showMarkers ? startMarker : undefined}
+        startMarker={showMarkers && !letterDone ? startMarker : undefined}
         startDotBesideArt={!!startArtAt && !level.artCorridor && !segmentDef}
         idleNudgeActive={idleNudgeActive}
         idleCue={idleCue}
@@ -4930,7 +4933,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         // carrying direction.
         // On the notebook page the arrow stays: direction is the lesson there, and
         // he stands in the corner, not on the start.
-        directionArrow={showMarkers && (!drawnPlace || onNotebookPage) ? directionArrow : undefined}
+        directionArrow={showMarkers && !letterDone && (!drawnPlace || onNotebookPage) ? directionArrow : undefined}
         // `?debug=estela:<k>`'s implied trail rides as ONE extra entry here,
         // and `?debug=espinas:<k>`'s spines as k extra entries (one per
         // spine — a spine is a loose stroke, not a leg of a polyline). Both
@@ -5064,12 +5067,12 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         onFrame={onFrame}
         onRelease={onRelease}
       >
-        {notebookEnd && (
+        {notebookEnd && !letterDone && (
           // Where the letter ends, quietly: at this zoom the shared diamond would
           // be as big as the letter's own body.
           <circle pointerEvents="none" cx={notebookEnd.x} cy={notebookEnd.y} r={11} fill="#ffffff" stroke="#5d7185" strokeWidth={4} data-cv-notebook-end="" />
         )}
-        {exitCue && (
+        {exitCue && !letterDone && (
           // `docs/25` 4.6: a letter that ends high has its own sign, because that
           // is where the next letter joins it.
           <g pointerEvents="none" data-cv-exit-cue="">
