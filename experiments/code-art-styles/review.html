@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Art review</title>
+<link rel="icon" href="data:,">
+<style>
+  body { margin: 0; background: #fff; font: 14px sans-serif; }
+  #grid { display: grid; grid-template-columns: repeat(4, 300px); gap: 8px; padding: 8px; }
+  .cell { width: 300px; height: 300px; position: relative; }
+  .cell img { width: 100%; height: 100%; object-fit: contain; }
+  .cell svg { width: 100%; height: 100%; display: block; }
+  .tiny { display: flex; gap: 12px; align-items: end; padding: 8px; }
+</style>
+<div id="grid"></div>
+<script src="engine.js"></script>
+<script src="characters.js"></script>
+<script>
+  const pngs = { pulpo: 'zoo-octopus-caretaker', pato: 'animal-pato', oveja: 'sector-sheep', delfin: 'sector-dolphin', erizo: 'hedgehog-profile' };
+  const params = new URLSearchParams(location.search);
+  const only = params.get('c') ? [params.get('c')] : Object.keys(pngs);
+  const act = params.get('act');
+  const bg = { gomita: '#cfefe4', papel: '#1f6f6b', trazo: '#fbfaf4' };
+  const actors = [];
+  const big = params.get('big');
+  if (big && !act) {
+    document.getElementById('grid').style.gridTemplateColumns = 'repeat(2, 600px)';
+    const size = document.createElement('style');
+    size.textContent = '.cell{width:600px;height:600px}';
+    document.head.append(size);
+  }
+  const styles = big ? [big] : Object.keys(STYLES);
+  const hideRef = params.get('noref');
+  for (const name of only) {
+    const png = document.createElement('div');
+    png.className = 'cell';
+    png.style.background = '#cfefe4';
+    png.innerHTML = `<img src="png/${pngs[name]}.png">`;
+    grid.append(png);
+    for (const style of styles) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      cell.style.background = bg[style];
+      const svg = el('svg', { viewBox: '-10 -10 420 420' });
+      cell.append(svg);
+      grid.append(cell);
+      const a = new Actor(svg, name, style);
+      if (act) a.hold(act, true);
+      actors.push(a);
+    }
+  }
+  let now = 1000;
+  for (let i = 0; i < 90; i++) { now += 30; actors.forEach((a) => a.tick(now, !act)); }
+  window.ready = true;
+</script>

@@ -1,0 +1,15 @@
+<html><body style="margin:0;background:#fff">
+<div id="w" style="position:relative;display:inline-block"></div>
+<script>
+// Original PNG scaled, with a coordinate grid in the PNG's own pixel units.
+// Optional ?a=<svg> overlays the SVG at half opacity for tracing checks.
+const q=new URLSearchParams(location.search),o=q.get('o'),a=q.get('a'),s=+(q.get('s')||2),step=+(q.get('g')||20);
+const im=new Image();im.onload=()=>{const W=im.naturalWidth,H=im.naturalHeight,w=document.getElementById('w');
+im.style.width=W*s+'px';im.style.display='block';w.appendChild(im);
+if(a){const sv=new Image();sv.src='http://127.0.0.1:8091/experiments/svg-art/assets/'+a+'?'+Date.now();sv.style.cssText='position:absolute;left:0;top:0;width:'+W*s+'px;height:'+H*s+'px;opacity:'+(q.get('op')||0.5);w.appendChild(sv);}
+const c=document.createElement('canvas');c.width=W*s;c.height=H*s;c.style.cssText='position:absolute;left:0;top:0';w.appendChild(c);const x=c.getContext('2d');
+x.font='11px monospace';for(let v=0;v<=Math.max(W,H);v+=step){const major=v%(step*2)==0;x.strokeStyle=major?'rgba(255,0,0,.45)':'rgba(0,120,255,.25)';x.lineWidth=1;
+if(v<=W){x.beginPath();x.moveTo(v*s,0);x.lineTo(v*s,H*s);x.stroke();if(major){x.fillStyle='red';x.fillText(v,v*s+2,10);}}
+if(v<=H){x.beginPath();x.moveTo(0,v*s);x.lineTo(W*s,v*s);x.stroke();if(major){x.fillStyle='red';x.fillText(v,2,v*s-2);}}}};
+im.src='http://127.0.0.1:8091/client/public/art/'+o;
+</script></body></html>

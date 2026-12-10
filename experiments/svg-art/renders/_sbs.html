@@ -1,0 +1,6 @@
+<html><body style="margin:0;background:#f4f4ef;display:flex;gap:30px;padding:20px;align-items:center">
+<img src="/client/public/art/animal-pato.png" width="368" height="420">
+<img id="n" width="368" height="420">
+<div style="display:flex;flex-direction:column;gap:10px"><img id="s1" width="48"><img id="s2" width="96"></div>
+<script>const u=new URLSearchParams(location.search).get('a');for(const i of ['n','s1','s2'])document.getElementById(i).src='/experiments/svg-art/assets/'+u+'?'+Date.now()</script>
+</body></html>

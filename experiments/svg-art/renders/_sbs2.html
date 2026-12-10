@@ -1,0 +1,9 @@
+<html><body style="margin:0;background:#f4f4ef;display:flex;gap:24px;padding:16px;align-items:center">
+<img id="o" style="height:420px">
+<img id="n" style="height:420px">
+<div style="display:flex;flex-direction:column;gap:10px;align-items:center"><img id="s1" style="height:48px"><img id="s2" style="height:96px"><img id="s0" style="height:48px"></div>
+<script>const q=new URLSearchParams(location.search),a=q.get('a'),o=q.get('o');
+document.getElementById('o').src='http://127.0.0.1:8091/client/public/art/'+o;
+document.getElementById('s0').src='http://127.0.0.1:8091/client/public/art/'+o;
+for(const i of ['n','s1','s2'])document.getElementById(i).src='http://127.0.0.1:8091/experiments/svg-art/assets/'+a+'?'+Date.now()</script>
+</body></html>
