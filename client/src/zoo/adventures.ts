@@ -347,6 +347,9 @@ export const ADVENTURES: readonly Adventure[] = [
   // their two lines, the same convention the old rows used. The FLAT play
   // order these four rows are met in is decided by `zoo/sectors.ts`'s
   // `entrada.adventureIds` (design.md D7), not by this array's order.
+  // The three empty rooms close with ONE screen each and their lines escalate: nobody here,
+  // still nobody, and then the sendero itself looks odd, which hands over to the footprints.
+  // Three alike "clean room, no one" lines read as the same screen three times (video findings T6).
   {
     id: 'peces',
     levelIds: ['glass1'],
@@ -376,7 +379,7 @@ export const ADVENTURES: readonly Adventure[] = [
     closing: 'La arena quedó reluciente.',
     closingBeat: [
       {
-        line: 'Las piedras, el tronco… ¿y las tortugas dónde están?',
+        line: 'Las piedras, el tronco… ¡y tampoco hay ni una tortuga!',
         art: SIGN_ART.turtles,
       },
     ],
@@ -391,7 +394,7 @@ export const ADVENTURES: readonly Adventure[] = [
     closing: 'El aviario quedó limpito.',
     closingBeat: [
       {
-        line: 'Las sogas, las frutas… acá tampoco hay nadie.',
+        line: 'Las sogas, las frutas… ¡y nadie! Algo raro hay en el sendero.',
         art: SIGN_ART.monkeys,
       },
     ],

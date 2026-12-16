@@ -131,8 +131,8 @@ describe('ADVENTURES', () => {
     expect(sendero.intro).toBe('El sendero quedó lleno de barro.')
 
     expect(peces.closingBeat![0].line).toBe('¡Las algas, el cofre, las piedras… pero no hay ni un pez!')
-    expect(tortugas.closingBeat![0].line).toBe('Las piedras, el tronco… ¿y las tortugas dónde están?')
-    expect(monos.closingBeat![0].line).toBe('Las sogas, las frutas… acá tampoco hay nadie.')
+    expect(tortugas.closingBeat![0].line).toBe('Las piedras, el tronco… ¡y tampoco hay ni una tortuga!')
+    expect(monos.closingBeat![0].line).toBe('Las sogas, las frutas… ¡y nadie! Algo raro hay en el sendero.')
     expect(sendero.closingBeat![0].line).toBe('¡Mirá! ¿Y esto? ¡Son huellas!')
 
     // The uppercase word (PECES/TORTUGAS/MONOS) lives IN the sign artwork,
@@ -874,5 +874,23 @@ describe('finishedZooBubble: the last line, on the finished zoo', () => {
 
   it('gives way to the old corners if someone ever stands there', () => {
     expect(finishedZooBubble([{ x: 300, y: 300, w: 40, h: 40 }]).anchor).not.toBe('below-left')
+  })
+})
+
+describe('the three empty rooms before the footprints (video findings T6)', () => {
+  const rooms = ['peces', 'tortugas', 'monos'].map((id) => ADVENTURES.find((a) => a.id === id)!)
+
+  it('close with exactly one short screen each, none repeating another', () => {
+    for (const room of rooms) expect(room.closingBeat, room.id).toHaveLength(1)
+    const lines = rooms.map((room) => room.closingBeat![0].line)
+    expect(new Set(lines).size).toBe(3)
+    for (const line of lines) expect(line.length, line).toBeLessThanOrEqual(65)
+  })
+
+  it('build up: the last one points at the odd thing on the sendero, which is where the footprints are', () => {
+    expect(rooms[2].closingBeat![0].line).toMatch(/sendero/)
+    expect(rooms[2].closingBeat![0].line).toMatch(/raro/)
+    expect(rooms[0].closingBeat![0].line).not.toMatch(/sendero|raro/)
+    expect(rooms[1].closingBeat![0].line).toMatch(/tampoco/)
   })
 })
