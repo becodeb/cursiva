@@ -38,4 +38,8 @@ comes from the evaluation doc "Cursiva: qué hay hecho y qué falta" (https://cl
 
 ## Progress
 
+- 2026-12-16: the new recording (PC, autoplayer rebuilt in `~/projects/cursiva-video-tools/`) still showed a bare
+  orange arm at the start of night3, so T3 was reopened and closed by f07796c (no arm at all on a dark sheet);
+  the same commit lowers the fog to 0.55 after seeing 0.7 on the first map.
+
 Started 2026-12-16 on branch `feat/video-findings` from `main` 89a270a.
