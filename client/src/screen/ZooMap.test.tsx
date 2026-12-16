@@ -5,7 +5,7 @@
 // `HomeScreen.test.tsx`/`CaptionedArt.test.tsx` already use.
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import ZooMap, { fogClassFor, playBadgePlacement, spotlightHolePath } from './ZooMap'
+import ZooMap, { FOG_OPACITY, fogClassFor, playBadgePlacement, spotlightHolePath } from './ZooMap'
 import { auditCaptions } from '../detective/captionAudit'
 import { EMPTY_RECORD, type LevelRecord } from '../game/types'
 import { hitCentre, MAP_STAGE_BOX, pxToViewBoxUnits, SECTORS, type Records } from '../zoo/sectors'
@@ -82,6 +82,18 @@ describe('ZooMap (layer order)', () => {
     expect(mapAt).toBeGreaterThan(-1)
     expect(fogAt).toBeGreaterThan(mapAt)
     expect(animalAt).toBeGreaterThan(fogAt)
+  })
+
+  it('each closed sector fades its fog once as a group, so overlapping patches never stack darker (video findings T7)', () => {
+    const html = render()
+    const groups = [...html.matchAll(/<g[^>]*data-fog-group="([^"]+)"[^>]*opacity="([\d.]+)"/g)]
+    expect(groups.length).toBeGreaterThan(0)
+    for (const [, , opacity] of groups) expect(Number(opacity)).toBe(FOG_OPACITY)
+    // Light enough that the map reads, heavy enough that it still looks hidden.
+    expect(FOG_OPACITY).toBeGreaterThanOrEqual(0.5)
+    expect(FOG_OPACITY).toBeLessThanOrEqual(0.8)
+    // The patches themselves carry no opacity of their own.
+    expect(html).not.toMatch(/<g[^>]*data-fog-sector="[^"]+"[^>]*opacity=/)
   })
 
   it('the sectors closed on a fresh install carry fog; entrada, open from the start, does not (row D)', () => {

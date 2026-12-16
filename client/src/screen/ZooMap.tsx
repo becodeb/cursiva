@@ -710,6 +710,9 @@ const MAP_PRINT_EDGE = '#fdf6df'
 
 /** Fog is a paper cloud in the patch's own box, the box the containment proof in
  *  `zoo/sectors.ts` reasons about. */
+/** How much of a closed sector's fog shows over the map: enough that its shapes and colours
+ *  read faintly underneath, while it still plainly looks hidden. */
+export const FOG_OPACITY = 0.7
 const FOG_PAPER = '#e4ecf1'
 const FOG_PAPER_LIGHT = '#f4f8fa'
 const FOG_CLOUD = `${ell(50, 54, 46, 38)}${ell(20, 50, 20, 26)}${ell(80, 50, 20, 26)}${ell(36, 26, 24, 24)}${ell(66, 26, 24, 24)}${ell(34, 76, 24, 22)}${ell(66, 76, 24, 22)}`
@@ -1298,25 +1301,30 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
               a sector is fogged exactly when it is not open. */}
           {SECTORS.filter(
             (sector) => sector.fog.length > 0 && !isOpen(sector, records),
-          ).flatMap((sector) =>
-            sector.fog.map((patch, i) => {
-              const art = ZOO_FOG_ART[patch.art]
-              const box = placeArt(art, patch.size, { x: patch.x, y: patch.y })
-              return (
-                <g
-                  key={`fog-${sector.id}-${i}`}
-                  data-fog-sector={sector.id}
-                  data-art={art.href}
-                  className={fogClassFor(sector.id, discovered)}
-                  transform={fogTransform(box, patch.flip)}
-                >
-                  <path d={FOG_CLOUD} fill={PAPER_SHADOW_FILL} transform="translate(1.2 2.4)" />
-                  <path d={FOG_CLOUD} fill={FOG_PAPER} />
-                  <path d={FOG_CLOUD_LIGHT} fill={FOG_PAPER_LIGHT} />
-                </g>
-              )
-            }),
-          )}
+          ).map((sector) => (
+            // One opacity for the whole sector's fog: the patches overlap, and each at its own
+            // opacity would stack darker where they meet. The paper stays opaque inside the
+            // group, so the map shows through evenly (video findings T7).
+            <g key={`fog-${sector.id}`} data-fog-group={sector.id} opacity={FOG_OPACITY}>
+              {sector.fog.map((patch, i) => {
+                const art = ZOO_FOG_ART[patch.art]
+                const box = placeArt(art, patch.size, { x: patch.x, y: patch.y })
+                return (
+                  <g
+                    key={`fog-${sector.id}-${i}`}
+                    data-fog-sector={sector.id}
+                    data-art={art.href}
+                    className={fogClassFor(sector.id, discovered)}
+                    transform={fogTransform(box, patch.flip)}
+                  >
+                    <path d={FOG_CLOUD} fill={PAPER_SHADOW_FILL} transform="translate(1.2 2.4)" />
+                    <path d={FOG_CLOUD} fill={FOG_PAPER} />
+                    <path d={FOG_CLOUD_LIGHT} fill={FOG_PAPER_LIGHT} />
+                  </g>
+                )
+              })}
+            </g>
+          ))}
 
           {/* Recovered animals, standing on their `animalSpot` by the feet
               (`STANDING_GRIP`, `zoo/sectors.ts`'s `animalPlacements`).
