@@ -58,7 +58,8 @@ import {
 } from '../detective/assets'
 import { ContinueIcon, PlaceholderAnimalBadge } from '../detective/icons'
 import { playSfx } from '../audio/sfx'
-import { ArtImg, PlaceResidents } from '../puppet/ArtFigure'
+import { ArtImg, ArtInSvg, PlaceResidents } from '../puppet/ArtFigure'
+import { spinedHedgehog, SPINE_SPIKE_FILL, SPINED_HEDGEHOG_EDGE } from './spinedHedgehog'
 import { SHEET_PAPER } from '../canvas/TraceCanvas'
 import { backdropFor } from '../zoo/backdrops'
 import { ArtBackdrop, SCENE_CSS } from '../puppet/scene/Scene'
@@ -255,6 +256,34 @@ const NO_RECORDS: Records = {}
  *  `RescueCelebration` renders under (T8) — every entrance enclosure and
  *  `night` recover no animal and never celebrate; every other shipped row
  *  does, on its own (and, since T8, only) closing beat. */
+/** The rescued animal's picture proportions: the hedgehog is drawn with its spines, so it is wider. */
+function closingAnimalAspect(animal: NonNullable<Adventure['animal']>): { w: number; h: number } {
+  if (animal === 'erizo') {
+    const { view } = spinedHedgehog()
+    return { w: view.width, h: view.height }
+  }
+  return { w: ZOO_ANIMAL_ART[animal].w, h: ZOO_ANIMAL_ART[animal].h }
+}
+
+/** The hedgehog the child finished in `hedgehog4`, every spine on: what Pulpito's line says. */
+function SpinedHedgehogPicture() {
+  const { art, box, spikes, view } = spinedHedgehog()
+  return (
+    <svg
+      viewBox={`${view.x} ${view.y} ${view.width} ${view.height}`}
+      aria-hidden="true"
+      focusable="false"
+      data-spined-hedgehog="true"
+      style={{ viewTransitionName: RESCUE_FLIGHT_VT_NAME } as CSSProperties}
+    >
+      <ArtInSvg art={art} box={box} still={false} holding="cheer" />
+      {spikes.map((d, i) => (
+        <path key={i} d={d} fill={SPINE_SPIKE_FILL} stroke={SPINED_HEDGEHOG_EDGE} strokeWidth={3} strokeLinejoin="round" />
+      ))}
+    </svg>
+  )
+}
+
 export default function AdventureClosing({ adventure, beat, records = NO_RECORDS, onContinue }: AdventureClosingProps) {
   const backdrop = backdropFor(adventure.levelIds[adventure.levelIds.length - 1])
   // Where the line says they went: the fish are found in the lagoon and go home to the tank.
@@ -303,7 +332,7 @@ export default function AdventureClosing({ adventure, beat, records = NO_RECORDS
         frame: { w: 100, h: 100 },
         octopusBox,
         bubbleBox: placement,
-        artAspect: { w: ZOO_ANIMAL_ART[adventure.animal!].w, h: ZOO_ANIMAL_ART[adventure.animal!].h },
+        artAspect: closingAnimalAspect(adventure.animal!),
         viewport: currentViewport(),
       })
     : null
@@ -351,7 +380,9 @@ export default function AdventureClosing({ adventure, beat, records = NO_RECORDS
                   sign block now makes — the big rescue picture is never
                   that block. `.cv-closing-rescue-animal svg` (below) mirrors
                   the `img` rule so the jump animation still plays. */}
-              {isPlaceholderArt(ZOO_ANIMAL_ART[adventure.animal!]) ? (
+              {adventure.animal === 'erizo' ? (
+                <SpinedHedgehogPicture />
+              ) : isPlaceholderArt(ZOO_ANIMAL_ART[adventure.animal!]) ? (
                 <PlaceholderAnimalBadge style={{ viewTransitionName: RESCUE_FLIGHT_VT_NAME } as CSSProperties} />
               ) : (
                 <ArtImg

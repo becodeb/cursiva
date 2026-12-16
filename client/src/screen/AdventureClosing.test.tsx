@@ -172,6 +172,18 @@ describe('AdventureClosing (main-screen spec "AdventureClosing Screen Renders th
 // section 4.7 item 1). `renderToString` cannot observe an animation, so
 // these tests only assert what the orchestrator's own brief asks for
 // directly: the celebration renders only for animal adventures.
+describe('AdventureClosing hedgehog (video findings T2)', () => {
+  const hedgehog = ADVENTURES.find((a) => a.id === 'hedgehog')!
+
+  it('draws the hedgehog with every spine of the level the child drew, with no url(#) reference', () => {
+    const html = renderToString(<AdventureClosing adventure={hedgehog} beat={hedgehog.closingBeat![0]} onContinue={() => {}} />)
+    const svg = html.match(/<svg[^>]*data-spined-hedgehog="true"[\s\S]*?<\/svg>/)?.[0] ?? ''
+    expect(svg).not.toBe('')
+    expect(svg.match(/<path d="M [^"]*L [^"]*"/g)?.length ?? 0).toBeGreaterThanOrEqual(11)
+    expect(svg).not.toContain('url(#')
+  })
+})
+
 describe('AdventureClosing rescue celebration (T8)', () => {
   const duck = ADVENTURES.find((a) => a.id === 'duck')!
 
@@ -283,6 +295,9 @@ describe('AdventureClosing rescue animal and flight (T24)', () => {
       if (isPlaceholderArt(art)) {
         expect(html, adventure.id).not.toContain(`src="${art.href}"`)
         expect(html, adventure.id).toContain('data-cv-picture="true"')
+      } else if (adventure.animal === 'erizo') {
+        // The hedgehog is the one the child finished, every spine on (video findings T2).
+        expect(html, adventure.id).toContain('data-spined-hedgehog="true"')
       } else {
         // The duck already stands as a puppet; every other animal keeps its PNG.
         const shown = puppetFigureFor(art) ? `data-art="${art.href}"` : `src="${art.href}"`

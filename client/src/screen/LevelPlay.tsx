@@ -29,6 +29,7 @@ import TraceCanvas, {
   type TraceVertexArt,
   type TraceWaypoints,
 } from '../canvas/TraceCanvas'
+import { SPINE_SPIKE_FILL } from './spinedHedgehog'
 import { backdropFor, NIGHT_VEIL, TORCH_CHALK, TORCH_CHALK_DIM } from '../zoo/backdrops'
 import { adventureFor } from '../zoo/adventures'
 import type { AdventureProgress } from '../zoo/progress'
@@ -247,24 +248,6 @@ const SPINE_REJECT_FADE_MS = 300
  *  visible while it hops away (`.cv-collect-hop`, `LAYOUT_CSS` below) before
  *  it stops being rendered at all. Matches the keyframe's own duration. */
 const COLLECT_HOP_MS = 420
-/**
- * T19 follow-up (orchestrator screenshot review of `hedgehog1-04-all-but-
- * last.png`/`hedgehog4-04-all-but-last.png`): the accepted spike's own fill
- * used to be `INK_COLOR` (`#1e293b`, near-black slate) — indistinguishable
- * from `SPINE_BACKDROPS.hedgehog`'s own night band (`quiet` `#2a3346`/
- * `brightest` `#526083`, both dark navy too). A warm brown reads as
- * "hedgehog spine", not generic ink, and this exact value clears the
- * repo's own 55-luma law (`docs/09`, `MIN_BACKDROP_CONTRAST` in
- * `zoo/backdrops.test.ts`) against ALL THREE surfaces a spike can sit in
- * front of — measured, not eyeballed (`LevelPlay.test.tsx`'s own contrast
- * test holds this): `quiet` (luma 50, gap 106), `brightest` (luma 96, gap
- * 60), and the body's own measured brightest pixel (luma 213, gap 57 — the
- * spike reads as darker fur, not a hole in it). The outline stays
- * `TORCH_CHALK` (design.md's existing "earned" chalk), which already clears
- * every backdrop surface by over 140 luma — together, a spike reads at a
- * glance against sky, band, and body alike.
- */
-const SPINE_SPIKE_FILL = '#c79165'
 /**
  * Live off-path sampling period (~30 Hz): the 60fps ink loop owns the frame.
  *
