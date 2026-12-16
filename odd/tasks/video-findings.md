@@ -33,10 +33,14 @@ comes from the evaluation doc "Cursiva: qué hay hecho y qué falta" (https://cl
 - [x] T6 (`105265f`): Entrance: the three empty-room closings before the footprints are shorter and not repetitive. Route: delegated, same writer.
 - [x] T7 (`304f6ec`): Map: lighter fog on the first view. Route: delegated, same writer.
 - [x] T8 (`b10bdae`): Snake levels: no full LevelPlay re-render on every frame while a piece colours in. Route: delegated, same writer.
-- [ ] T9: Parent checks: night light rings (video artefact or real), duck-trail3 by hand, captures of T1–T7.
-- [ ] T10: Record and edit the video again.
+- [x] T9: Parent checks on the new recording: T1–T7 seen in frames; duck-trail3 passed by real tracing (no skip);
+  the night light rings are drawn as stepped discs (no gradients allowed), not a video artefact, left as they are.
+  The recording also showed the real cause of the greeting (a return to the map in the same sitting), fixed by 4785e28.
+- [x] T10: Video recorded again on the PC (no level skipped) and edited: 9:47, delivered 2026-12-16.
 
 ## Progress
+
+- 2026-12-16: full suite 163 files / 4847 tests green, `npm run build` OK. Branch not pushed, not deployed.
 
 - 2026-12-16: the new recording (PC, autoplayer rebuilt in `~/projects/cursiva-video-tools/`) still showed a bare
   orange arm at the start of night3, so T3 was reopened and closed by f07796c (no arm at all on a dark sheet);
