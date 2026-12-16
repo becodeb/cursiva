@@ -2385,7 +2385,7 @@ export default function TraceCanvas({
           <circle cx={startMarker.x} cy={startMarker.y} r={5} fill="#ffffff" />
         </g>
       )}
-      {demo && !inkHidden && (
+      {demo && !inkHidden && armMayShow({ dark: !!reveal }) && (
         <TentacleDemoArm
           root={armRoot}
           baseWidth={armBaseWidth}
@@ -2393,7 +2393,7 @@ export default function TraceCanvas({
           strokeColour={backdrop?.channel ? SHEET_PAPER : DEMO_STROKE}
         />
       )}
-      {idleCue && armMayShow({ dark: !!reveal, attached: !!standingStartArt || !!bodyBox }) && (
+      {idleCue && armMayShow({ dark: !!reveal }) && (
         // Every cue is the Pulpito's own arm. Only the motion differs: a slide for
         // a route, a repeated pass for ground with no single target, and a point
         // back at the start after a restart. Keyed so a new occurrence replays.
@@ -2405,7 +2405,7 @@ export default function TraceCanvas({
           reducedMotion={idleCue.reducedMotion}
         />
       )}
-      {idleCue && !armMayShow({ dark: !!reveal, attached: !!standingStartArt || !!bodyBox }) && (
+      {idleCue && !armMayShow({ dark: !!reveal }) && (
         // A dark sheet with nobody on it to hang the arm on: the same pass, as a pool of light.
         <TorchGlowCue
           key={idleCue.cueKey}

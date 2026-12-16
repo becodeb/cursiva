@@ -94,12 +94,12 @@ export function cueSeconds(visual: TentacleCueKind): number {
 }
 
 /**
- * Whether an arm may be drawn: on a dark sheet (the night levels) an arm with no body to
- * grow from would be a bare orange strip coming out of nowhere, so only an arm attached
- * to a figure on the page (or standing on the sheet) shows there.
+ * Whether an arm may be drawn. On a dark sheet (the night levels) the figure the arm grows
+ * from sits in the dark too, so even an attached arm reads as a bare orange strip coming
+ * out of nowhere (seen in the 2026-12-16 recording); there the cue is a pool of light.
  */
-export function armMayShow({ dark, attached }: { dark: boolean; attached: boolean }): boolean {
-  return !dark || attached
+export function armMayShow({ dark }: { dark: boolean; attached?: boolean }): boolean {
+  return !dark
 }
 
 /** The tip of an idle or restart cue, `t` seconds in. */

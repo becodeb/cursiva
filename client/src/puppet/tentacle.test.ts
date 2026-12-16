@@ -122,9 +122,9 @@ describe('armMayShow (a bare arm never floats on a dark sheet)', () => {
     expect(armMayShow({ dark: false, attached: true })).toBe(true)
   })
 
-  it('on a dark sheet shows only when it grows from a body', () => {
+  it('never shows on a dark sheet, where its body is in the dark too', () => {
     expect(armMayShow({ dark: true, attached: false })).toBe(false)
-    expect(armMayShow({ dark: true, attached: true })).toBe(true)
+    expect(armMayShow({ dark: true, attached: true })).toBe(false)
   })
 })
 

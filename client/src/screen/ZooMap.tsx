@@ -712,7 +712,7 @@ const MAP_PRINT_EDGE = '#fdf6df'
  *  `zoo/sectors.ts` reasons about. */
 /** How much of a closed sector's fog shows over the map: enough that its shapes and colours
  *  read faintly underneath, while it still plainly looks hidden. */
-export const FOG_OPACITY = 0.7
+export const FOG_OPACITY = 0.55
 const FOG_PAPER = '#e4ecf1'
 const FOG_PAPER_LIGHT = '#f4f8fa'
 const FOG_CLOUD = `${ell(50, 54, 46, 38)}${ell(20, 50, 20, 26)}${ell(80, 50, 20, 26)}${ell(36, 26, 24, 24)}${ell(66, 26, 24, 24)}${ell(34, 76, 24, 22)}${ell(66, 76, 24, 22)}`
