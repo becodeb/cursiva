@@ -35,13 +35,15 @@ export function welcomeBackLine(records: Records): string {
 const greeted = new Set<string>()
 
 /**
- * The greeting to show now, or `null`: only a child with progress, and only the first
- * time this session. Taking it marks the child as greeted, so a later map visit is silent.
+ * The greeting to show now, or `null`: only on the child's first map visit this session,
+ * and only if they had progress then. Every first visit marks the child, with or without
+ * progress, so a child who files their first adventure and walks back to the map in the
+ * same sitting is not told "de nuevo" (seen in the 2026-12-16 recording).
  */
 export function takeWelcomeBack(childId: string, records: Records): string | null {
-  if (greeted.has(childId) || !hasProgress(records)) return null
+  if (greeted.has(childId)) return null
   greeted.add(childId)
-  return welcomeBackLine(records)
+  return hasProgress(records) ? welcomeBackLine(records) : null
 }
 
 /**

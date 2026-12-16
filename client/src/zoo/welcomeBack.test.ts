@@ -39,6 +39,13 @@ describe('welcome back', () => {
     expect(takeWelcomeBack('a', records)).toBe(welcomeBackLine(records))
   })
 
+  it('a child who files a first adventure and comes back to the map in the same sitting is not greeted', () => {
+    expect(takeWelcomeBack('a', {})).toBeNull()
+    expect(takeWelcomeBack('a', filed('glass1'))).toBeNull()
+    forgetWelcomed()
+    expect(takeWelcomeBack('a', filed('glass1'))).toBe(welcomeBackLine(filed('glass1')))
+  })
+
   it('the destination follows the story: it changes with the next journey step', () => {
     const lines = new Set<string>()
     let records: Records = {}
