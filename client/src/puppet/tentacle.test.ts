@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { armRootOf, bodyArmRoot, bodyArmWidth, clientRectToUnits, cueTipAt, demoTipAt, REACH_SECONDS, tentacleOutline, tentacleSpine, type TentacleCue } from './tentacle'
+import { armMayShow, armRootOf, bodyArmRoot, bodyArmWidth, clientRectToUnits, cueSeconds, cueTipAt, demoTipAt, REACH_SECONDS, tentacleOutline, tentacleSpine, type TentacleCue } from './tentacle'
 import type { Vec } from './geometry'
 
 const ROOT: Vec = [100, 100]
@@ -113,5 +113,24 @@ describe('the arm grows out of the body on the notebook page', () => {
   it('converts a client rect to viewBox units', () => {
     const ctm = { a: 2, d: 2, e: 10, f: 20 } as DOMMatrix
     expect(clientRectToUnits({ left: 110, top: 220, width: 40, height: 60 } as DOMRect, ctm)).toEqual({ x: 50, y: 100, width: 20, height: 30 })
+  })
+})
+
+describe('armMayShow (a bare arm never floats on a dark sheet)', () => {
+  it('shows on a lit sheet, attached or not', () => {
+    expect(armMayShow({ dark: false, attached: false })).toBe(true)
+    expect(armMayShow({ dark: false, attached: true })).toBe(true)
+  })
+
+  it('on a dark sheet shows only when it grows from a body', () => {
+    expect(armMayShow({ dark: true, attached: false })).toBe(false)
+    expect(armMayShow({ dark: true, attached: true })).toBe(true)
+  })
+})
+
+describe('cueSeconds', () => {
+  it('is the reach in plus the pass', () => {
+    expect(cueSeconds('torch')).toBeCloseTo(REACH_SECONDS + 2.4, 6)
+    expect(cueSeconds('point')).toBeLessThan(cueSeconds('torch'))
   })
 })

@@ -88,6 +88,20 @@ export interface TentacleCue {
 /** One slide, or a repeated pass for ground with no single target point. */
 const CUE_SECONDS: Readonly<Record<TentacleCueKind, number>> = { hand: 2, wipe: 2.4, torch: 2.4, point: 1.6 }
 
+/** How long a cue plays from start to end: the reach in, then its own pass. */
+export function cueSeconds(visual: TentacleCueKind): number {
+  return REACH_SECONDS + CUE_SECONDS[visual]
+}
+
+/**
+ * Whether an arm may be drawn: on a dark sheet (the night levels) an arm with no body to
+ * grow from would be a bare orange strip coming out of nowhere, so only an arm attached
+ * to a figure on the page (or standing on the sheet) shows there.
+ */
+export function armMayShow({ dark, attached }: { dark: boolean; attached: boolean }): boolean {
+  return !dark || attached
+}
+
 /** The tip of an idle or restart cue, `t` seconds in. */
 export function cueTipAt(cue: TentacleCue, root: Vec, t: number): Vec {
   if (cue.visual === 'point') {

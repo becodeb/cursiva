@@ -29,6 +29,7 @@
 //  - a `reveal: { mode: 'light' }` level (the night) is the same "no anchor"
 //    case, but drawn as a torch-style diagonal sweep instead of a flat wipe
 //    so it reads as light moving, not cloth.
+import { cueSeconds } from '../puppet/tentacle'
 import { spineAnchors, nextSpineIndex, type SpineConfig, type SpineState } from '../levels/spines'
 import type { Point } from '../letters/types'
 
@@ -216,5 +217,6 @@ export function hasIntroCue(level: Pick<IdleCueLevel, 'introCue'>): boolean {
 }
 
 /** How long the one-shot intro cue plays before handing off to the ordinary
- *  idle-nudge clock (T33: "short (≤ 2 s)"). */
-export const INTRO_CUE_MS = 1800
+ *  idle-nudge clock: the longest cue's own animation (`cueSeconds`, the reach in plus the
+ *  pass) with a little margin, so it is never cut off mid-sweep (video findings T3). */
+export const INTRO_CUE_MS = Math.ceil((Math.max(cueSeconds('torch'), cueSeconds('wipe'), cueSeconds('hand')) + 0.1) * 1000)

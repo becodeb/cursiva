@@ -48,7 +48,9 @@ import { TorchPool, TorchVeil, type TraceTorch } from './TorchLayer'
 import { ArtCorridorLayer } from './ArtCorridorLayer'
 import { SpineLayer } from './SpineLayer'
 import { WaypointLayer } from './WaypointLayer'
-import { TentacleCueArm, TentacleDemoArm } from './Tentacle'
+import { TentacleCueArm, TentacleDemoArm, TorchGlowCue } from './Tentacle'
+import { armMayShow } from '../puppet/tentacle'
+import { TORCH_CHALK } from '../zoo/backdrops'
 import { armRootOf, bodyArmRoot, bodyArmWidth, clientRectToUnits, type BodyBox } from '../puppet/tentacle'
 import { ScenePicture } from '../puppet/scene/Scene'
 import type { CutScene } from '../puppet/scene/engine'
@@ -2391,7 +2393,7 @@ export default function TraceCanvas({
           strokeColour={backdrop?.channel ? SHEET_PAPER : DEMO_STROKE}
         />
       )}
-      {idleCue && (
+      {idleCue && armMayShow({ dark: !!reveal, attached: !!standingStartArt || !!bodyBox }) && (
         // Every cue is the Pulpito's own arm. Only the motion differs: a slide for
         // a route, a repeated pass for ground with no single target, and a point
         // back at the start after a restart. Keyed so a new occurrence replays.
@@ -2399,6 +2401,15 @@ export default function TraceCanvas({
           key={idleCue.cueKey}
           root={armRoot}
           baseWidth={armBaseWidth}
+          cue={{ visual: idleCue.visual, from: [idleCue.from.x, idleCue.from.y], to: [idleCue.to.x, idleCue.to.y] }}
+          reducedMotion={idleCue.reducedMotion}
+        />
+      )}
+      {idleCue && !armMayShow({ dark: !!reveal, attached: !!standingStartArt || !!bodyBox }) && (
+        // A dark sheet with nobody on it to hang the arm on: the same pass, as a pool of light.
+        <TorchGlowCue
+          key={idleCue.cueKey}
+          colour={TORCH_CHALK}
           cue={{ visual: idleCue.visual, from: [idleCue.from.x, idleCue.from.y], to: [idleCue.to.x, idleCue.to.y] }}
           reducedMotion={idleCue.reducedMotion}
         />

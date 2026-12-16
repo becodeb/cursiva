@@ -2,6 +2,7 @@
 // completion.md`). Pure — no DOM, no React — the same convention every
 // other `levels/*.ts`/`screen/directionArrow.ts` test in this repo follows.
 import { describe, expect, it } from 'vitest'
+import { cueSeconds } from '../puppet/tentacle'
 import { EMPTY_SPINES, type SpineConfig } from '../levels/spines'
 import {
   INTRO_CUE_MS,
@@ -203,8 +204,10 @@ describe('hasIntroCue', () => {
 })
 
 describe('INTRO_CUE_MS', () => {
-  it('is short, per the task\'s own "≤ 2s"', () => {
-    expect(INTRO_CUE_MS).toBeLessThanOrEqual(2000)
-    expect(INTRO_CUE_MS).toBeGreaterThan(0)
+  it('lasts the whole animation of every cue the intro can play, and not much longer', () => {
+    for (const visual of ['hand', 'wipe', 'torch'] as const) {
+      expect(INTRO_CUE_MS).toBeGreaterThanOrEqual(cueSeconds(visual) * 1000)
+    }
+    expect(INTRO_CUE_MS).toBeLessThanOrEqual(3500)
   })
 })

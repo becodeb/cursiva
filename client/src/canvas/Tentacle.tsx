@@ -3,7 +3,7 @@
 // the child draws: the demonstration ends at the first touch, the other cues wait
 // for an idle sheet or follow the finger's own contact.
 import { useEffect, useRef, useState } from 'react'
-import { demoTipAt, cueTipAt, TENTACLE_PAPER, tentacleOutline, type DemoTiming, type TentacleCue } from '../puppet/tentacle'
+import { demoTipAt, cueTipAt, cueSeconds, TENTACLE_PAPER, tentacleOutline, type DemoTiming, type TentacleCue } from '../puppet/tentacle'
 import type { Vec } from '../puppet/geometry'
 import { PAPER_SHADOW_FILL, PAPER_SHADOW_TRANSFORM } from '../puppet/rig'
 import { puppetTicker } from '../puppet/ticker'
@@ -68,6 +68,51 @@ export function TentacleCueArm({ root, baseWidth, cue, reducedMotion }: Tentacle
   return (
     <g pointerEvents="none" data-idle-cue={cue.visual} data-tentacle-tip={`${still[0]} ${still[1]}`}>
       <ArmPaper arm={arm} d={tentacleOutline(root, still, baseWidth)} />
+    </g>
+  )
+}
+
+export interface TorchGlowCueProps {
+  cue: TentacleCue
+  reducedMotion: boolean
+  /** The light's colour, resolved by the caller from the backdrop. */
+  colour: string
+}
+
+/**
+ * The same cue for a dark sheet with no body to hang an arm on: a soft pool of light
+ * making the pass the arm would make, so the child still sees how the torch moves.
+ * Two stacked discs, no gradient and no `url(#)`; ends where the cue ends.
+ */
+export function TorchGlowCue({ cue, reducedMotion, colour }: TorchGlowCueProps) {
+  const outer = useRef<SVGCircleElement | null>(null)
+  const inner = useRef<SVGCircleElement | null>(null)
+  const from: Vec = [cue.from[0], cue.from[1]]
+  const still = reducedMotion ? cue.to : cue.from
+  useEffect(() => {
+    if (reducedMotion) return undefined
+    const total = cueSeconds(cue.visual)
+    const draw = (t: number): void => {
+      const tip = cueTipAt(cue, from, t)
+      // Fades in as it arrives and out as it finishes, so the unmount is not a jump.
+      const fade = Math.min(1, t / 0.25, Math.max(0, (total - t) / 0.25))
+      for (const disc of [outer.current, inner.current]) {
+        disc?.setAttribute('cx', tip[0].toFixed(1))
+        disc?.setAttribute('cy', tip[1].toFixed(1))
+      }
+      outer.current?.setAttribute('opacity', (0.22 * fade).toFixed(3))
+      inner.current?.setAttribute('opacity', (0.3 * fade).toFixed(3))
+    }
+    const began = performance.now()
+    draw(0)
+    return puppetTicker.subscribe(() => draw(Math.min(total, (performance.now() - began) / 1000)))
+    // The cue is keyed by the caller, so a new occurrence remounts.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return (
+    <g pointerEvents="none" data-idle-cue={cue.visual} data-torch-glow="" data-tentacle-tip={`${still[0]} ${still[1]}`}>
+      <circle ref={outer} cx={still[0]} cy={still[1]} r={86} fill={colour} opacity={reducedMotion ? 0.22 : 0} />
+      <circle ref={inner} cx={still[0]} cy={still[1]} r={44} fill={colour} opacity={reducedMotion ? 0.3 : 0} />
     </g>
   )
 }
