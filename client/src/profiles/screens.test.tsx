@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { GrownUpArea, LONG_PRESS_MS, startLongPress } from './GrownUp'
 import ProfileGate, { bypassesPicker } from './ProfileGate'
 import { addProfile } from './registry'
-import { KeyEntry, ProfileCreator, ProfilePicker } from './screens'
+import { KeyEntry, ProfileCreator, ProfilePicker, ProgressSignRow } from './screens'
 import type { StorageLike } from './storage'
 
 class Mem implements StorageLike {
@@ -20,6 +20,15 @@ class Mem implements StorageLike {
 }
 
 const noop = () => undefined
+
+describe('ProgressSignRow (video findings T5)', () => {
+  it('draws each rescued animal as its puppet, never as the old PNG', () => {
+    const html = renderToString(<ProgressSignRow sign={{ animals: ['pato', 'erizo'], letters: [] }} />)
+    expect(html).toContain('cv-pick-sign-row')
+    expect(html.match(/<svg/g)?.length ?? 0).toBeGreaterThanOrEqual(2)
+    expect(html).not.toMatch(/<img[^>]*\.png/)
+  })
+})
 
 describe('profile screens', () => {
   it('the picker shows one big card per profile plus "new" and "key" cards', () => {

@@ -11,6 +11,7 @@ import { pickerLayout } from './pickerLayout'
 import { MAX_PROFILES, type Profile } from './registry'
 import { hasSign, type ProgressSign } from './progressSign'
 import { ZOO_ANIMAL_ART } from '../detective/assets'
+import { ArtImg } from '../puppet/ArtFigure'
 import { LetterInk } from '../screen/LetterStrip'
 import {
   AnimalFace,
@@ -50,7 +51,7 @@ export function ProgressSignRow({ sign }: { sign: ProgressSign }) {
       {sign.animals.length > 0 && (
         <span className="cv-pick-sign-row">
           {sign.animals.map((id) => (
-            <img key={id} src={ZOO_ANIMAL_ART[id].href} alt="" draggable={false} />
+            <ArtImg key={id} art={ZOO_ANIMAL_ART[id]} className="cv-pick-sign-animal" />
           ))}
         </span>
       )}

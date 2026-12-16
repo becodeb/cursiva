@@ -30,7 +30,7 @@ export const PROFILE_CSS = `
 .cv-pick--sign > svg { width: calc(var(--cv-card) * 0.5); height: calc(var(--cv-card) * 0.5); }
 .cv-pick-sign { flex: none; align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: calc(var(--cv-card) * 0.02); pointer-events: none; }
 .cv-pick-sign-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: calc(var(--cv-card) * 0.012); }
-.cv-pick-sign-row > img { width: calc(var(--cv-card) * 0.15); height: calc(var(--cv-card) * 0.15); object-fit: contain; display: block; background: rgba(255,255,255,0.6); border-radius: 30%; padding: 2px; box-sizing: border-box; }
+.cv-pick-sign-row > img, .cv-pick-sign-row > svg { width: calc(var(--cv-card) * 0.15); height: calc(var(--cv-card) * 0.15); object-fit: contain; display: block; background: rgba(255,255,255,0.6); border-radius: 30%; padding: 2px; box-sizing: border-box; }
 .cv-pick-sign-letter { width: calc(var(--cv-card) * 0.105); height: calc(var(--cv-card) * 0.105); display: block; background: #fdfcf7; border-radius: 28%; padding: 2px; box-sizing: border-box; }
 .cv-pick-sign-letter svg { width: 100%; height: 100%; display: block; }
 .cv-pick--plain { background: #fdfcf7; border-color: #decca6; }
