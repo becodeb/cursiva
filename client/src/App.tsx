@@ -15,6 +15,7 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import GameScreen, { initialView, resolveEnterAction, type GameView } from './screen/GameScreen'
 import PrologueOpening, { prologueRoute } from './screen/PrologueOpening'
 import { hasSeenPrologue, markPrologueSeen } from './screen/prologueSeen'
+import { markWelcomed } from './zoo/welcomeBack'
 import MainScreen from './screen/MainScreen'
 import ZooMap from './screen/ZooMap'
 import { LocalProgressStore } from './progress/LocalProgressStore'
@@ -195,6 +196,8 @@ export function GameApp() {
           onDone={() => {
             // Watched to the end or skipped with "Ir al mapa": either way it is seen.
             markPrologueSeen()
+            // The opening was this child's welcome: the map must not greet them "de nuevo".
+            markWelcomed(activeChild?.id ?? 'device')
             goToMap()
           }}
         />

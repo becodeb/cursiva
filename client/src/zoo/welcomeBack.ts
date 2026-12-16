@@ -44,6 +44,15 @@ export function takeWelcomeBack(childId: string, records: Records): string | nul
   return welcomeBackLine(records)
 }
 
+/**
+ * Marks a child as greeted without greeting them: the prologue just introduced the zoo
+ * to them, so the first map visit after it must not say "de nuevo" even if the records
+ * already hold progress (a profile that adopted older progress, a seeded device).
+ */
+export function markWelcomed(childId: string): void {
+  greeted.add(childId)
+}
+
 /** Tests only: the session memory outlives a test the way it outlives a screen. */
 export function forgetWelcomed(): void {
   greeted.clear()

@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { EMPTY_RECORD, type LevelRecord } from '../game/types'
 import { type Records } from './sectors'
-import { hasProgress, takeWelcomeBack, forgetWelcomed, welcomeBackLine, WELCOME_BACK_FINISHED } from './welcomeBack'
+import { hasProgress, takeWelcomeBack, forgetWelcomed, markWelcomed, welcomeBackLine, WELCOME_BACK_FINISHED } from './welcomeBack'
 import { JOURNEY, nextJourneyStep } from './journey'
 import { adventureFor } from './adventures'
 
@@ -28,6 +28,15 @@ describe('welcome back', () => {
     expect(first).toBe(welcomeBackLine(records))
     expect(takeWelcomeBack('a', records)).toBeNull()
     expect(takeWelcomeBack('b', records)).toBe(first)
+  })
+
+  it('a child who just watched the prologue is not greeted "de nuevo", but a later session is', () => {
+    const records = filed('glass1')
+    markWelcomed('a')
+    expect(takeWelcomeBack('a', records)).toBeNull()
+    // A new session starts with an empty memory.
+    forgetWelcomed()
+    expect(takeWelcomeBack('a', records)).toBe(welcomeBackLine(records))
   })
 
   it('the destination follows the story: it changes with the next journey step', () => {
