@@ -321,8 +321,8 @@ describe('the sheep case (T45): "¿De quién es esta lana?" — three samples to
 
   it('says what each wrong sample is, in the existing style', () => {
     expect(sheepCase.hint).toEqual({
-      pato: 'Eso es una pluma de pato: no es lana.',
-      gato: 'Eso es pelo de gato: no es lana.',
+      pato: 'Mmm, eso es una pluma de pato, no lana. ¡Probá con otro!',
+      gato: 'Mmm, eso es pelo de gato, no lana. ¡Probá con otro!',
     })
     // Not progress-dependent: the same lines with or without a rescued duck.
     expect(resolveCase(sheepCase, rescuedOnly([]))).toBe(sheepCase)
@@ -352,6 +352,19 @@ describe('the turtles case (T45): "¿De quién es esta huella?" — three prints
 })
 
 describe('every case on the journey can be solved', () => {
+  it('every wrong-pick line is warm and invites another try: no verdict on the child, no failure words', () => {
+    const everyHint = [
+      ...DETECTIVE_CASES.flatMap((kase) => Object.values(kase.hint)),
+      ...Object.values(resolveMonkeysCase(monkeysCase, () => false).hint),
+      ...Object.values(resolveMonkeysCase(monkeysCase, () => true).hint),
+    ].filter((line): line is string => typeof line === 'string')
+    expect(everyHint.length).toBeGreaterThan(12)
+    for (const line of everyHint) {
+      expect(line, line).toMatch(/¡Probá con otro!$/)
+      expect(line, line).not.toMatch(/no fue|incorrect|mal\b|error|perdiste/i)
+    }
+  })
+
   it('picking the culprit closes it; any other pick only rules that option out, with a line', () => {
     for (const kase of DETECTIVE_CASES) {
       const live = resolveCase(kase, rescuedOnly(['pato', 'oveja', 'llama', 'erizo', 'abeja']))

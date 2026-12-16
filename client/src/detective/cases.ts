@@ -159,8 +159,8 @@ const MONKEY_DISTRACTORS: readonly ZooAnimalId[] = ['erizo', 'abeja']
  *  `monkey1..4` in the SAME sector), and the STATIC `DETECTIVE_CASES`
  *  entry's own `hint` below, verbatim. */
 const MONKEY_RESCUED_HINT: Readonly<Partial<Record<ZooAnimalId, string>>> = {
-  erizo: '¿El erizo? No: al erizo ya lo encontramos.',
-  abeja: '¿La abeja? No: la abeja ya volvió a su panal.',
+  erizo: 'Mmm, al erizo ya lo encontramos. ¡Probá con otro!',
+  abeja: 'Mmm, la abeja ya volvió a su panal. ¡Probá con otro!',
 }
 
 /** The clue-based fallback framing, for a `?debug`-seeded or otherwise
@@ -172,8 +172,8 @@ const MONKEY_RESCUED_HINT: Readonly<Partial<Record<ZooAnimalId, string>>> = {
  *  The bee's line said "no deja huellas" while the clue was a bird
  *  footprint stand-in; with the real handprint it names the hand. */
 const MONKEY_CLUE_HINT: Readonly<Partial<Record<ZooAnimalId, string>>> = {
-  erizo: 'El erizo no come bananas: no fue él.',
-  abeja: 'La abeja no tiene manos: no fue ella.',
+  erizo: 'Mmm, el erizo no come bananas. ¡Probá con otro!',
+  abeja: 'Mmm, la abeja no tiene manos. ¡Probá con otro!',
 }
 
 /** Which of `monkey1`/`monkey2`'s own two clue kinds rules out which
@@ -213,8 +213,8 @@ export const DETECTIVE_CASES: readonly DetectiveCase[] = [
     // come out of the water.
     ruledOutBy: { vaca: 'duckFeather', gato: 'puddle' },
     hint: {
-      vaca: 'La vaca no tiene plumas: no fue ella.',
-      gato: 'El gato no vino mojado: no fue él.',
+      vaca: 'Mmm, la vaca no tiene plumas. ¡Probá con otro!',
+      gato: 'Mmm, el gato no vino mojado. ¡Probá con otro!',
     },
     trailIds: ['duck-trail1', 'duck-trail5', 'duck-trail2', 'duck-trail6'],
   },
@@ -225,9 +225,9 @@ export const DETECTIVE_CASES: readonly DetectiveCase[] = [
     options: ['gallina', 'pato', 'vaca', 'gato'],
     ruledOutBy: { pato: 'footprint', vaca: 'feather', gato: 'corn' },
     hint: {
-      pato: 'El pato deja otra huella: la suya es palmeada.',
-      vaca: 'La vaca no tiene plumas: no fue ella.',
-      gato: 'El gato no come maíz: no fue él.',
+      pato: 'Mmm, la huella del pato es palmeada. ¡Probá con otro!',
+      vaca: 'Mmm, la vaca no tiene plumas. ¡Probá con otro!',
+      gato: 'Mmm, el gato no come maíz. ¡Probá con otro!',
     },
     trailIds: DETECTIVE_TRAIL_IDS,
   },
@@ -258,11 +258,11 @@ export const DETECTIVE_CASES: readonly DetectiveCase[] = [
     ruledOutBy: {},
     rescuedDistractors: NIGHT_DISCARD_PRIORITY,
     hint: {
-      pato: '¿El pato? No: el pato ya está en su laguna.',
-      oveja: '¿La oveja? No: la oveja ya está en su ladera.',
-      llama: '¿La llama? No: la llama ya está en la cumbre.',
-      vaca: 'Esa vaca no vive en este zoológico: no fue ella.',
-      gato: 'Ese gato no vive en este zoológico: no fue él.',
+      pato: 'Mmm, el pato ya está en su laguna. ¡Probá con otro!',
+      oveja: 'Mmm, la oveja ya está en su ladera. ¡Probá con otro!',
+      llama: 'Mmm, la llama ya está en la cumbre. ¡Probá con otro!',
+      vaca: 'Mmm, esa vaca no vive en este zoológico. ¡Probá con otro!',
+      gato: 'Mmm, ese gato no vive en este zoológico. ¡Probá con otro!',
     },
     // T25 (`docs/19` §3.2): the leaf (`night1`), the bitten apple (`night2`)
     // and the mushroom (`night3`). [T43] `docs/20` B12 delivered the apple
@@ -303,8 +303,8 @@ export const DETECTIVE_CASES: readonly DetectiveCase[] = [
     rescuedDistractors: ['tortuga', 'mono'],
     optionArt: { pez: SIGN_ART.fish, tortuga: SIGN_ART.turtles, mono: SIGN_ART.monkeys },
     hint: {
-      tortuga: '¿El cartel de las tortugas? No: ahí no hay burbujas.',
-      mono: '¿El cartel de los monos? No: los monos no nadan.',
+      tortuga: 'Mmm, en el cartel de las tortugas no hay burbujas. ¡Probá con otro!',
+      mono: 'Mmm, los monos no nadan. ¡Probá con otro!',
     },
     // [T44, `docs/21` N3] + `f2-buceo`'s seaweed, a third distinct trace.
     trailIds: ['f2-guirnalda', 'f2-agua2', 'f2-buceo'],
@@ -371,8 +371,8 @@ export const DETECTIVE_CASES: readonly DetectiveCase[] = [
       gato: CAT_FUR_SAMPLE_ART,
     },
     hint: {
-      pato: 'Eso es una pluma de pato: no es lana.',
-      gato: 'Eso es pelo de gato: no es lana.',
+      pato: 'Mmm, eso es una pluma de pato, no lana. ¡Probá con otro!',
+      gato: 'Mmm, eso es pelo de gato, no lana. ¡Probá con otro!',
     },
     trailIds: ['sheep-lana'],
   },
@@ -395,8 +395,8 @@ export const DETECTIVE_CASES: readonly DetectiveCase[] = [
       gallina: CLUE_ART.footprint.art.earned,
     },
     hint: {
-      pato: 'Esa es la huella del pato: tiene los dedos unidos. No es esta.',
-      gallina: 'Esa es la huella de la gallina: tres dedos finitos. No es esta.',
+      pato: 'Mmm, esa huella es del pato: dedos unidos. ¡Probá con otro!',
+      gallina: 'Mmm, esa huella es de la gallina: tres dedos finitos. ¡Probá con otro!',
     },
     trailIds: ['turtle-huellas'],
   },

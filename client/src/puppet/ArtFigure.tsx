@@ -121,9 +121,13 @@ export function lineupArt<T extends { readonly href: string; readonly w: number;
 
 /** The Pulpito wears what the child chose wherever he appears. What a picture's own
  *  story has him hold (the lens) goes on top of that choice. */
-function dressed(figure: PuppetFigure, look: PulpitoLook): { accessories?: PuppetAccessories; colors?: Readonly<Record<string, string>> } {
+function dressed(
+  figure: PuppetFigure,
+  look: PulpitoLook,
+  extra?: PuppetAccessories,
+): { accessories?: PuppetAccessories; colors?: Readonly<Record<string, string>> } {
   if (figure.name !== 'pulpo') return { accessories: figure.accessories }
-  return { accessories: { ...lookAccessories(look), ...figure.accessories }, colors: lookColours(look) }
+  return { accessories: { ...lookAccessories(look), ...figure.accessories, ...extra }, colors: lookColours(look) }
 }
 
 interface ArtPicture {
@@ -148,12 +152,15 @@ export interface ArtImgProps extends FigureLife {
   art: ArtPicture
   /** A puppet's outline in this one colour, for an animal not found yet. */
   silhouette?: string
+  /** Something the figure holds for this moment only, on top of what its picture shows
+   *  (Pulpito's lens while he looks closer). Changes nothing about its size. */
+  holds?: PuppetAccessories
   className?: string
   style?: CSSProperties
 }
 
 /** For HTML surfaces: a puppet `<svg>`, or the `<img>` it replaces. */
-export function ArtImg({ art, className, style, still = true, entrance, holding, followPointer, puppetRef, silhouette }: ArtImgProps) {
+export function ArtImg({ art, className, style, still = true, entrance, holding, followPointer, puppetRef, silhouette, holds }: ArtImgProps) {
   const look = usePulpitoLook()
   const figure = puppetFigureFor(art)
   if (!figure) {
@@ -183,7 +190,7 @@ export function ArtImg({ art, className, style, still = true, entrance, holding,
     <Puppet
       ref={puppetRef}
       name={figure.name}
-      {...dressed(figure, look)}
+      {...dressed(figure, look, holds)}
       state={figure.state}
       aspect={art.w / art.h}
       artHref={silhouette ? undefined : art.href}

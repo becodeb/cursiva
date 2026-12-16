@@ -28,6 +28,7 @@ import Deduction, {
   DEDUCTION_OPENING_LINE,
   DEDUCTION_SOLVED_LINE,
   deductionClueArt,
+  deductionLooksCloser,
   deductionQuestion,
   deductionScreenLayout,
   deductionSpokenLine,
@@ -610,5 +611,15 @@ describe('Deduction (stateful default export)', () => {
     const html = renderToString(<Deduction kase={DUCK} solved={true} onSolved={noop} onExit={noop} />)
     const disabledCount = (html.match(/disabled=""/g) ?? []).length
     expect(disabledCount).toBe(DUCK.options.length)
+  })
+})
+
+describe('deductionLooksCloser (video findings T4: a miss is not dressed like a hit)', () => {
+  it('shows only after a wrong pick, and never once the case is closed', () => {
+    const fresh = initialDeductionState()
+    expect(deductionLooksCloser(fresh)).toBe(false)
+    const missed = pickAnimal(fresh, 'vaca', 'pato')
+    expect(deductionLooksCloser(missed)).toBe(true)
+    expect(deductionLooksCloser(pickAnimal(missed, 'pato', 'pato'))).toBe(false)
   })
 })

@@ -394,6 +394,14 @@ export function deductionBubbleLines(kase: DetectiveCase): string[] {
   return lines
 }
 
+/**
+ * Whether Pulpito shows the "mmm, let me look closer" look: after a wrong pick, until the
+ * next one. The hit never shows it, so a six-year-old cannot read a miss as praise.
+ */
+export function deductionLooksCloser(state: DeductionState): boolean {
+  return !state.closed && state.dismissed.length > 0
+}
+
 /** [T49, `docs/23` D7, `docs/19` §4.1] On the deduction he THINKS: the
  *  thinking pose, sized by height like the caretaker it replaces. */
 const DEDUCTION_OCTOPUS_ART = PULPITO_POSE_ART.thinks
@@ -862,7 +870,9 @@ export function DeductionView({
       {holding && <button type="button" className="cv-celebrate-skip" aria-label="Continuar" onClick={onSkipHold} />}
       <div className="cv-deduction-frame" style={rectStyle(frame)}>
         <span className="cv-deduction-octopus" style={{ left: `${OCTOPUS_BOX.x}%` }}>
-          <ArtImg art={DEDUCTION_OCTOPUS_ART} still={false} followPointer />
+          {/* A wrong pick: he takes out his lens, "mmm, a ver de cerca". It is not a verdict
+              and it is not the face of the hit, which shows him empty-handed. */}
+          <ArtImg art={DEDUCTION_OCTOPUS_ART} still={false} followPointer holds={deductionLooksCloser(state) ? { lens: true } : undefined} />
         </span>
         <span
           className={`cv-deduction-bubble${placement.mirrored ? ' cv-deduction-bubble--mirror-x' : ''}`}
