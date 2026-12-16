@@ -165,6 +165,29 @@ export function snakeColourTick(
   return changed ? { pieces } : state
 }
 
+/** How often the rendered colour state may refresh while a piece is easing: ~30 Hz, the
+ *  torch's own rate (`TORCH_TICK_MS`). The 300 ms fade still takes about nine steps. */
+export const SNAKE_COLOUR_RENDER_MS = 33
+
+/**
+ * Whether the screen should re-render for `current`, given what it last drew (`rendered`).
+ * The tick itself runs every frame and stays exact in a ref; React state follows at
+ * `SNAKE_COLOUR_RENDER_MS`, except that a piece waking up or finishing shows at once, so
+ * the moments that matter (and the shimmer's edge) never wait. A frame skipped by the
+ * throttle is caught by the next one, because `rendered` then still differs from `current`.
+ */
+export function shouldRenderSnakeColour(
+  rendered: SnakeColourState,
+  current: SnakeColourState,
+  lastRenderMs: number,
+  nowMs: number,
+): boolean {
+  if (rendered === current) return false
+  if (rendered.pieces.length !== current.pieces.length) return true
+  if (current.pieces.some((piece, i) => piece.done !== rendered.pieces[i].done || piece.started !== rendered.pieces[i].started)) return true
+  return nowMs - lastRenderMs >= SNAKE_COLOUR_RENDER_MS
+}
+
 /**
  * The first not-yet-done piece, in authored (small→large) order — the one
  * `docs/19` §3.1 point 5 has the Pulpito point at and pulse gently, so a

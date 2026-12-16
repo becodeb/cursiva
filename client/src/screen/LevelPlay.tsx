@@ -108,6 +108,7 @@ import { releaseOutcome } from './levelCompletion'
 import {
   emptySnakeColourState,
   wakingPulseIndex,
+  shouldRenderSnakeColour,
   snakeColourTick,
   type SnakeColourState,
 } from './snakeColour'
@@ -2482,6 +2483,10 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
     initialSnakeColourState(level.artCorridor?.length ?? 0, debugSearch),
   )
   const [snakeColourState, setSnakeColourState] = useState<SnakeColourState>(snakeColourStateRef.current)
+  // What the screen last drew, and when: the tick below is exact every frame, but the huge
+  // LevelPlay only re-renders for it at ~30 Hz (`shouldRenderSnakeColour`).
+  const snakeRenderedRef = useRef<SnakeColourState>(snakeColourStateRef.current)
+  const lastSnakeRenderRef = useRef(0)
   // T39: whether a stroke is in progress, for the "wake me next" pulse only
   // (`wakingPulseIndex` hides it while drawing). Mirrored from `onFrame`'s
   // own `drawing` flag and set only when it flips, so a snake level pays
@@ -2898,6 +2903,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   // an unrelated `resetSurface` identity change can never reach it.
   useEffect(() => {
     snakeColourStateRef.current = initialSnakeColourState(target.routes.length, debugSearch)
+    snakeRenderedRef.current = snakeColourStateRef.current
     setSnakeColourState(snakeColourStateRef.current)
     // `target.routes.length` is not listed: it is a fixed count derived
     // 1:1 from `level.id`'s own authored `paths` (never from the adaptive
@@ -3258,8 +3264,9 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       // animating even after the finger lifts (`drawing: false`) or while
       // mid-arrange, exactly like `levels/revealGrid.ts`'s own torch fade.
       // `snakeColourTick` reads `drawing`/`point` itself and is cheap (three
-      // short polylines), so it runs unthrottled, every frame — no separate
-      // `LIGHT_ANIM_TICK_MS`-style gate is worth the complexity here.
+      // short polylines), so it runs unthrottled, every frame. What IS throttled is the
+      // React state it feeds (~30 Hz, below): re-rendering this whole screen on every
+      // frame while a piece colours in was the cost.
       if (hasSnakeColour) {
         if (drawing !== snakeDrawingRef.current) {
           snakeDrawingRef.current = drawing
@@ -3283,7 +3290,13 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
           const isDone = next.pieces.length > 0 && next.pieces.every((p) => p.done)
           onRisingEdge(wasDone, isDone, () => playSfx('snakeColour'))
           snakeColourStateRef.current = next
-          setSnakeColourState(next)
+        }
+        // Throttled render: the ref above is always exact (scoring and the shimmer edge read
+        // it), the state that re-renders LevelPlay follows at ~30 Hz.
+        if (shouldRenderSnakeColour(snakeRenderedRef.current, snakeColourStateRef.current, lastSnakeRenderRef.current, timeMs)) {
+          snakeRenderedRef.current = snakeColourStateRef.current
+          lastSnakeRenderRef.current = timeMs
+          setSnakeColourState(snakeColourStateRef.current)
         }
       }
       // [T44] The torch over a routed level (`level.torch`): the light

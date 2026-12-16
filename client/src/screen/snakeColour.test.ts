@@ -6,8 +6,10 @@ import { describe, expect, it } from 'vitest'
 import {
   emptySnakeColourState,
   nextWakingIndex,
+  shouldRenderSnakeColour,
   snakeColourTick,
   SNAKE_COLOUR_FADE_MS,
+  SNAKE_COLOUR_RENDER_MS,
   type SnakeColourState,
   wakingPulseIndex,
 } from './snakeColour'
@@ -224,5 +226,47 @@ describe('wakingPulseIndex', () => {
   it('is null once every piece is done', () => {
     const done = { track: CORRIDOR_TRACK_START, progress: 1, fadeFrom: null, fadeStartProgress: 1, done: true, started: true }
     expect(wakingPulseIndex({ pieces: [done, done] }, false)).toBeNull()
+  })
+})
+
+describe('shouldRenderSnakeColour (the render throttle)', () => {
+  const rest = emptySnakeColourState(3)
+  const easing = (progress: number): SnakeColourState => ({
+    pieces: [{ ...rest.pieces[0], progress, started: true }, rest.pieces[1], rest.pieces[2]],
+  })
+
+  it('does nothing when what is drawn is already current', () => {
+    expect(shouldRenderSnakeColour(rest, rest, 0, 1000)).toBe(false)
+  })
+
+  it('lets a frame inside the interval through only once the interval has passed, so a skipped frame is caught later', () => {
+    const drawn = easing(0.2)
+    const current = easing(0.3)
+    expect(shouldRenderSnakeColour(drawn, current, 1000, 1000 + SNAKE_COLOUR_RENDER_MS - 1)).toBe(false)
+    expect(shouldRenderSnakeColour(drawn, current, 1000, 1000 + SNAKE_COLOUR_RENDER_MS)).toBe(true)
+  })
+
+  it('cuts a 60 Hz run of easing frames to about 30 Hz', () => {
+    let drawn = easing(0)
+    let last = 0
+    let renders = 0
+    for (let frame = 1; frame <= 60; frame++) {
+      const now = frame * (1000 / 60)
+      const current = easing(frame / 100)
+      if (shouldRenderSnakeColour(drawn, current, last, now)) {
+        drawn = current
+        last = now
+        renders++
+      }
+    }
+    expect(renders).toBeGreaterThanOrEqual(28)
+    expect(renders).toBeLessThanOrEqual(32)
+  })
+
+  it('shows a piece waking up or finishing at once, never waiting for the interval', () => {
+    const started = easing(0.05)
+    const finished: SnakeColourState = { pieces: [{ ...started.pieces[0], progress: 1, done: true }, rest.pieces[1], rest.pieces[2]] }
+    expect(shouldRenderSnakeColour(rest, started, 1000, 1001)).toBe(true)
+    expect(shouldRenderSnakeColour(started, finished, 1000, 1001)).toBe(true)
   })
 })
