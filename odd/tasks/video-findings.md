@@ -34,7 +34,7 @@ comes from the evaluation doc "Cursiva: qué hay hecho y qué falta" (https://cl
 - [x] T7 (`304f6ec`): Map: lighter fog on the first view. Route: delegated, same writer.
 - [x] T8 (`b10bdae`): Snake levels: no full LevelPlay re-render on every frame while a piece colours in. Route: delegated, same writer.
 - [x] T9: Parent checks on the new recording: T1–T7 seen in frames; duck-trail3 passed by real tracing (no skip);
-  the night light rings are drawn as stepped discs (no gradients allowed), not a video artefact, left as they are.
+  the night light rings still look stepped in the new recording; not investigated further (likely drawn as discs, since gradients via url(#) are banned).
   The recording also showed the real cause of the greeting (a return to the map in the same sitting), fixed by 4785e28.
 - [x] T10: Video recorded again on the PC (no level skipped) and edited: 9:47, delivered 2026-12-16.
 
