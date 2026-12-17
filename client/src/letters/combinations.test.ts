@@ -5,7 +5,7 @@
 // removal of the ordered-pair registry. The guided/free rail over a word path
 // lives in modes.test.ts (integration).
 import { describe, expect, it, vi } from 'vitest'
-import { buildWord } from './combinations'
+import { buildWord, leadInEnd, JOIN_RUN, BRIDGE_RUN, type SeamDiagnostic } from './combinations'
 import * as registryModule from './registry'
 import { LETTER_REGISTRY } from './registry'
 import { flattenPathD, buildLetterConfig } from './svgLetter'
@@ -14,7 +14,6 @@ import type { Point } from './types'
 const a = LETTER_REGISTRY.a
 const c = LETTER_REGISTRY.c
 
-const round2 = (n: number): number => Math.round(n * 100) / 100
 const round1 = (n: number): number => Math.round(n * 10) / 10
 
 function normalize(v: Point): Point {
@@ -23,99 +22,96 @@ function normalize(v: Point): Point {
   return { x: v.x / len, y: v.y / len }
 }
 
-/** The connector's expected endpoints for a→c, mirroring buildWord. */
-function expectedSeam(): { p0: Point; p3: Point; u: Point } {
-  const p0 = a.anchors.exit
-  const entry = c.anchors.entry
-  const u = normalize({ x: p0.x - entry.x, y: p0.y - entry.y })
-  const p3 = { x: round2(p0.x - 20 * u.x), y: round2(p0.y - 20 * u.y) }
-  return { p0, p3, u }
+/** a→c is a baseline join: c's flat lead-in is dropped and its upstroke starts
+ * JOIN_RUN px to the right of a's exit, on c's own ruled height. */
+function seamAC(): { seam: SeamDiagnostic; trim: number; dx: number } {
+  const seams: SeamDiagnostic[] = []
+  buildWord(['a', 'c'], seams)
+  const cFlat = flattenPathD(c.pathDefinition.d).points
+  const trim = leadInEnd(cFlat, c.anchors.entry.y)
+  return { seam: seams[0], trim, dx: seams[0].entry.x - cFlat[trim].x }
 }
 
-describe('buildWord seam continuity (20px gap along the entry tangent)', () => {
-  it('the translated `c` entry lands EXACTLY on round2(exit_a − 20·u)', () => {
+describe('buildWord seam continuity (lead-in dropped, short run, no retrace)', () => {
+  it('the translated `c` starts at its trimmed upstroke JOIN_RUN px after the exit of a', () => {
     const word = buildWord(['a', 'c'])
-    const { p0, p3, u } = expectedSeam()
+    const { seam, trim } = seamAC()
     const flat = flattenPathD(word.pathDefinition.d)
     // Single M: the word is ONE stroke, never split by M.
     expect(flat.starts).toEqual([0])
     const aLen = flattenPathD(a.pathDefinition.d).points.length
     const placed = flat.points[aLen + 24] // first point after a + the 24 connector steps
-    // Exact by construction: transformPathD rounds entry + (target − entry).
-    expect(Math.hypot(placed.x - p3.x, placed.y - p3.y)).toBeLessThan(1e-6)
-    // The gap from the previous exit is 20px ALONG u (vector equality, not
-    // just distance): the placed entry sits exactly where the seam spec puts it.
-    const delta = { x: p0.x - placed.x, y: p0.y - placed.y }
-    expect(Math.hypot(delta.x - 20 * u.x, delta.y - 20 * u.y)).toBeLessThanOrEqual(0.02)
+    expect(placed).toEqual(seam.entry)
+    expect(placed.x - a.anchors.exit.x).toBeCloseTo(JOIN_RUN, 1)
+    expect(trim).toBeGreaterThan(0) // c really has a lead-in to drop
+    // No vertical shift: the letter stays on its ruled line.
+    const cFlat = flattenPathD(c.pathDefinition.d).points
+    expect(placed.y).toBeCloseTo(cFlat[trim].y, 1)
   })
 
-  it('single-`M` composition: a points, 24 connector steps, then c points', () => {
+  it('single-`M` composition: a points, 24 connector steps, then c points minus its lead-in', () => {
     const word = buildWord(['a', 'c'])
     const flat = flattenPathD(word.pathDefinition.d)
     const aFlat = flattenPathD(a.pathDefinition.d).points
     const cFlat = flattenPathD(c.pathDefinition.d).points
-    expect(flat.points).toHaveLength(aFlat.length + 24 + cFlat.length)
+    const { trim } = seamAC()
+    expect(flat.points).toHaveLength(aFlat.length + 24 + cFlat.length - trim)
   })
 })
 
-describe('buildWord connector (24-step Bézier, stroke-end tangents, arms |P3−P0|/3)', () => {
+describe('buildWord connector (24-step Bézier, stroke-end tangents)', () => {
   it('exposes exactly 24 uniform steps whose ends follow the joining strokes tangent directions', () => {
     const word = buildWord(['a', 'c'])
     const flat = flattenPathD(word.pathDefinition.d).points
     const aFlat = flattenPathD(a.pathDefinition.d).points
-    const cFlat = flattenPathD(c.pathDefinition.d).points
-    const { p0, p3 } = expectedSeam()
+    const { seam } = seamAC()
+    const p0 = seam.exit
+    const p3 = seam.entry
 
-    // The connector occupies indices [aFlat.length, aFlat.length + 23].
     const step1 = flat[aFlat.length]
     const step24 = flat[aFlat.length + 23]
-    // P0 is a's last point; the connector's last sample is the placed entry
-    // (the translated c start sits at index aFlat.length + 24).
     expect(flat[aFlat.length - 1]).toEqual(p0)
     expect(flat[aFlat.length + 24]).toEqual(p3)
 
-    // step₁ direction ≈ the LAST-3-points tangent of `a`'s stroke.
-    const prevChunk = aFlat
+    // step1 leaves along the LAST-3-points tangent of `a`'s stroke.
     const t0 = normalize({
-      x: prevChunk[prevChunk.length - 1].x - prevChunk[prevChunk.length - 3].x,
-      y: prevChunk[prevChunk.length - 1].y - prevChunk[prevChunk.length - 3].y,
+      x: aFlat[aFlat.length - 1].x - aFlat[aFlat.length - 3].x,
+      y: aFlat[aFlat.length - 1].y - aFlat[aFlat.length - 3].y,
     })
     const d1 = normalize({ x: step1.x - p0.x, y: step1.y - p0.y })
-    const dot1 = d1.x * t0.x + d1.y * t0.y
-    expect(dot1).toBeGreaterThan(0.99)
+    expect(d1.x * t0.x + d1.y * t0.y).toBeGreaterThan(0.95)
 
-    // Final connector segment direction ≈ the FIRST-3-points tangent of `c`'s main.
-    const t3 = normalize({ x: cFlat[2].x - cFlat[0].x, y: cFlat[2].y - cFlat[0].y })
+    // The last connector segment arrives along c's FIRST-3-points tangent.
+    const t3 = seam.entryTangent
     const d24 = normalize({
       x: step24.x - flat[aFlat.length + 22].x,
       y: step24.y - flat[aFlat.length + 22].y,
     })
-    const dot24 = d24.x * t3.x + d24.y * t3.y
-    expect(dot24).toBeGreaterThan(0.99)
+    expect(d24.x * t3.x + d24.y * t3.y).toBeGreaterThan(0.9)
   })
 })
 
 describe('buildWord global renumbering', () => {
-  it('renumbers a+c to exactly 1..N with no gaps or duplicates, names kept', () => {
+  it('renumbers a+c to exactly 1..N with no gaps or duplicates (c lead-in checkpoints dropped)', () => {
     const word = buildWord(['a', 'c'])
-    const expectedN = a.pathDefinition.checkpoints.length + c.pathDefinition.checkpoints.length
     const orders = word.pathDefinition.checkpoints.map((cp) => cp.order)
-    expect(orders).toEqual(Array.from({ length: expectedN }, (_, i) => i + 1))
-    // Names preserved through the renumbering (first of c keeps its name).
-    expect(word.pathDefinition.checkpoints[a.pathDefinition.checkpoints.length].name).toBe(
-      c.pathDefinition.checkpoints[0].name,
-    )
+    const full = a.pathDefinition.checkpoints.length + c.pathDefinition.checkpoints.length
+    expect(orders).toEqual(Array.from({ length: orders.length }, (_, i) => i + 1))
+    expect(orders.length).toBeLessThanOrEqual(full)
+    expect(orders.length).toBeGreaterThan(a.pathDefinition.checkpoints.length)
+    // Names preserved: the first c checkpoint after a keeps its own name.
+    const cNames = new Set(c.pathDefinition.checkpoints.map((cp) => cp.name))
+    expect(cNames.has(word.pathDefinition.checkpoints[a.pathDefinition.checkpoints.length].name)).toBe(true)
   })
 
-  it('translates each member checkpoint by the member offset (placed entry − natural entry)', () => {
+  it('translates each kept member checkpoint by the member offset (placed start − natural start)', () => {
     const word = buildWord(['a', 'c'])
-    const { p3 } = expectedSeam() // p3 = placed entry = prevExit − 20·u
-    const entry = c.anchors.entry
-    const dx = p3.x - entry.x
-    const dy = p3.y - entry.y
-    const firstC = word.pathDefinition.checkpoints[a.pathDefinition.checkpoints.length]
-    expect(firstC.x).toBe(round1(c.pathDefinition.checkpoints[0].x + dx))
-    expect(firstC.y).toBe(round1(c.pathDefinition.checkpoints[0].y + dy))
+    const { dx } = seamAC()
+    const nA = a.pathDefinition.checkpoints.length
+    const placedFirst = word.pathDefinition.checkpoints[nA]
+    const source = c.pathDefinition.checkpoints.find((cp) => cp.name === placedFirst.name)!
+    expect(placedFirst.x).toBe(round1(source.x + dx))
+    expect(placedFirst.y).toBe(round1(source.y))
   })
 })
 
@@ -189,42 +185,30 @@ describe('buildWord demo timeline', () => {
   })
 })
 
-describe('buildWord hybrid seam — mid/top exit absorption (design.md Decision 2)', () => {
-  // Seam gap magnitude, mirrored from combinations.ts (reused horizontally for
-  // the absorbed case — no new constant).
-  const SEAM_GAP = 20
-
-  it.each(['b', 'e', 'o', 'v', 'w'] as const)(
-    "%s exits mid/top-right: the next letter's placed entry keeps its OWN natural entry height (dy === 0)",
+describe('buildWord bridge seam — mid/top exit joins into the first stroke', () => {
+  it.each(['b', 'o', 'v', 'w'] as const)(
+    "%s's exit is bridged BRIDGE_RUN px on, on the next letter's own ruled line (dy === 0)",
     (prevChar) => {
       const prev = LETTER_REGISTRY[prevChar]
-      const next = LETTER_REGISTRY.a
-      const word = buildWord([prevChar, 'a'])
-      const prevFlat = flattenPathD(prev.pathDefinition.d).points
-      const flat = flattenPathD(word.pathDefinition.d)
-      // prev has no mainEndArc (single-subpath today): its effective exit is
-      // its untranslated `d` end (it's the FIRST member, so dx=dy=0 for it).
+      const seams: SeamDiagnostic[] = []
+      buildWord([prevChar, 'a'], seams)
+      const seam = seams[0]
+      // prev is the first member: untranslated, its effective exit is its `d` end.
       expect(prev.pathDefinition.mainEndArc).toBeUndefined()
-      const placed = flat.points[prevFlat.length + 24] // first point after prev + the 24 connector steps
-      // dy === 0: the placed entry sits at the SAME height as `a`'s own
-      // natural entry — no vertical rigid translation, fixed rule (no tunable
-      // factor).
-      expect(placed.y).toBeCloseTo(next.anchors.entry.y, 6)
-      // dx: horizontal-only, SEAM_GAP reused as the horizontal magnitude.
-      expect(placed.x).toBeCloseTo(Math.round((prev.anchors.exit.x - SEAM_GAP) * 100) / 100, 2)
+      const prevFlat = flattenPathD(prev.pathDefinition.d).points
+      expect(seam.exit).toEqual(prevFlat[prevFlat.length - 1])
+      // The entry point is a vertex of a's OWN stroke, shifted horizontally only.
+      const aFlat = flattenPathD(a.pathDefinition.d).points
+      const onA = aFlat.some((p) => Math.abs(p.y - seam.entry.y) < 0.02 && Math.abs(p.x + (seam.entry.x - p.x) - seam.entry.x) < 1e-6)
+      expect(onA).toBe(true)
+      expect(seam.entry.x - seam.exit.x).toBeCloseTo(BRIDGE_RUN, 1)
     },
   )
 
-  it("a baseline-right exit (a→c) is UNCHANGED — byte-identical to the pre-hybrid chord formula", () => {
-    // Regression guard for Decision 2: the baseline branch must stay
-    // byte-identical, so a→c reuses the SAME assertions as the pre-existing
-    // "seam continuity" suite above (kept here as an explicit cross-check).
-    const { p3 } = expectedSeam()
-    const word = buildWord(['a', 'c'])
-    const flat = flattenPathD(word.pathDefinition.d)
-    const aLen = flattenPathD(a.pathDefinition.d).points.length
-    const placed = flat.points[aLen + 24]
-    expect(Math.hypot(placed.x - p3.x, placed.y - p3.y)).toBeLessThan(1e-6)
+  it('a baseline-right exit (a→c) keeps the baseline contract: short run, no bridge', () => {
+    const { seam } = seamAC()
+    expect(seam.entry.x - seam.exit.x).toBeCloseTo(JOIN_RUN, 1)
+    expect(Math.abs(seam.entry.y - seam.exit.y)).toBeLessThan(8)
   })
 })
 

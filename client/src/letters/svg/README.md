@@ -21,6 +21,14 @@ viewBox, with Y growing **downward**:
 So: 120px from the baseline up to the middle line, 240px up to the top line, and
 120px down to the descender line.
 
+## Slant
+
+The pipeline deskews every glyph to about 9 degrees (see `slant.ts`: one
+horizontal shear per glyph, measured on its own downstrokes), so you do not need
+to draw upright; draw what is comfortable and the lean is normalised. Draw loops
+(l b h k f e, descenders of g y) generously: two strands of a loop must stay at
+least ~60px apart, or the 46px corridor merges them.
+
 ## The two rules that matter
 
 1. **Start every letter at the baseline-left entry anchor** (Y ≈ 420, left side
@@ -34,7 +42,7 @@ So: 120px from the baseline up to the middle line, 240px up to the top line, and
 | b | alta | mid-right | termina en la línea media con el gancho (lazo) hacia la derecha |
 | c | media | baseline-right | |
 | d | alta | baseline-right | |
-| e | media | mid-right | tongue ends at mid-height |
+| e | media | baseline-right | round loop (>= 60px between its strands), tongue sweeps out along the baseline |
 | f | mixta | baseline-right | the school-cursive f spans ascender + descender; entry hook stays at the baseline (redraw pending — the pipeline squeezes the current f.svg into 180–540 until it lands) |
 | g | baja | baseline-right | |
 | h | alta | baseline-right | |
@@ -59,7 +67,7 @@ So: 120px from the baseline up to the middle line, 240px up to the top line, and
 
 The pipeline warns (console, 80px tolerance) when a stroke does not start near
 its entry anchor or does not end near its letter's exit corner — so a wrongly
-drawn letter tells you before the app does. `o v w` (top), `b e` (mid) and `r`
+drawn letter tells you before the app does. `o v w` (top), `b` (mid) and `r`
 (baseline) ended at their table anchors never warn.
 
 ## Multi-subpath letters (i, j, t, f, x)

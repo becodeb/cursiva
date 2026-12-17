@@ -89,8 +89,9 @@ weight for children of 1st and 2nd grade:
   the completion check redone in the paper style; hedgehog spines rooted in the body; child copy without
   "libreta" abstractions; llama stone crosses the path; more levels with moving obstacles. Route: delegated.
 - [ ] T5: Dolphin camera removed; dolphin levels fit one sheet. Route: delegated.
-- [ ] T6: Letter shapes: more upright, a rounder e, cleaner joins (o→l first). Route: delegated, checked with
-  renders.
+- [x] T6: Letter shapes: more upright, a rounder e, cleaner joins (o→l first). Route: delegated, checked with
+  renders. Commits e40e0ad (deskew to ~9 deg, e/loops/g/y redrawn, render script) and d14866a (joins drop the
+  lead-in, no dips). j p q s t z not redrawn; mano sheet is 1130 wide (cap raised to 1160).
 - [ ] T7: Letter teaching: rows of three, numbered arrows, memory and compare; help after two misses and skip
   after four, also in words; two-letter words before "ola" and "luna". Route: delegated.
 - [ ] T8: Upright tablet map: layout for portrait and the bubble attached to Pulpito. Route: delegated, checked

@@ -25,7 +25,7 @@
 // d end. The stored `d` remains a SINGLE-M polyline, never split by M, so
 // guided/free trace and evaluate consume the word unchanged. Error strings
 // in Spanish, house style.
-import { DEFERRED_SECONDARY_CHARS, exitKindFor } from './anchors'
+import { DEFERRED_SECONDARY_CHARS, exitKindFor, type ExitKind } from './anchors'
 import { LETTER_REGISTRY } from './registry'
 import {
   flattenPathD,
@@ -36,14 +36,28 @@ import {
 } from './svgLetter'
 import type { AnimationStep, LetterCheckpoint, LetterConfig, Point } from './types'
 
-/** Seam gap in virtual px — the placed entry lands 20px along `u`. */
-const SEAM_GAP = 20
+/** Horizontal run (px) between a BASELINE exit and the next letter's trimmed
+ * start: the next letter's flat baseline lead-in is dropped (its upstroke starts
+ * here), so the seam is one short continuous swing, never a retraced overlap. */
+export const JOIN_RUN = 10
+/** Horizontal run (px) of a bridge join from a top/mid exit to the next
+ * letter's first stroke. */
+export const BRIDGE_RUN = 30
+/** A bridge enters the next letter's rising stroke this far ABOVE the exit
+ * height when that stroke gets there (tall letters), so the seam rises
+ * monotonically and never dips under the exit. */
+const BRIDGE_RISE = 30
+/** Lead-in trimmed from the next letter: points within this many px of its
+ * entry height count as the flat baseline lead-in. */
+const LEAD_IN_BAND = 5
 /** A cubic-Bézier connector is sampled into exactly this many uniform `L` steps. */
 const CONNECTOR_STEPS = 24
 /** Perpendicular half-width of the connector ideal band (px), like the pipeline. */
 const CONNECTOR_BAND = 8
 /** Connectors closer than 1px are exact placements — no bridge segment. */
 const CONNECTOR_MIN_ARM = 1
+/** Bézier control arm as a fraction of the seam chord (longer = rounder seam). */
+const CONNECTOR_ARM = 0.45
 
 /** Round to 2 decimals — the `d`/anchors precision of pathFromPoints. */
 function round2(n: number): number {
@@ -88,6 +102,74 @@ function projectArc(points: Point[], p: Point): number {
   return acc
 }
 
+
+/** Tangent direction at vertex `i` looking `look` vertices ahead. */
+function forwardTangent(points: Point[], i: number, look = 3): Point {
+  const j = Math.min(points.length - 1, i + look)
+  const k = Math.max(0, j - look)
+  return normalize({ x: points[j].x - points[k].x, y: points[j].y - points[k].y })
+}
+
+/** First vertex of `points` that has left the flat baseline lead-in: the point
+ * from which the letter's own upstroke begins (never past the first quarter). */
+export function leadInEnd(points: Point[], entryY: number): number {
+  const limit = Math.floor(points.length / 4)
+  for (let i = 0; i < limit; i++) {
+    if (points[i].y <= entryY - LEAD_IN_BAND) return i
+  }
+  return 0
+}
+
+/**
+ * Where a letter is entered from a TOP/MID exit at height `exitY`: a bridge
+ * join runs along the exit height into the letter's first stroke, so the
+ * baseline lead-in (and the rise to the exit height) is dropped. Candidates, in
+ * order, all searched on the initial rising stroke only:
+ *  A. the first vertex BRIDGE_RISE above `exitY` (tall letters: l b h k f t d);
+ *  B. the first vertex at `exitY` whose tangent runs flat to the right (the
+ *     hump / top bar of m n a ...);
+ *  C. the first rightward vertex slightly under `exitY` (sharp tips: u e i);
+ *  D. the highest vertex of that stroke.
+ */
+export function bridgeEntryIndex(points: Point[], exitY: number): number {
+  let minY = Infinity
+  let end = points.length - 1
+  for (let i = 0; i < points.length; i++) {
+    if (points[i].y < minY) minY = points[i].y
+    if (points[i].y > minY + 25) {
+      end = i
+      break
+    }
+  }
+  const rightward = (i: number): Point | null => {
+    const t = forwardTangent(points, i)
+    return t.x > 0.05 ? t : null
+  }
+  for (let i = 0; i <= end; i++) {
+    if (points[i].y <= exitY - BRIDGE_RISE && rightward(i)) return i
+  }
+  for (let i = 0; i <= end; i++) {
+    const t = rightward(i)
+    if (points[i].y <= exitY + 3 && t && Math.abs(t.y) <= 0.5) return i
+  }
+  for (let i = 0; i <= end; i++) {
+    if (points[i].y <= exitY + 20 && rightward(i)) return i
+  }
+  let best = 0
+  for (let i = 0; i <= end; i++) if (points[i].y < points[best].y) best = i
+  return best
+}
+
+/** Distance from `p` to the nearest vertex of `points`. */
+function nearestDistance(points: Point[], p: Point): number {
+  let best = Infinity
+  for (const q of points) {
+    const d = Math.hypot(q.x - p.x, q.y - p.y)
+    if (d < best) best = d
+  }
+  return best
+}
+
 /** Sample the cubic P0→P3 (controls C1, C2) into `steps` uniform points. */
 function sampleCubic(p0: Point, c1: Point, c2: Point, p3: Point, steps: number): Point[] {
   const out: Point[] = []
@@ -100,6 +182,23 @@ function sampleCubic(p0: Point, c1: Point, c2: Point, p3: Point, steps: number):
     })
   }
   return out
+}
+
+/** What one seam looks like, for tests and the render script. */
+export interface SeamDiagnostic {
+  from: string
+  to: string
+  exitKind: ExitKind
+  /** Previous letter's effective exit (connector start). */
+  exit: Point
+  /** Next letter's trimmed start (connector end). */
+  entry: Point
+  /** Unit tangent of the previous stroke arriving at `exit`. */
+  exitTangent: Point
+  /** Unit tangent of the next stroke leaving `entry`. */
+  entryTangent: Point
+  /** The 24 connector samples, ending at `entry`. */
+  samples: Point[]
 }
 
 /** One concatenation unit of the combined `d`: points plus its demo timing. */
@@ -136,7 +235,7 @@ interface MemberParts {
  * Throws on unknown names and word-ineligible members. n=1 returns the
  * registry config object UNCHANGED (single-letter demo has no properties.d).
  */
-export function buildWord(names: string[]): LetterConfig {
+export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConfig {
   if (names.length === 0) {
     throw new Error('La palabra debe tener al menos 1 letra')
   }
@@ -164,36 +263,28 @@ export function buildWord(names: string[]): LetterConfig {
     const cfg = members[i]
     const isDeferred = DEFERRED_SECONDARY_CHARS.has(cfg.character)
 
-    // Placement depends on the PREVIOUS member's exit kind (design.md
-    // Decision 2). `baseline-right` (the default) keeps the original chord
-    // formula VERBATIM — byte-identical goldens: u = normalize(prevExit −
-    // entryNatural); placed entry = round2(prevExit − 20·u). `mid-right` /
-    // `top-right` (b e o v w) translate HORIZONTALLY only: the next letter
-    // stays at its own natural entry height (dy === 0, no tunable factor),
-    // reusing SEAM_GAP as the horizontal seam magnitude; the connector Bézier
-    // absorbs 100% of the vertical travel. dx/dy are UNROUNDED on purpose:
-    // the transformPathD rounding then reproduces the placed entry EXACTLY
-    // (R(entry + (target − entry)) === target).
+    // Placement depends on the PREVIOUS member's exit kind. Both kinds DROP the
+    // next letter's lead-in (the stretch from its baseline entry to where the
+    // join meets its own stroke) so the seam is one continuous stroke:
+    //  - baseline exit: the next letter starts at its trimmed upstroke,
+    //    JOIN_RUN px to the right of the exit (no retrace, no flat plateau);
+    //  - top/mid exit (b e o v w): a bridge run at the exit height into the
+    //    next letter's first stroke (see bridgeEntryIndex), BRIDGE_RUN px on.
+    // Never a vertical shift: every letter keeps its ruled-line placement.
     let dx = 0
-    let dy = 0
-    let placed: Point | null = null
+    let trim = 0
     if (prevExit) {
+      const natural = flattenPathD(cfg.pathDefinition.d).points
       const prevKind = exitKindFor(members[i - 1].character)
       if (prevKind === 'baseline') {
-        const u = normalize({
-          x: prevExit.x - cfg.anchors.entry.x,
-          y: prevExit.y - cfg.anchors.entry.y,
-        })
-        placed = {
-          x: round2(prevExit.x - SEAM_GAP * u.x),
-          y: round2(prevExit.y - SEAM_GAP * u.y),
-        }
+        trim = leadInEnd(natural, cfg.anchors.entry.y)
+        dx = prevExit.x + JOIN_RUN - natural[trim].x
       } else {
-        placed = { x: round2(prevExit.x - SEAM_GAP), y: cfg.anchors.entry.y }
+        trim = bridgeEntryIndex(natural, prevExit.y)
+        dx = prevExit.x + BRIDGE_RUN - natural[trim].x
       }
-      dx = placed.x - cfg.anchors.entry.x
-      dy = placed.y - cfg.anchors.entry.y
     }
+    const dy = 0
 
     // Flatten the TRANSLATED stored `d`, then split main/tail through the
     // ONE shared cut (svgLetter.ts's splitMainTail — same helper P4 uses for
@@ -204,7 +295,18 @@ export function buildWord(names: string[]): LetterConfig {
       y: round2(cfg.anchors.exit.y + dy),
     }
     const mainArc = cfg.pathDefinition.mainEndArc
-    const { main, tail } = splitMainTail(flat.points, mainArc, translatedExit)
+    const split = splitMainTail(flat.points, mainArc, translatedExit)
+    const { tail } = split
+    // Drop the lead-in the join replaces (nothing for the first letter).
+    const main = split.main.slice(trim)
+    const placed: Point | null = prevExit ? main[0] : null
+    let trimArc = 0
+    for (let k = 1; k <= trim; k++) {
+      trimArc += Math.hypot(
+        flat.points[k].x - flat.points[k - 1].x,
+        flat.points[k].y - flat.points[k - 1].y,
+      )
+    }
 
     // Effective exit for the NEXT seam: x → d end; deferred → main end
     // (translated exit anchor); single-subpath → d end (identical values).
@@ -220,6 +322,7 @@ export function buildWord(names: string[]): LetterConfig {
         y: round1(cp.y + dy),
       }
       const arc = projectArc(flat.points, { x: tcp.x, y: tcp.y })
+      if (arc < trimArc) continue // inside the dropped lead-in
       if (mainArc === undefined || arc <= mainArc) cpsMain.push(tcp)
       else cpsTail.push(tcp)
     }
@@ -227,9 +330,13 @@ export function buildWord(names: string[]): LetterConfig {
 
     // Translate the member's ideal cloud (the full stroke incl. secondaries —
     // the scoring target is the whole letter).
-    const memberIdeal: Array<readonly [number, number]> = cfg.pathDefinition.ideal.map(
-      ([x, y]) => [round1(x + dx), round1(y + dy)] as const,
-    )
+    const kept = [...main, ...tail]
+    const memberIdeal: Array<readonly [number, number]> = cfg.pathDefinition.ideal
+      .map(([x, y]) => [round1(x + dx), round1(y + dy)] as const)
+      // Ideal points of the dropped lead-in would be unreachable ink.
+      .filter(
+        ([x, y]) => trim === 0 || nearestDistance(kept, { x, y }) <= CONNECTOR_BAND + 1,
+      )
     ideal.push(...memberIdeal)
 
     // Connector from the PREVIOUS member's effective exit to THIS member's
@@ -248,11 +355,21 @@ export function buildWord(names: string[]): LetterConfig {
           x: main[2].x - main[0].x,
           y: main[2].y - main[0].y,
         })
-        const arm = gap / 3
+        const arm = gap * CONNECTOR_ARM
         const c1 = { x: p0.x + arm * t0.x, y: p0.y + arm * t0.y }
         const c2 = { x: placed.x - arm * t3.x, y: placed.y - arm * t3.y }
         const steps = sampleCubic(p0, c1, c2, placed, CONNECTOR_STEPS)
         segmentOrder.push({ points: steps, ms: 500 })
+        seams?.push({
+          from: members[i - 1].character,
+          to: cfg.character,
+          exitKind: exitKindFor(members[i - 1].character),
+          exit: p0,
+          entry: placed,
+          exitTangent: t0,
+          entryTangent: t3,
+          samples: steps,
+        })
 
         // Ideal: ±8px perpendicular band around each of the 24 samples.
         for (let s = 0; s < steps.length; s++) {

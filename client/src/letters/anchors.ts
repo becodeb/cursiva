@@ -6,7 +6,8 @@
 // All letters ENTER at baseline-left; the exit varies by letter shape:
 // - default: baseline-right (the stroke finishes on the baseline)
 // - o v w: top-right (these letters end at the top of their body)
-// - b e: mid-right (b ends at the middle line with its hook; e at mid-height)
+// - b: mid-right (ends at the middle line with its hook). e now ends on the
+//   baseline like the other letters (its redrawn tongue sweeps out along it)
 // - r: baseline-right (the arm stays at mid-height but the connecting stroke
 //   descends to the baseline)
 //
@@ -22,7 +23,6 @@ export const EXIT_BY_CHAR: Readonly<Record<string, ExitKind>> = {
   v: 'top',
   w: 'top',
   b: 'mid',
-  e: 'mid',
 }
 
 /** Letters whose pen-lift strokes are declared secondary subpaths:

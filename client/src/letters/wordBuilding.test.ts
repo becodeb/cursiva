@@ -5,7 +5,7 @@
 // configs (built through the real pipeline) until real t/i/x SVGs land.
 import { describe, expect, it, vi } from 'vitest'
 import { LETTER_REGISTRY } from './registry'
-import { buildWord } from './combinations'
+import { buildWord, leadInEnd, JOIN_RUN, type SeamDiagnostic } from './combinations'
 import { nextWord, flowWord, type WordFlowState } from '../screen/MainScreen'
 import { buildLetterConfig, flattenPathD, isWordEligible } from './svgLetter'
 import { letraA } from './letra_a'
@@ -70,33 +70,27 @@ LETTER_REGISTRY.i = iLetter
 LETTER_REGISTRY.x = xLetter
 
 describe('buildWord seam geometry (T2.2–T2.3)', () => {
-  it('places the second letter entry exactly at prevEffectiveExit − 20·u (u = normalize(prevExit − entryNatural))', () => {
-    const word = buildWord(['a', 'c'])
-    const exitA = a.anchors.exit
-    const entryC = c.anchors.entry
-    const u = normalize({ x: exitA.x - entryC.x, y: exitA.y - entryC.y })
-    const target = {
-      x: Math.round((exitA.x - 20 * u.x) * 100) / 100,
-      y: Math.round((exitA.y - 20 * u.y) * 100) / 100,
-    }
+  it('starts the second letter at its trimmed upstroke, JOIN_RUN px after the previous exit', () => {
+    const seams: SeamDiagnostic[] = []
+    const word = buildWord(['a', 'c'], seams)
     const flat = flattenPathD(word.pathDefinition.d)
-    // The word is [a][connector][c]: c's placed entry is the first point AFTER
+    // The word is [a][connector][c − lead-in]: c's start is the first point AFTER
     // a's polyline and the 24 connector steps.
     const aLen = flattenPathD(a.pathDefinition.d).points.length
     const placed = flat.points[aLen + 24]
-    expect(Math.hypot(placed.x - target.x, placed.y - target.y)).toBeLessThanOrEqual(0.01)
+    expect(placed).toEqual(seams[0].entry)
+    expect(placed.x - a.anchors.exit.x).toBeCloseTo(JOIN_RUN, 1)
   })
 
-  it('the gap direction and magnitude match u exactly (vector contract, not just distance)', () => {
-    const word = buildWord(['a', 'c'])
-    const exitA = a.anchors.exit
-    const entryC = c.anchors.entry
-    const u = normalize({ x: exitA.x - entryC.x, y: exitA.y - entryC.y })
-    const flat = flattenPathD(word.pathDefinition.d)
-    const aLen = flattenPathD(a.pathDefinition.d).points.length
-    const placed = flat.points[aLen + 24]
-    const delta = { x: exitA.x - placed.x, y: exitA.y - placed.y }
-    expect(Math.hypot(delta.x - 20 * u.x, delta.y - 20 * u.y)).toBeLessThanOrEqual(0.02)
+  it('never goes back on itself: the seam only moves forward along the baseline', () => {
+    const seams: SeamDiagnostic[] = []
+    buildWord(['a', 'c'], seams)
+    const { samples, exit } = seams[0]
+    let prevX = exit.x
+    for (const p of samples) {
+      expect(p.x).toBeGreaterThanOrEqual(prevX - 0.01)
+      prevX = p.x
+    }
   })
 })
 
@@ -105,28 +99,25 @@ describe('buildWord connector (T2.4)', () => {
     const word = buildWord(['a', 'c'])
     const flat = flattenPathD(word.pathDefinition.d)
     const aLen = flattenPathD(a.pathDefinition.d).points.length
-    const cLen = flattenPathD(c.pathDefinition.d).points.length
-    expect(flat.points).toHaveLength(aLen + 24 + cLen)
+    const cFlat = flattenPathD(c.pathDefinition.d).points
+    const trim = leadInEnd(cFlat, c.anchors.entry.y)
+    expect(flat.points).toHaveLength(aLen + 24 + cFlat.length - trim)
   })
 
-  it('step₁ follows the last-3-points tangent of `a`; step₂₄ the first-3-points tangent of `c`', () => {
-    const word = buildWord(['a', 'c'])
+  it('leaves along the exit tangent of `a` and arrives along the start tangent of `c`', () => {
+    const seams: SeamDiagnostic[] = []
+    const word = buildWord(['a', 'c'], seams)
     const flat = flattenPathD(word.pathDefinition.d).points
     const aFlat = flattenPathD(a.pathDefinition.d).points
-    const cFlat = flattenPathD(c.pathDefinition.d).points
-    const p0 = aFlat[aFlat.length - 1]
-    const t0 = normalize({
-      x: aFlat[aFlat.length - 1].x - aFlat[aFlat.length - 3].x,
-      y: aFlat[aFlat.length - 1].y - aFlat[aFlat.length - 3].y,
-    })
-    const t3 = normalize({ x: cFlat[2].x - cFlat[0].x, y: cFlat[2].y - cFlat[0].y })
+    const { exit: p0, exitTangent: t0, entryTangent: t3 } = seams[0]
     const step1 = flat[aFlat.length]
     const step24 = flat[aFlat.length + 23] // last sample == placed entry
     const d1 = normalize({ x: step1.x - p0.x, y: step1.y - p0.y })
-    // Direction of the LAST connector segment (step23 → step24), aligned with t3.
     const d24 = normalize({ x: step24.x - flat[aFlat.length + 22].x, y: step24.y - flat[aFlat.length + 22].y })
-    expect(d1.x * t0.x + d1.y * t0.y).toBeGreaterThan(0.99)
-    expect(d24.x * t3.x + d24.y * t3.y).toBeGreaterThan(0.99)
+    // Within ~30 degrees of the joining strokes at either end (the seam is a
+    // short swing from a flat exit into a rising stroke).
+    expect(d1.x * t0.x + d1.y * t0.y).toBeGreaterThan(0.85)
+    expect(d24.x * t3.x + d24.y * t3.y).toBeGreaterThan(0.85)
   })
 })
 
@@ -141,12 +132,13 @@ describe('buildWord deferral and immediacy (T2.4–T2.5, letter-model)', () => {
       const iFlat = flattenPathD(iLetter.pathDefinition.d).points
       const tCut = cutIndexAtArc(tFlat, tLetter.pathDefinition.mainEndArc!)
       const iCut = cutIndexAtArc(iFlat, iLetter.pathDefinition.mainEndArc!)
+      const iTrim = leadInEnd(iFlat, iLetter.anchors.entry.y) // lead-in dropped by the join
       // Composition: [t main][connector][i main][t cross][i dot] — the two
       // secondaries are the LAST two segments, in word order.
       expect(segments.map((s) => s.length)).toEqual([
         tCut + 1,
         24,
-        iCut + 1,
+        iCut + 1 - iTrim,
         tFlat.length - tCut - 1,
         iFlat.length - iCut - 1,
       ])
@@ -228,8 +220,12 @@ describe('buildWord global renumbering (T2.5)', () => {
     const orders = word.pathDefinition.checkpoints.map((cp) => cp.order)
     // The spec scenario pins 9+6 → exactly 1..15; the invariant holds for the
     // real checkpoint counts whatever they are.
-    expect(orders).toEqual(Array.from({ length: nA + nC }, (_, i) => i + 1))
-    expect(word.pathDefinition.checkpoints[nA].name).toBe(c.pathDefinition.checkpoints[0].name)
+    expect(orders).toEqual(Array.from({ length: orders.length }, (_, i) => i + 1))
+    // c's lead-in checkpoints are dropped by the join, never more than that.
+    expect(orders.length).toBeLessThanOrEqual(nA + nC)
+    expect(orders.length).toBeGreaterThan(nA)
+    const cNames = c.pathDefinition.checkpoints.map((cp) => cp.name)
+    expect(cNames).toContain(word.pathDefinition.checkpoints[nA].name)
   })
 })
 
@@ -292,7 +288,9 @@ describe('buildWord ideal cloud (T2.5)', () => {
     const word = buildWord(['a', 'c'])
     const memberPoints = a.pathDefinition.ideal.length + c.pathDefinition.ideal.length
     // 24 connector samples × 2 perpendicular band points.
-    expect(word.pathDefinition.ideal).toHaveLength(memberPoints + 24 * 2)
+    // (c's dropped lead-in sheds its ideal points.)
+    expect(word.pathDefinition.ideal.length).toBeLessThanOrEqual(memberPoints + 24 * 2)
+    expect(word.pathDefinition.ideal.length).toBeGreaterThan(a.pathDefinition.ideal.length + 24 * 2)
   })
 })
 
