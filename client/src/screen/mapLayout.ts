@@ -1,90 +1,71 @@
-// Where the zoo map and Pulpito's speech bubble sit on a screen held upright.
+// How the zoo map fills a screen held upright.
 //
-// The map is a wide diorama (1000x600 stage units), fitted at full width and
-// never cropped, so on a tall screen it is a band across the middle and the
-// rest is free. A bubble drawn over the map in map units shrinks with the map
-// (11 px text at 800x1280), so when a free band exists the bubble leaves the
-// map and takes the band, at a size set by the screen instead of the stage.
-// Landscape has no free band and keeps the bubble on the map, untouched.
+// The map is a wide diorama (1000x600 stage units). Fitted at full width on a tall
+// screen it is a small island with a big empty band above and below, and a bubble
+// drawn over it in stage units reads tiny. So held upright (a tablet on its side
+// is landscape and untouched) the map is zoomed in instead: the window shows the
+// part of the stage that matters, Pulpito's plaza and the one stop the child is
+// heading to, and the left and right edges are cropped. The journey is linear, so
+// nothing else needs to be reachable by panning.
 //
 // Pure and DOM-free: ZooMap measures its container and asks.
 
 import type { ArtBox } from '../canvas/placeArt'
-import { ZOO_SPEECH_BUBBLE_ART } from '../detective/assets'
-import { ZOO_SPEECH_BUBBLE_TAIL } from './bubblePlacement'
-
-export interface PxRect {
-  left: number
-  top: number
-  width: number
-  height: number
-}
+import type { Rect } from '../zoo/sectors'
 
 export type MapLayout =
   | { mode: 'overlay' }
   | {
-      mode: 'band'
-      /** Insets for `fitContentWithInsets`: they park the map under the bubble. */
-      insets: { top: number; right: number; bottom: number; left: number }
-      /** The speech bubble, in container pixels (tail at its bottom left, unmirrored). */
-      bubble: PxRect
-      /** The bubble's own font size in px (6.4cqw of its width, see ZOO_CSS). */
-      captionPx: number
+      mode: 'portrait'
+      /** The visible window in stage units: the root svg's viewBox. */
+      bounds: ArtBox
+      /** CSS px per stage unit at that window. */
+      pxPerUnit: number
     }
 
 export interface MapLayoutOptions {
-  /** Stage x of the one speaker (the Pulpito in the plaza): the bubble's tail tip lands above it. */
-  focusX?: number
-  /** Stage y of the highest thing the bubble must not cover (the Pulpito, the highlighted
-   *  sector with its arrow, the footprints, a rescued animal). The bubble sinks into the
-   *  map's top (fog) no further than this. */
-  clearTop?: number
+  /** What must be fully in view, in stage units: Pulpito, the highlighted sector with its ring. */
+  focus?: readonly Rect[]
 }
 
 /** Narrower than this the whole map is replaced by the "rotate" notice. */
-export const MAP_BAND_MIN_WIDTH = 560
+export const MAP_PORTRAIT_MIN_WIDTH = 560
 /** Room kept clear at the top for the HUD buttons (64 px target plus padding). */
 export const MAP_HUD_RESERVE_PX = 96
-/** The smallest the spoken text may get before the band layout gives up. */
-export const MAP_CAPTION_MIN_PX = 22
-/** Bubble width as a share of the container width, at most. */
-const BUBBLE_SHARE = 0.62
-/** The caption is 6.4cqw of the bubble: the rule in ZOO_CSS, restated. */
-const CAPTION_SHARE = 0.064
-const GAP_PX = 16
-const SIDE_PX = 12
-/** How far above whatever must stay clear the tail tip stops, px. */
-const CLEAR_MARGIN_PX = 12
+/** The smallest the spoken text may be when the map is held upright, CSS px. */
+export const PORTRAIT_BUBBLE_MIN_CAPTION_PX = 22
+/** The smallest zoom, as a multiple of the fit-to-width size, when the focus allows it. */
+export const MAP_PORTRAIT_MIN_ZOOM = 1.5
+/** The largest zoom, as a multiple of the fit-to-width size. */
+export const MAP_PORTRAIT_MAX_ZOOM = 1.9
+/** Stage units of air kept around the focus, each side. */
+const FOCUS_MARGIN = 36
 
 const NONE: MapLayout = { mode: 'overlay' }
 
+function union(rects: readonly Rect[]): Rect {
+  const x0 = Math.min(...rects.map((r) => r.x))
+  const y0 = Math.min(...rects.map((r) => r.y))
+  const x1 = Math.max(...rects.map((r) => r.x + r.w))
+  const y1 = Math.max(...rects.map((r) => r.y + r.h))
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+}
+
 export function mapLayout(box: ArtBox, width: number, height: number, options: MapLayoutOptions = {}): MapLayout {
-  if (!(width >= MAP_BAND_MIN_WIDTH) || !(height > 0) || !(box.width > 0) || !(box.height > 0)) return NONE
-  const k = width / box.width
-  // Height-limited screens (every landscape one) have no free band.
-  if (box.height * k > height) return NONE
-  const mapHeight = box.height * k
-  const ratio = ZOO_SPEECH_BUBBLE_ART.h / ZOO_SPEECH_BUBBLE_ART.w
-  const tailX = ZOO_SPEECH_BUBBLE_TAIL.tailX
-  const focusPx = width / 2 + ((options.focusX ?? box.x + box.width / 2) - (box.x + box.width / 2)) * k
-  // Where the bubble's bottom (its tail tip) sits relative to the map's top: a gap above it by
-  // default, sinking into the map as far as the options allow so the tail reaches the speaker.
-  const sinkLimit = (options.clearTop ?? 0) * k - CLEAR_MARGIN_PX
-  const bottomRel = Math.max(-GAP_PX, Math.min(sinkLimit, width * 0.2))
-  // As wide as reads well: the tail tip stays over the speaker, so the body reaches right.
-  const reach = (width - SIDE_PX - focusPx) / (1 - tailX)
-  const room = (height - MAP_HUD_RESERVE_PX - mapHeight + bottomRel) / ratio
-  const bubbleWidth = Math.floor(Math.min(width * BUBBLE_SHARE, reach, room))
-  if (bubbleWidth * CAPTION_SHARE < MAP_CAPTION_MIN_PX) return NONE
-  const bubbleHeight = bubbleWidth * ratio
-  // One composition, centred as a whole: the bubble and the map read as a pair.
-  const group = bubbleHeight - bottomRel + mapHeight
-  const top = Math.max(MAP_HUD_RESERVE_PX, (height - group) / 2)
-  const mapTop = top + bubbleHeight - bottomRel
-  return {
-    mode: 'band',
-    insets: { top: mapTop, right: 0, bottom: height - mapTop - mapHeight, left: 0 },
-    bubble: { left: Math.max(SIDE_PX, focusPx - tailX * bubbleWidth), top, width: bubbleWidth, height: bubbleHeight },
-    captionPx: bubbleWidth * CAPTION_SHARE,
-  }
+  if (!(width >= MAP_PORTRAIT_MIN_WIDTH) || !(height > width) || !(box.width > 0) || !(box.height > 0)) return NONE
+  const fit = width / box.width
+  const focus = options.focus && options.focus.length > 0 ? union(options.focus) : { x: box.x + box.width / 2, y: box.y + box.height / 2, w: 0, h: 0 }
+  // As close as the focus lets it be, never below the plain fit and never past the
+  // zoom at which the stage's height alone fills the screen.
+  const byFocus = width / (focus.w + 2 * FOCUS_MARGIN)
+  const k = Math.max(fit, Math.min(fit * MAP_PORTRAIT_MAX_ZOOM, height / box.height, byFocus))
+  const w = width / k
+  const h = height / k
+  const x = Math.min(Math.max(focus.x + focus.w / 2 - w / 2, box.x), box.x + box.width - w)
+  // Centred on the focus, held inside the stage while it is tall enough to hold the window
+  // (otherwise centred on the stage), and never so high that the focus meets the HUD.
+  const midY = focus.y + focus.h / 2
+  const wanted = h <= box.height ? Math.min(Math.max(midY - h / 2, box.y), box.y + box.height - h) : box.y + box.height / 2 - h / 2
+  const y = Math.min(wanted, focus.y - MAP_HUD_RESERVE_PX / k)
+  return { mode: 'portrait', bounds: { x, y, width: w, height: h }, pxPerUnit: k }
 }

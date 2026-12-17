@@ -5,6 +5,7 @@ import { ZOO_OCTOPUS_BACKPACK_ART } from '../detective/assets'
 import { bubblePlacement } from '../zoo/adventures'
 import { MAP_STAGE_BOX, overlapArea, PLAZA_CENTRE, SECTORS, type Rect } from '../zoo/sectors'
 import { captionPxOf, growBubbleForPhone, MAP_BUBBLE_MIN_CAPTION_PX } from './mapBubbleGrow'
+import { mapLayout } from './mapLayout'
 
 const PAD = 30
 const pulpitoBox = placeArt(ZOO_OCTOPUS_BACKPACK_ART, 150, PLAZA_CENTRE)
@@ -84,3 +85,41 @@ describe('growBubbleForPhone (the map bubble on a phone held sideways)', () => {
     expect(out).toBe(box)
   })
 })
+
+describe('growBubbleForPhone confined to a cropped window (the map held upright)', () => {
+  const PORTRAIT_FLOOR = 22
+  for (const [w, h] of [[800, 1280], [768, 1024], [1024, 1366]]) {
+    for (const { id, hit } of HITS) {
+      it(`keeps a 22 px bubble inside the window, ${id} at ${w}x${h}`, () => {
+        const ring = { x: hit.x - PAD, y: hit.y - PAD, w: hit.w + 2 * PAD, h: hit.h + 2 * PAD }
+        const layout = mapLayout(MAP_STAGE_BOX, w, h, { focus: [pulpito, ring] })
+        if (layout.mode !== 'portrait') throw new Error('expected portrait')
+        const { bounds, pxPerUnit } = layout
+        const box = bubblePlacement(hit)
+        const grown = growBubbleForPhone({
+          box,
+          pxPerUnit,
+          bounds,
+          pulpito,
+          plazaCentre: PLAZA_CENTRE,
+          avoid: [ring],
+          minCaptionPx: PORTRAIT_FLOOR,
+          confine: true,
+          softAvoid: [],
+          coreAvoid: [[inset(ring, 0.14)], [inset(ring, 0.3)]],
+        })
+        expect(captionPxOf(grown.w, pxPerUnit)).toBeGreaterThanOrEqual(PORTRAIT_FLOOR - 0.01)
+        expect(grown.x).toBeGreaterThanOrEqual(bounds.x)
+        expect(grown.y).toBeGreaterThanOrEqual(bounds.y)
+        expect(grown.x + grown.w).toBeLessThanOrEqual(bounds.x + bounds.width)
+        expect(grown.y + grown.h).toBeLessThanOrEqual(bounds.y + bounds.height)
+        // Never over the highlighted sector's solid middle.
+        expect(overlapArea(grown, inset(ring, 0.3))).toBe(0)
+      })
+    }
+  }
+})
+
+function inset(r: Rect, share: number): Rect {
+  return { x: r.x + r.w * share, y: r.y + r.h * share, w: r.w * (1 - 2 * share), h: r.h * (1 - 2 * share) }
+}

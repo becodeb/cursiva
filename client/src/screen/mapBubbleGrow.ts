@@ -45,6 +45,16 @@ export interface GrowBubbleInput {
   /** The highlighted sector with its ring, and every animal standing on the map. */
   readonly avoid: readonly Rect[]
   readonly minCaptionPx?: number
+  /** The window crops the stage (the map held upright): even a box that already reads well must
+   *  sit inside it, so it is searched for like a grown one. */
+  readonly confine?: boolean
+  /** Only when `confine`: what the bubble stays clear of while it can, and covers (rescued animals
+   *  that are already home) rather than leave the window when nothing else fits. */
+  readonly softAvoid?: readonly Rect[]
+  /** Only when `confine`, the last resort when even that leaves nothing: the `avoid` boxes shrunk to
+   *  their solid core (the corners of a ring's box are empty), so the bubble may graze the highlight
+   *  but never leaves the window. Each entry is one more step in, tried in turn. */
+  readonly coreAvoid?: readonly (readonly Rect[])[]
 }
 
 /** The caption's size for a bubble `width` stage units wide. */
@@ -112,8 +122,12 @@ function standardBox(anchor: Corner, w: number, plaza: { x: number; y: number },
 export function growBubbleForPhone(input: GrowBubbleInput): BubbleBox {
   const { box, pxPerUnit, bounds, pulpito, plazaCentre, avoid } = input
   const floorPx = input.minCaptionPx ?? MAP_BUBBLE_MIN_CAPTION_PX
-  if (!(pxPerUnit > 0) || captionPxOf(box.w, pxPerUnit) >= floorPx) return box
+  if (!(pxPerUnit > 0)) return box
+  if (!input.confine && captionPxOf(box.w, pxPerUnit) >= floorPx) return box
   const wanted = floorPx / (pxPerUnit * CAPTION_SHARE)
+  // The widths tried run between the standard box and the one the floor needs, whichever is wider first.
+  const widest = Math.max(wanted, box.w)
+  const narrowest = Math.min(wanted, box.w)
   const edge = EDGE_PX / pxPerUnit
   const visible: Rect = { x: bounds.x + edge, y: bounds.y + edge, w: bounds.width - 2 * edge, h: bounds.height - 2 * edge }
   const hud: Rect[] = [
@@ -127,8 +141,7 @@ export function growBubbleForPhone(input: GrowBubbleInput): BubbleBox {
   ]
   // It never covers more of him than the standard box did.
   const allowedOnPulpito = overlapArea(bodyOf(box, box.anchor), pulpito)
-  const obstacles = [...avoid, ...hud]
-  const fits = (rect: Rect, anchor: Corner): boolean => {
+  const fitsWith = (obstacles: readonly Rect[]) => (rect: Rect, anchor: Corner): boolean => {
     if (rect.x < visible.x || rect.y < visible.y || rect.x + rect.w > visible.x + visible.w || rect.y + rect.h > visible.y + visible.h) return false
     const body = bodyOf(rect, anchor)
     if (overlapArea(body, pulpito) > allowedOnPulpito + 1) return false
@@ -140,17 +153,19 @@ export function growBubbleForPhone(input: GrowBubbleInput): BubbleBox {
     sideCandidate('left', pulpito, plazaCentre),
     sideCandidate('right', pulpito, plazaCentre),
   ]
-  let best: { rect: Rect; anchor: Corner } | null = null
-  for (let step = 0; step <= SCALE_STEPS; step++) {
-    const w = wanted - ((wanted - box.w) * step) / SCALE_STEPS
-    for (const candidate of candidates) {
-      const rect = candidate.at(w)
-      if (fits(rect, candidate.anchor)) {
-        best = { rect, anchor: candidate.anchor }
-        break
+  const search = (fits: (rect: Rect, anchor: Corner) => boolean): { rect: Rect; anchor: Corner } | null => {
+    for (let step = 0; step <= SCALE_STEPS; step++) {
+      const w = widest - ((widest - narrowest) * step) / SCALE_STEPS
+      for (const candidate of candidates) {
+        const rect = candidate.at(w)
+        if (fits(rect, candidate.anchor)) return { rect, anchor: candidate.anchor }
       }
     }
-    if (best) break
+    return null
   }
+  const best =
+    search(fitsWith([...avoid, ...(input.softAvoid ?? []), ...hud])) ??
+    (input.confine && input.softAvoid ? search(fitsWith([...avoid, ...hud])) : null) ??
+    (input.confine ? (input.coreAvoid ?? []).reduce<ReturnType<typeof search>>((found, core) => found ?? search(fitsWith([...core, ...hud])), null) : null)
   return best ? { ...best.rect, anchor: best.anchor } : box
 }

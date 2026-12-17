@@ -18,7 +18,7 @@ import { flushSync } from 'react-dom'
 import CaptionedArt from '../detective/CaptionedArt'
 import { fitContentWithInsets, SHEET_PAPER } from '../canvas/TraceCanvas'
 import { growBubbleForPhone } from './mapBubbleGrow'
-import { mapLayout } from './mapLayout'
+import { mapLayout, PORTRAIT_BUBBLE_MIN_CAPTION_PX } from './mapLayout'
 import {
   isPlaceholderArt,
   OCTOPUS_ART,
@@ -947,8 +947,6 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
   // `tailOriginFor`'s own header, above. Computed unconditionally (a cheap
   // pure function over `bubblePlaced?.anchor ?? 'above-left'`) rather than
   // only inside the render below, so the JSX there stays a plain lookup.
-  // The band bubble is never mirrored or flipped: its tail hangs at the bottom left.
-  const bandTailOrigin = tailOriginFor('above-right')
   // Arrival/dismiss/reopen (D4): the bubble shows the instant its own
   // subject sector changes (a fresh `ZooMap` mount counts as an "arrival" in
   // its own right — `App.tsx` never keeps this component mounted across a
@@ -1123,38 +1121,43 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
   // (`docs/12` §3), unlike a level's header/footer rows, so there is no
   // safe-rectangle shrink to account for here.
   //
-  // Held upright there is a free band above and below the full-width map: the
-  // layout (`screen/mapLayout.ts`) parks the map under a speech band through
-  // the same insets a level's chrome uses, so the map is never cropped. In
-  // landscape it answers "overlay" and the insets stay zero, byte for byte.
-  const clearTop = Math.min(
-    pulpitoBox.y,
-    ...(spotlightSector?.hit ? [spotlightSector.hit.y - SPOTLIGHT_PAD] : []),
-    ...recoveredBoxes.map((b) => b.y),
-  )
-  const layout = containerSize
-    ? mapLayout(MAP_STAGE_BOX, containerSize.width, containerSize.height, { focusX: PLAZA_CENTRE.x, clearTop })
+  // Held upright the stage is zoomed in instead (`screen/mapLayout.ts`): the window centres on
+  // Pulpito and the one stop ahead, cropping the sides, and the bubble is placed inside that
+  // window by the same overlay logic as in landscape. Landscape answers "overlay": the plain
+  // cover fit, byte for byte.
+  const spotlightRing: Rect | null = spotlightSector?.hit
+    ? {
+        x: spotlightSector.hit.x - SPOTLIGHT_PAD,
+        y: spotlightSector.hit.y - SPOTLIGHT_PAD,
+        w: spotlightSector.hit.w + 2 * SPOTLIGHT_PAD,
+        h: spotlightSector.hit.h + 2 * SPOTLIGHT_PAD,
+      }
     : null
-  const band = layout?.mode === 'band' ? layout : null
-  const displayBounds: ArtBox = containerSize
-    ? fitContentWithInsets(MAP_STAGE_BOX, containerSize.width, containerSize.height, band?.insets)
-    : MAP_STAGE_BOX
+  const insetRect = (r: Rect, share: number): Rect => ({ x: r.x + r.w * share, y: r.y + r.h * share, w: r.w * (1 - 2 * share), h: r.h * (1 - 2 * share) })
+  const pulpitoRect: Rect = { x: pulpitoBox.x, y: pulpitoBox.y, w: pulpitoBox.width, h: pulpitoBox.height }
+  const layout = containerSize
+    ? mapLayout(MAP_STAGE_BOX, containerSize.width, containerSize.height, {
+        focus: [pulpitoRect, ...(spotlightRing ? [spotlightRing] : [])],
+      })
+    : null
+  const portrait = layout?.mode === 'portrait' ? layout : null
+  const displayBounds: ArtBox = portrait
+    ? portrait.bounds
+    : containerSize
+      ? fitContentWithInsets(MAP_STAGE_BOX, containerSize.width, containerSize.height)
+      : MAP_STAGE_BOX
   // On a small landscape screen the bubble grows until its text reaches a readable
-  // size (`screen/mapBubbleGrow.ts`); anywhere it already reads, it is the placed box.
+  // size (`screen/mapBubbleGrow.ts`); held upright it also has to sit inside the cropped window.
   const bubbleShown =
-    bubblePlaced && containerSize && !band
+    bubblePlaced && containerSize
       ? growBubbleForPhone({
           box: bubblePlaced,
           pxPerUnit: containerSize.width / displayBounds.width,
           bounds: displayBounds,
-          pulpito: { x: pulpitoBox.x, y: pulpitoBox.y, w: pulpitoBox.width, h: pulpitoBox.height },
+          pulpito: pulpitoRect,
           plazaCentre: PLAZA_CENTRE,
-          avoid: [
-            ...(spotlightSector?.hit
-              ? [{ x: spotlightSector.hit.x - SPOTLIGHT_PAD, y: spotlightSector.hit.y - SPOTLIGHT_PAD, w: spotlightSector.hit.w + 2 * SPOTLIGHT_PAD, h: spotlightSector.hit.h + 2 * SPOTLIGHT_PAD }]
-              : []),
-            ...recoveredBoxes,
-          ],
+          avoid: portrait ? (spotlightRing ? [spotlightRing] : []) : [...(spotlightRing ? [spotlightRing] : []), ...recoveredBoxes],
+          ...(portrait ? { minCaptionPx: PORTRAIT_BUBBLE_MIN_CAPTION_PX, confine: true, softAvoid: recoveredBoxes, coreAvoid: spotlightRing ? [[insetRect(spotlightRing, 0.14)], [insetRect(spotlightRing, 0.3)]] : [] } : {}),
         })
       : bubblePlaced
   const tailOrigin = tailOriginFor(bubbleShown?.anchor ?? 'above-left')
@@ -1666,35 +1669,7 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
             no-journey-step fallback still surfaces a sector's own
             most-recently-recovered animal, or — once NOTHING is left in the
             whole zoo — the finale. */}
-        {band && containerSize && bubbleContent && bubblePlaced && bubbleVisible && (
-          <div
-            className="cv-zoo-bubble cv-zoo-bubble--band"
-            data-bubble-band=""
-            style={{
-              left: `${((band.bubble.left / containerSize.width) * 100).toFixed(2)}%`,
-              top: `${((band.bubble.top / containerSize.height) * 100).toFixed(2)}%`,
-              width: `${((band.bubble.width / containerSize.width) * 100).toFixed(2)}%`,
-              height: `${((band.bubble.height / containerSize.height) * 100).toFixed(2)}%`,
-            }}
-          >
-            {/* The same bubble, tail down towards the one Pulpito on the map. Tapping it
-                dismisses it and tapping him says it again, exactly as in landscape. */}
-            <button
-              key={bubbleContent.label}
-              type="button"
-              className="cv-zoo-bubble-dismiss cv-bubble-pop"
-              aria-label="Cerrar el mensaje del Pulpito"
-              onClick={dismissBubble}
-              style={{ transformOrigin: `${bandTailOrigin.x}% ${bandTailOrigin.y}%` }}
-            >
-              <ArtImg art={ZOO_SPEECH_BUBBLE_ART} />
-              <CaptionedArt {...bubbleContent} size={76} />
-            </button>
-            {finale && <RescueCelebration />}
-          </div>
-        )}
-        {!band &&
-          bubbleContent &&
+        {bubbleContent &&
           bubbleShown &&
           bubbleVisible &&
           (() => {
