@@ -124,10 +124,10 @@ describe('extractPathD', () => {
 })
 
 describe('letter zones', () => {
-  it('classifies media/alta/baja/mixta and defaults unknown to media', () => {
+  it('classifies media/semialta/alta/baja/mixta and defaults unknown to media', () => {
     expect(resolveBaselineZone('a')).toBe('media')
     expect(resolveBaselineZone('b')).toBe('alta')
-    expect(resolveBaselineZone('t')).toBe('alta')
+    expect(resolveBaselineZone('t')).toBe('semialta')
     expect(resolveBaselineZone('g')).toBe('baja')
     expect(resolveBaselineZone('f')).toBe('mixta')
     expect(resolveBaselineZone('j')).toBe('mixta')
@@ -139,7 +139,8 @@ describe('letter zones', () => {
     const keys = Object.keys(LETTER_ZONES)
     expect(keys.length).toBeGreaterThanOrEqual(26)
     for (const c of 'aceimnorsuvwxz') expect(LETTER_ZONES[c]).toBe('media')
-    for (const c of 'bdhklt') expect(LETTER_ZONES[c]).toBe('alta')
+    for (const c of 'bdhkl') expect(LETTER_ZONES[c]).toBe('alta')
+    expect(LETTER_ZONES['t']).toBe('semialta')
     for (const c of 'gpqy') expect(LETTER_ZONES[c]).toBe('baja')
     expect(LETTER_ZONES['f']).toBe('mixta')
     expect(LETTER_ZONES['j']).toBe('mixta')
@@ -700,9 +701,14 @@ describe('anchor-aware diagnostics (start vs entry anchor; end vs exit corner)',
 })
 
 describe('zones and anchors', () => {
-  it("'t' resolves to the alta (ascender) zone", () => {
-    expect(resolveBaselineZone('t')).toBe('alta')
-    expect(LETTER_ZONES['t']).toBe('alta')
+  it("'t' resolves to the semialta zone: three quarters of an ascender, shorter than the l", () => {
+    expect(resolveBaselineZone('t')).toBe('semialta')
+    expect(LETTER_ZONES['t']).toBe('semialta')
+    const cfg = buildLetterConfig('t', 'M100 420 L100 240 L300 240 M60 300 L160 300')
+    expect(cfg.baselineZone).toBe('semialta')
+    const ys = flattenPathD(cfg.pathDefinition.d).points.map((p) => p.y)
+    expect(Math.min(...ys)).toBeCloseTo(240, 0)
+    expect(Math.max(...ys)).toBeCloseTo(BASELINE_Y, 0)
   })
 
   it("'f' spans the ascender AND descender: mixta fit reaches top line 180 → descender 540", () => {

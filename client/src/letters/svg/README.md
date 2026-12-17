@@ -101,11 +101,13 @@ The normalization target is chosen by the letter's zone (see `LETTER_ZONES` /
 | Zone     | Letters                            | Vertical span (where it rests)     |
 | -------- | ---------------------------------- | ---------------------------------- |
 | `media`  | `a c e i m n o r s u v w x z`      | middle line (300) → baseline (420) |
-| `alta`   | `b d h k l t`                      | top line (180) → baseline (420)    |
+| `semialta`| `t`                               | 3/4 of an ascender (240) → baseline (420) |
+| `alta`   | `b d h k l`                        | top line (180) → baseline (420)    |
 | `baja`   | `g p q y`                          | middle line (300) → descender (540)|
 | `mixta`  | `f j`                              | top line (180) → descender (540)   |
 
-Note: `t` is an ascender (`alta`) in this model (Zaner-Bloser style).
+Note: `t` is `semialta`: school cursive writes it shorter than an `l`. The dot of an `i`
+floats above the body, so only the body sets its size on the line (`FIT_ON_MAIN_SPAN_CHARS`).
 Unknown characters default to `media`.
 
 ## Only the `d` matters

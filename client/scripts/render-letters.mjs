@@ -15,7 +15,7 @@ mkdirSync(outDir, { recursive: true })
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 const CORRIDOR = 46
-const WORDS = ['mano', 'ola', 'luna', 'un', 'no', 'la', 'el', 'le', 'lana', 'beso', 'vaca', 'ave', 'hilo', 'mesa']
+const WORDS = ['mano', 'ola', 'luna', 'un', 'no', 'la', 'el', 'le', 'lana', 'beso', 'vaca', 'ave', 'hilo', 'mesa', 'tu', 'ti', 'pan', 'tapa', 'pino', 'pato']
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('')
 const RULES = [180, 300, 420, 540]
 
@@ -40,15 +40,18 @@ function bbox(d) {
 }
 
 function glyphSvg(cfg, ox, oy, scale = 1) {
-  const { d, checkpoints } = cfg.pathDefinition
+  const { d: whole, checkpoints, segments } = cfg.pathDefinition
+  // A letter with a dot or a cross is drawn as separate strokes: no line across the pen lift.
+  const strokes = segments ?? [whole]
   const cps = checkpoints
     .map((c) => `<circle cx="${c.x}" cy="${c.y}" r="5" fill="#e8590c"/>`)
     .join('')
   return (
     `<g transform="translate(${ox} ${oy}) scale(${scale})">` +
-    `<path d="${d}" fill="none" stroke="#38a3ff" stroke-opacity=".28" stroke-width="${CORRIDOR}" stroke-linecap="round" stroke-linejoin="round"/>` +
-    `<path d="${d}" fill="none" stroke="#1b2a49" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>` +
-    `<path d="${d}" fill="none" stroke="#fff" stroke-width="1.5" stroke-opacity=".6"/>` +
+    strokes.map((d) =>
+      `<path d="${d}" fill="none" stroke="#38a3ff" stroke-opacity=".28" stroke-width="${CORRIDOR}" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${d}" fill="none" stroke="#1b2a49" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${d}" fill="none" stroke="#fff" stroke-width="1.5" stroke-opacity=".6"/>`).join('') +
     cps +
     `</g>`
   )
@@ -80,7 +83,7 @@ const sheets = [
 ]
 
 // Taught letters (m n u o a l e) plus the loop letters, bigger, for close judging.
-const CORE = ['m', 'n', 'u', 'o', 'a', 'l', 'e', 'b', 'h', 'k', 'f', 'd']
+const CORE = ['m', 'n', 'u', 'o', 'a', 'l', 'e', 'b', 'h', 'k', 'f', 'd', 't', 'i', 'p']
 {
   const ccols = 4
   let cb = ''

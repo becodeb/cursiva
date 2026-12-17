@@ -3,7 +3,7 @@
 // animation authoring. All functions are pure (no DOM) so they run under vitest
 // in node, and the glob-based loader runs at Vite transform time.
 import { resample } from '../canvas/resample'
-import { SECONDARY_STROKE_CHARS, exitKindFor } from './anchors'
+import { FIT_ON_MAIN_SPAN_CHARS, SECONDARY_STROKE_CHARS, exitKindFor } from './anchors'
 import { deskewPoints, deskewShearFor } from './slant'
 import type { BaselineZone, LetterCheckpoint, LetterConfig, Point } from './types'
 
@@ -20,6 +20,8 @@ function clamp(v: number, min: number, max: number): number {
 export const TOP_LINE_Y = 180 // top ruled line (ascenders)
 export const MIDDLE_LINE_Y = 300 // imaginary middle line (x-height / top of a,c,o)
 export const BASELINE_Y = 420 // baseline (where letters rest)
+/** Where a `t` reaches: three quarters of the way from the baseline to the top line. */
+export const SEMIALTA_TOP_Y = BASELINE_Y - ((BASELINE_Y - TOP_LINE_Y) * 3) / 4
 export const DESCENDER_LINE_Y = 540 // below baseline (descenders)
 
 /**
@@ -28,7 +30,8 @@ export const DESCENDER_LINE_Y = 540 // below baseline (descenders)
  * the appropriate line for the letter's height class.
  */
 const MEDIA_CHARS = 'aceimnorsuvwxz' // body between MIDDLE_LINE and BASELINE
-const ALTA_CHARS = 'bdhklt' // ascenders: between TOP_LINE and BASELINE (t per Zaner-Bloser)
+const ALTA_CHARS = 'bdhkl' // ascenders: between TOP_LINE and BASELINE
+const SEMIALTA_CHARS = 't' // 3/4 of an ascender: school cursive writes the t shorter than the l
 const BAJA_CHARS = 'gpqy' // descenders: between MIDDLE_LINE and DESCENDER (approx)
 // 'f' and 'j' → 'mixta' (ascender + descender: between TOP_LINE and DESCENDER).
 // The school-cursive f spans the ascender AND descends below the baseline.
@@ -36,6 +39,7 @@ const BAJA_CHARS = 'gpqy' // descenders: between MIDDLE_LINE and DESCENDER (appr
 const ZONE_GROUPS: ReadonlyArray<{ chars: string; zone: BaselineZone }> = [
   { chars: MEDIA_CHARS, zone: 'media' },
   { chars: ALTA_CHARS, zone: 'alta' },
+  { chars: SEMIALTA_CHARS, zone: 'semialta' },
   { chars: BAJA_CHARS, zone: 'baja' },
   { chars: 'fj', zone: 'mixta' },
 ]
@@ -624,6 +628,28 @@ function mainSpanEndIndex(points: Point[], mainEndArc: number): number {
   return points.length
 }
 
+/** Length of the first `count` points: the body of a letter that has a dot or a cross. */
+function mainArcOf(points: Point[], count: number): number {
+  return polylineLength(points.slice(0, count))
+}
+
+/**
+ * Resample `points` to about `k` samples, the first `mainCount` points (the body) apart
+ * from the rest (the pen-lift strokes), each stroke with its share of `k` by length.
+ * Returns the samples and how many belong to the body (0 when there is no split).
+ */
+function resampleStrokes(points: Point[], mainCount: number, k: number): { points: Point[]; mainCount: number } {
+  if (mainCount <= 0 || mainCount >= points.length) return { points: resample(points, k), mainCount: 0 }
+  const body = points.slice(0, mainCount)
+  const lifted = points.slice(mainCount)
+  const bodyLength = polylineLength(body)
+  const liftedLength = polylineLength(lifted)
+  if (bodyLength === 0 || liftedLength === 0) return { points: resample(points, k), mainCount: 0 }
+  const liftedSamples = Math.max(2, Math.round((k * liftedLength) / (bodyLength + liftedLength)))
+  const bodySamples = Math.max(2, k - liftedSamples)
+  return { points: [...resample(body, bodySamples), ...resample(lifted, liftedSamples)], mainCount: bodySamples }
+}
+
 /** Build an SVG `d` polyline (`M x y L x y …`) from a list of points. */
 export function pathFromPoints(points: Point[]): string {
   if (points.length === 0) return ''
@@ -732,6 +758,8 @@ function zoneBounds(zone: BaselineZone): { topY: number; bottomY: number } {
   switch (zone) {
     case 'alta':
       return { topY: TOP_LINE_Y, bottomY: BASELINE_Y }
+    case 'semialta':
+      return { topY: SEMIALTA_TOP_Y, bottomY: BASELINE_Y }
     case 'baja':
       return { topY: MIDDLE_LINE_Y, bottomY: DESCENDER_LINE_Y }
     case 'mixta':
@@ -760,12 +788,17 @@ export interface RuledAdjustment {
  * center horizontally at x=500. Returns the fitted points (rounded) plus the
  * exact affine params so the original `d` can be transformed identically.
  */
-export function adjustToRuledZone(points: Point[], zone: BaselineZone): RuledAdjustment {
+export function adjustToRuledZone(
+  points: Point[],
+  zone: BaselineZone,
+  /** The points whose box sets the scale; `points` itself by default. */
+  fitPoints: Point[] = points,
+): RuledAdjustment {
   let minX = Infinity
   let maxX = -Infinity
   let minY = Infinity
   let maxY = -Infinity
-  for (const p of points) {
+  for (const p of fitPoints) {
     if (p.x < minX) minX = p.x
     if (p.x > maxX) maxX = p.x
     if (p.y < minY) minY = p.y
@@ -942,11 +975,23 @@ export function buildLetterConfig(character: string, d: string): LetterConfig {
     )
   }
 
-  // 3) Arc-length resample to a uniform 500-point centerline.
-  const resampled = resample(reordered.points, 500)
+  // 3) Arc-length resample to a uniform 500-point centerline. A letter with a pen lift is
+  // resampled stroke by stroke: resampled whole, the jump from the body to the dot or the
+  // cross would be spread into a straight line of its own, drawn as ink and given
+  // checkpoints in the air.
+  const penLift = flat.starts.length > 1
+  const mainPoints = penLift ? mainSpanEndIndex(reordered.points, reordered.mainEndArc) : 0
+  const { points: resampled, mainCount } = resampleStrokes(reordered.points, mainPoints, 500)
 
-  // 4) Normalize onto the ruled zone (baseline / middle line / centered).
-  const fitted = adjustToRuledZone(resampled, zone)
+  // 4) Normalize onto the ruled zone (baseline / middle line / centered). The dot of an
+  // `i` floats above the body, so the body alone sets the scale: with the dot in the box
+  // the whole letter shrank to make room for it and came out smaller than its neighbours.
+  const mainOnly = FIT_ON_MAIN_SPAN_CHARS.has(character.toLowerCase()) && flat.starts.length > 1
+  const fitted = adjustToRuledZone(
+    resampled,
+    zone,
+    mainOnly ? reordered.points.slice(0, mainSpanEndIndex(reordered.points, reordered.mainEndArc)) : undefined,
+  )
 
   // 5) MAIN span + anchor-aware diagnostics.
   // The MAIN subpath's span is the letter body: its corners are derived from
@@ -979,7 +1024,8 @@ export function buildLetterConfig(character: string, d: string): LetterConfig {
   // the fitted MAIN end. The main end's arc position survives resample
   // (arc-length preserving) and scales uniformly with the fit.
   const firstFitted = fitted.points[0]
-  const mainEnd = pointAtArcLength(fitted.points, reordered.mainEndArc * fitted.scaleX)
+  const mainArc = mainCount > 0 ? mainArcOf(fitted.points, mainCount) : reordered.mainEndArc * fitted.scaleX
+  const mainEnd = mainCount > 0 ? fitted.points[mainCount - 1] : pointAtArcLength(fitted.points, mainArc)
   const entry: Point = { x: firstFitted.x, y: firstFitted.y }
   const exit: Point = {
     x: Math.round(mainEnd.x * 100) / 100,
@@ -1025,7 +1071,7 @@ export function buildLetterConfig(character: string, d: string): LetterConfig {
   const isMultiSubpath = flat.starts.length > 1
   const segments: string[] | undefined = isMultiSubpath
     ? (() => {
-        const { main, tail } = splitMainTail(fitted.points, reordered.mainEndArc * fitted.scaleX)
+        const { main, tail } = splitMainTail(fitted.points, mainArc)
         return [pathFromPoints(main), pathFromPoints(tail)]
       })()
     : undefined
@@ -1081,7 +1127,7 @@ export function buildLetterConfig(character: string, d: string): LetterConfig {
       // as `d` end and render `d` verbatim.
       ...(isMultiSubpath
         ? {
-            mainEndArc: Math.round(reordered.mainEndArc * fitted.scaleX * 100) / 100,
+            mainEndArc: Math.floor(mainArc * 100) / 100,
             segments,
           }
         : {}),

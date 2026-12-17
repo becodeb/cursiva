@@ -31,6 +31,7 @@ import {
   flattenPathD,
   isWordEligible,
   pathFromPoints,
+  polylineLength,
   splitMainTail,
   transformPathD,
 } from './svgLetter'
@@ -401,6 +402,10 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
     prevChunk = tail.length > 0 && !isDeferred ? [...main, ...tail] : main
   }
 
+  // Everything up to here is the word's one joined stroke; what follows are the pen lifts.
+  const bodyPoints: Point[] = []
+  for (const seg of segmentOrder) for (const p of seg.points) bodyPoints.push(p)
+
   // Deferred secondaries (t/i/j), in word order, AFTER every letter+connector.
   for (const tail of deferredTails) {
     segmentOrder.push({ points: tail, ms: 600 })
@@ -470,6 +475,14 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
       ideal,
       strokeWidth: first.pathDefinition.strokeWidth,
       checkpoints,
+      // A word with a dot or a cross is the joined stroke plus one stroke per pen lift,
+      // in writing order (the same shape a single `t` or `i` carries). Absent otherwise.
+      ...(deferredTails.length > 0
+        ? {
+            mainEndArc: round2(polylineLength(bodyPoints)),
+            segments: [pathFromPoints(bodyPoints), ...deferredTails.map((tail) => pathFromPoints(tail))],
+          }
+        : {}),
     },
     animationTimeline: timeline,
   }

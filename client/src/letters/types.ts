@@ -9,7 +9,8 @@ export interface Point {
 
 export type LetterFamily = 'ola' | 'rulo' | 'colina' | 'cima' | 'enlazada'
 
-export type BaselineZone = 'media' | 'alta' | 'baja' | 'mixta'
+/** `semialta`: taller than the x-height, shorter than an ascender (the `t`). */
+export type BaselineZone = 'media' | 'semialta' | 'alta' | 'baja' | 'mixta'
 
 export interface LetterCheckpoint {
   x: number
