@@ -93,8 +93,8 @@ weight for children of 1st and 2nd grade:
   renders.
 - [ ] T7: Letter teaching: rows of three, numbered arrows, memory and compare; help after two misses and skip
   after four, also in words; two-letter words before "ola" and "luna". Route: delegated.
-- [ ] T8: Upright tablet map: layout for portrait and the bubble attached to Pulpito. Route: delegated, checked
-  with captures at 800x1280 and 768x1024.
+- [x] T8: Upright tablet map: layout for portrait and the bubble attached to Pulpito. Route: delegated, checked
+  with captures at 800x1280 and 768x1024. (done: a421728; upright map zooms ~1.6x onto Pulpito + the next stop, bubble placed in the window by the overlay logic, tail at Pulpito, 22 px text; landscape/phone unchanged)
 - [ ] T9: Parent checks: tests, build, captures of every changed screen.
 - [ ] T12: Plan doc for the rest of the alphabet, the story, notebook practice, endless practice and
   motivators (Claude Doc for the user).
