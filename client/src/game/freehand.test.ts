@@ -103,3 +103,29 @@ describe('dropStrayInk', () => {
     expect(dropStrayInk([letter, half])).toHaveLength(2)
   })
 })
+
+describe('a letter with a dot or a cross, written from memory', () => {
+  const level = getLevel('i-memoria')
+  const target = buildLevelTarget(level)
+  const body = reportAt(wobblyFiveYearOldLine(target.routes[0].polyline), [16.7])
+  const dot = reportAt(wobblyFiveYearOldLine(target.routes[1].polyline), [16.7])
+
+  it('keeps the dot: a short stroke is part of the letter here, not a flick of the pen', () => {
+    expect(evaluateLevel([body, dot], target, 'touch').approved).toBe(true)
+  })
+
+  it('is written anywhere on the page, the dot kept in place against the body', () => {
+    const shift = (stroke: typeof body) => stroke.map((p) => ({ ...p, x: p.x + 40, y: p.y + 25 }))
+    expect(evaluateLevel([shift(body), shift(dot)], target, 'touch').approved).toBe(true)
+  })
+
+  it('does not pass with the body alone', () => {
+    expect(evaluateLevel([body], target, 'touch').approved).toBe(false)
+  })
+
+  it('aligns to the strokes of a model as well as to one line', () => {
+    const model = target.routes.map((r) => r.polyline)
+    const aligned = alignFreehand([body, dot], model)
+    expect(aligned).toHaveLength(2)
+  })
+})

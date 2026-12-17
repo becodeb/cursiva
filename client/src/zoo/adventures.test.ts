@@ -55,8 +55,8 @@ describe('ADVENTURES', () => {
   // of the same eight level ids, never renumbered (`zoo-map` delta
   // "Adventure Identifiers Regroup the Entrance Into Four Enclosures").
   it("declares fifteen rows: duck/sheep/llama, the entrance's four enclosures (peces/tortugas/monos/sendero), the night sector, the arena's snake and turtles, the forest's bee and monkeys, the pond's fish and dolphin, and the night sector's second adventure — the hedgehog (design.md §5, §6.1; free-trail-waypoints design.md §9; this change's §8; radial-spines design.md §8.2; add-caretaker-prologue design.md D7; promised-animals P2-P4 add `fish`/`turtles`/`monkeys`)", () => {
-    // [`docs/25` 4.6] Four chapters of letters since then, one after each family, and part 2's two signs.
-    expect(ADVENTURES).toHaveLength(21)
+    // [`docs/25` 4.6] Four chapters of letters since then, one after each family, part 2's three signs and the box of letters.
+    expect(ADVENTURES).toHaveLength(23)
     expect(ADVENTURES.map((a) => a.id)).toEqual([
       'duck',
       'sheep',
@@ -88,6 +88,9 @@ describe('ADVENTURES', () => {
       // Part 2: one stop per enclosure sign.
       'signs-llama',
       'signs-mono',
+      // Tramo 1: the box of letters by the pond, then the duck's sign.
+      'letters-tip',
+      'signs-pato',
     ])
 
     const duck = ADVENTURES[0]

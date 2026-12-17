@@ -831,6 +831,30 @@ export function bridges(
 }
 
 /**
+ * The peaks `/\\ /\\ /\\` that t, i and p begin with (part 2, tramo 1): up a slanting
+ * stroke to a point, straight back down, a short flat run on the baseline, and again.
+ * The way down is steeper than the way up, so the two strokes part from the point and
+ * never lie on one another, which a corridor of the bridge's width would merge.
+ * Unlike {@link bridges} the top is a corner, as it is in the letters. Emits only `M`/`C`.
+ */
+export function peaks(o: { x0?: number; yBase?: number; yTop?: number; count?: number; width?: number } = {}): string {
+  const x0 = o.x0 ?? 150
+  const yBase = o.yBase ?? 420
+  const yTop = o.yTop ?? 290
+  const count = Math.max(1, o.count ?? 3)
+  const w = o.width ?? 130
+  const H = yBase - yTop
+  let d = move(x0, yBase)
+  for (let i = 0; i < count; i++) {
+    const sx = x0 + i * w
+    d += cubic(sx + 0.25 * w, yBase - 0.02 * H, sx + 0.48 * w, yTop + 0.45 * H, sx + 0.62 * w, yTop)
+    d += cubic(sx + 0.66 * w, yTop + 0.3 * H, sx + 0.72 * w, yBase - 0.25 * H, sx + 0.76 * w, yBase)
+    d += cubic(sx + 0.82 * w, yBase, sx + 0.92 * w, yBase, sx + w, yBase)
+  }
+  return d
+}
+
+/**
  * `docs/21` N4 (T44) — loop, garland, loop, garland in ONE stroke (`l u l
  * u`), the change of shape without lifting the finger that the cursive link
  * asks for (`docs/21` §3.2.5).

@@ -92,14 +92,19 @@ export function dropStrayInk<P extends Point>(strokes: ReadonlyArray<ReadonlyArr
   return kept.length > 0 ? kept : strokes
 }
 
+function isStrokeList(model: ReadonlyArray<Point> | ReadonlyArray<ReadonlyArray<Point>>): model is ReadonlyArray<ReadonlyArray<Point>> {
+  return model.length > 0 && Array.isArray(model[0])
+}
+
 const clampScale = (v: number): number => Math.max(MIN_SCALE, Math.min(MAX_SCALE, v))
 
+/** The model is one line, or the strokes of a letter with a dot or a cross. */
 export function alignFreehand<P extends Point>(
   strokes: ReadonlyArray<ReadonlyArray<P>>,
-  model: ReadonlyArray<Point>,
+  model: ReadonlyArray<Point> | ReadonlyArray<ReadonlyArray<Point>>,
 ): P[][] {
   const drawn = boxOf(strokes)
-  const target = boxOf([model])
+  const target = boxOf(isStrokeList(model) ? model : [model])
   if (!drawn || !target) return strokes.map((stroke) => [...stroke])
   const drawnW = drawn.maxX - drawn.minX
   const drawnH = drawn.maxY - drawn.minY

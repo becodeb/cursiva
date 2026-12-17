@@ -63,7 +63,9 @@ export default function LetterMorph({ level, morph, onDone, reducedMotion, sourc
   useNarration(morph.line)
   const view = level.view!
   const { from, to, viewBox, stillFrom } = useMemo(() => {
-    const letter = flattenPathD(LETTER_REGISTRY[level.notebook!.text].pathDefinition.d).points
+    // The body only: a dot or a cross is not part of the gesture that turns into the letter.
+    const shape = LETTER_REGISTRY[level.notebook!.text].pathDefinition
+    const letter = flattenPathD(shape.segments?.[0] ?? shape.d).points
     const letterBox = boxOf(letter)
     const W = Math.max(view.width, 760)
     const centred = letter.map((p) => ({ x: p.x - letterBox.x - letterBox.width / 2 + W / 2, y: p.y }))

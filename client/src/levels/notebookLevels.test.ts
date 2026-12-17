@@ -6,6 +6,7 @@ import { abruptTurnCount } from '../canvas/validation/fluency'
 import { evaluateLevel } from '../game/evaluateLevel'
 import { notebookHelpFor } from '../screen/notebookStep'
 import { EVENT_RATES, reportAt, wobblyFiveYearOldLine, zigzagLine } from '../testing/childStrokes'
+import { LETTER_REGISTRY } from '../letters/registry'
 import { buildLevelTarget } from './buildLevel'
 import { DEGRADED_LEVEL_IDS, LEVELS, getLevel } from './catalog'
 import { BRIDGE_LEVELS, CHAPTER_LEVEL_IDS, LETTER_LEVELS, MODEL_GAP, RESTING_LEVEL_IDS, SIGNS, SIGN_LEVELS, WORDS, WORD_LEVELS, copyLayout, letterLevelIds, slotShift } from './notebookLevels'
@@ -126,7 +127,7 @@ describe('the notebook levels', () => {
   })
 
   it('a word uses only letters already practised by then, in journey order', () => {
-    const order = [...CHAPTER_LEVEL_IDS.mn, ...CHAPTER_LEVEL_IDS.u, ...CHAPTER_LEVEL_IDS.oa, ...CHAPTER_LEVEL_IDS.le]
+    const order = [...CHAPTER_LEVEL_IDS.mn, ...CHAPTER_LEVEL_IDS.u, ...CHAPTER_LEVEL_IDS.oa, ...CHAPTER_LEVEL_IDS.le, ...CHAPTER_LEVEL_IDS.tip]
     for (const { id, word } of WORDS) {
       for (const char of word) {
         expect(order.indexOf(`${char}-memoria`), `${word}: ${char}`).toBeGreaterThanOrEqual(0)
@@ -140,7 +141,7 @@ describe('the notebook levels', () => {
   })
 
   it('a sign is a word written on the wooden board, with the keepsake kept under the word', () => {
-    expect(SIGN_LEVELS.map((l) => l.id)).toEqual(['cartel-llama', 'cartel-mono'])
+    expect(SIGN_LEVELS.map((l) => l.id)).toEqual(['cartel-llama', 'cartel-mono', 'cartel-pato'])
     for (const level of SIGN_LEVELS) {
       expect(level.notebook?.step, level.id).toBe('word')
       expect(level.notebook?.surface, level.id).toBe('sign')
@@ -151,31 +152,60 @@ describe('the notebook levels', () => {
     for (const level of WORD_LEVELS.filter((l) => !SIGN_LEVELS.includes(l))) expect(level.notebook?.surface, level.id).toBeUndefined()
   })
 
-  it('a word is one joined stroke with no pen lift', () => {
+  it('a word is one joined stroke, plus one stroke for each dot or cross it leaves for last', () => {
     for (const level of WORD_LEVELS) {
-      expect(level.paths, level.id).toHaveLength(1)
-      expect(level.rules.mustBeContinuous, level.id).toBe(true)
-      expect(level.paths[0].match(/M/g), level.id).toHaveLength(1)
-      // Every seam shows as at most a small corner, not a jump: a jump would be a
-      // long straight run the letter does not have.
+      // The only pen lifts are the ones the letters themselves ask for (the cross of a t, the
+      // dot of an i), drawn after the word; a word without them has none.
+      const lifts = level.letters.filter((char) => LETTER_REGISTRY[char].pathDefinition.segments !== undefined).length
+      expect(level.paths, level.id).toHaveLength(1 + lifts)
+      expect(level.rules.mustBeContinuous, level.id).toBe(lifts === 0)
+      expect(level.rules.strokeCount, level.id).toBe(lifts === 0 ? undefined : 1 + lifts)
+      // Each stroke is a line of its own: no jump inside any of them.
+      for (const path of level.paths) expect(path.match(/M/g), level.id).toHaveLength(1)
+      // Every seam of the joined stroke shows as at most a small corner, not a jump: a jump
+      // would be a long straight run the letter does not have.
       const target = buildLevelTarget(level)
-      for (let i = 1; i < target.polyline.length; i++) {
-        const a = target.polyline[i - 1]
-        const b = target.polyline[i]
-        expect(Math.hypot(a.x - b.x, a.y - b.y), level.id).toBeLessThan(40)
+      for (const route of target.routes) {
+        for (let i = 1; i < route.polyline.length; i++) {
+          const a = route.polyline[i - 1]
+          const b = route.polyline[i]
+          expect(Math.hypot(a.x - b.x, a.y - b.y), level.id).toBeLessThan(40)
+        }
       }
       // Two letters can join with no corner at all (`el`); the longer words always show one.
       if (level.letters.length > 2) expect(abruptTurnCount(target.polyline), level.id).toBeGreaterThan(0)
     }
   })
 
+  it('a letter with a dot or a cross is its body, then that one stroke, and a body alone is not the letter', () => {
+    for (const char of 'ti') {
+      const level = getLevel(`${char}-memoria`)
+      expect(level.paths, char).toHaveLength(2)
+      expect(level.rules.mustBeContinuous, char).toBe(false)
+      const target = buildLevelTarget(level)
+      const body = reportAt(wobblyFiveYearOldLine(target.routes[0].polyline), [16.7])
+      const lift = reportAt(wobblyFiveYearOldLine(target.routes[1].polyline), [16.7])
+      expect(evaluateLevel([body, lift], target, 'touch').approved, `${char} whole`).toBe(true)
+      expect(evaluateLevel([body], target, 'touch').approved, `${char} without its ${char === 't' ? 'cross' : 'dot'}`).toBe(false)
+      // The dot or the cross comes last.
+      expect(evaluateLevel([lift, body], target, 'touch').approved, `${char} lift first`).toBe(false)
+    }
+  })
+
+  it('the other letters of the curriculum stay one stroke', () => {
+    for (const char of 'mnuoalep') expect(getLevel(`${char}-memoria`).paths, char).toHaveLength(1)
+  })
+
   for (const level of [...LETTER_LEVELS, ...WORD_LEVELS]) {
     const target = buildLevelTarget(level)
     it(`${level.id}: a clean wobbly stroke passes on every event rate, a zigzag on none`, () => {
       for (const gaps of Object.values(EVENT_RATES)) {
-        const good = evaluateLevel([reportAt(wobblyFiveYearOldLine(target.polyline), gaps)], target, 'touch')
+        // A letter with a dot or a cross is written as the body, then that stroke.
+        const written = target.routes.map((route) => reportAt(wobblyFiveYearOldLine(route.polyline), gaps))
+        const good = evaluateLevel(written, target, 'touch')
         expect(good.approved, JSON.stringify(good)).toBe(true)
-        const bad = evaluateLevel([reportAt(zigzagLine(target.polyline), gaps)], target, 'touch')
+        const scribble = [reportAt(zigzagLine(target.polyline), gaps), ...written.slice(1)]
+        const bad = evaluateLevel(scribble, target, 'touch')
         expect(bad.approved).toBe(false)
       }
     })
@@ -219,6 +249,12 @@ describe('a chapter fits a sitting', () => {
     // u and e now end a sitting too: the two-letter words after them would make a sitting too long.
     expect(getLevel('u-memoria').notebook?.sittingEnd?.named).toBe('la u')
     expect(getLevel('e-memoria').notebook?.sittingEnd?.named).toBe('la e')
+    // The box by the pond: te and pe end a sitting; the one after i ends on its last word.
+    expect(getLevel('t-memoria').notebook?.sittingEnd?.named).toBe('la te')
+    expect(getLevel('p-memoria').notebook?.sittingEnd?.named).toBe('la pe')
+    expect(getLevel('i-memoria').notebook?.sittingEnd).toBeUndefined()
+    expect(getLevel('palabra-ti').notebook?.sittingEnd?.named).toBe('ti')
+    expect(sittings(CHAPTER_LEVEL_IDS.tip).map((s) => s.length)).toEqual([5, 5, 4, 3])
   })
 
   it('counts the levels the story now asks for', () => {
@@ -226,11 +262,12 @@ describe('a chapter fits a sitting', () => {
     expect(CHAPTER_LEVEL_IDS.u).toHaveLength(6)
     expect(CHAPTER_LEVEL_IDS.oa).toHaveLength(10)
     expect(CHAPTER_LEVEL_IDS.le).toHaveLength(12)
+    expect(CHAPTER_LEVEL_IDS.tip).toHaveLength(17)
   })
 
   it('leaves out a dotted step only, and keeps those levels in the catalog', () => {
     const inStory = new Set<string>(Object.values(CHAPTER_LEVEL_IDS).flat())
-    expect(RESTING_LEVEL_IDS).toEqual(['n-punteado', 'a-punteado', 'e-punteado'])
+    expect(RESTING_LEVEL_IDS).toEqual(['n-punteado', 'a-punteado', 'e-punteado', 'i-punteado'])
     for (const id of RESTING_LEVEL_IDS) {
       expect(inStory.has(id), id).toBe(false)
       expect(getLevel(id).id).toBe(id)

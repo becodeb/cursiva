@@ -11,7 +11,7 @@ import { INK_COLOR } from '../canvas/TraceCanvas'
 import { guideLevelFor } from './LevelPlay'
 import LetterMorph from './LetterMorph'
 import LevelPlay from './LevelPlay'
-import NotebookKeepsake, { keepsakeLine, writingViewBox } from './NotebookKeepsake'
+import NotebookKeepsake, { keepsakeLine, keepsakeNarration, writingViewBox } from './NotebookKeepsake'
 import { resolveNextAction } from './GameScreen'
 import { MODEL_INK } from './notebookStep'
 import { backdropFor } from '../zoo/backdrops'
@@ -140,6 +140,10 @@ describe('a sign is written on the wooden board', () => {
     const html = renderToString(<NotebookKeepsake level={getLevel('cartel-mono')} onDone={() => {}} writing={{ ...writing, key: 'mono' }} />)
     expect(html).toContain('cv-nb-paper--sign')
     expect(keepsakeLine('mono', true)).toContain('en el cartel')
+    // A word that ends a sitting says its word and that the map is next; a letter, as before.
+    expect(keepsakeNarration('ti', false, 'ti')).toBe(`${keepsakeLine('ti')} Ahora volvemos al mapa.`)
+    expect(keepsakeNarration('t', false, 'la te')).toMatch(/la te/)
+    expect(keepsakeNarration('mano', false)).toBe(keepsakeLine('mano'))
   })
 
   it('goes back to the map after the sign, never on to another stop', () => {

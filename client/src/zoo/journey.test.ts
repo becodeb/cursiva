@@ -87,6 +87,9 @@ describe('JOURNEY (guard: every ADVENTURES row start and every no-row block star
       // Part 2: the rain erased the enclosure signs.
       'cartel-llama',
       'cartel-mono',
+      // Tramo 1: the box of letters by the pond, then the duck's sign.
+      'tip-puente',
+      'cartel-pato',
     ])
   })
 })

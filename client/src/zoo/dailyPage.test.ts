@@ -153,3 +153,31 @@ describe('the day stamp', () => {
     expect(pageForToday({ ...records, 'n-memoria': rec(90) }, storage, tomorrow)).toEqual(['m-copia'])
   })
 })
+
+describe('dailyPage with the letters of the box by the pond (tramo 1)', () => {
+  it('counts t, i and p as learned once their memory step is filed, after the older letters', () => {
+    const records = learned({ p: 80, t: 80, m: 80, i: 80 })
+    expect(learnedLetterChars(records)).toEqual(['m', 't', 'i', 'p'])
+  })
+
+  it('offers the copy step of a new letter when it went worst, and its multi-stroke levels exist', () => {
+    const page = dailyPage(learned({ m: 90, n: 90, t: 40, i: 85 }), TODAY, YESTERDAY)
+    expect(page).toEqual(['t-copia'])
+    expect(getLevel('t-copia').paths).toHaveLength(2)
+    expect(dailyPage(learned({ m: 90, i: 30, p: 80 }), TODAY, YESTERDAY)).toEqual(['i-copia'])
+  })
+
+  it('offers the new words once they are filed and every letter in them is learned', () => {
+    const letters = learned({ m: 90, n: 90, u: 90, o: 90, a: 90, t: 90, i: 90, p: 90 })
+    const filedWords = { ...letters, 'palabra-tu': rec(70), 'palabra-ti': rec(95), 'palabra-tapa': rec(60), 'palabra-pino': rec(90) }
+    const page = dailyPage(filedWords, TODAY, YESTERDAY)!
+    // The weakest two-letter word and the weakest longer one, new words among them.
+    expect(page).toContain('palabra-tu')
+    expect(page).toContain('palabra-tapa')
+    // A word with a letter not learned yet is never offered, even if filed.
+    const missingP = { ...learned({ m: 90, n: 90, t: 90, a: 90, i: 90 }), 'palabra-tapa': rec(10), 'palabra-tu': rec(80) }
+    expect(dailyPage(missingP, TODAY, YESTERDAY)).not.toContain('palabra-tapa')
+    for (const id of page) expect(getLevel(id).id).toBe(id)
+    expect(WORDS.map((w) => w.id)).toEqual(expect.arrayContaining(['palabra-tu', 'palabra-ti', 'palabra-pan', 'palabra-tapa', 'palabra-pino']))
+  })
+})

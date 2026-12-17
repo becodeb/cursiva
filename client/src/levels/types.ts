@@ -57,7 +57,7 @@ export interface LetterMorphConfig {
 
 export interface NotebookConfig {
   readonly step: NotebookStep
-  /** This letter ends a sitting: its keepsake goes back to the map. */
+  /** This letter or word ends a sitting: its keepsake goes back to the map. */
   readonly sittingEnd?: { readonly named: string; readonly animal: ArtImage }
   /** What is being written: a letter, or a word. */
   readonly text: string
@@ -105,6 +105,10 @@ export interface LevelRules {
   minFluency: number
   /** minimum accuracy (0-100) required to pass. */
   minAccuracy: number
+  /** Strokes the target is made of when it has pen lifts (a dot, a cross): lifts up to
+   *  this many are free, and any more cost fluency like on a continuous level. Only read
+   *  when `mustBeContinuous` is false; absent, any number of strokes is allowed. */
+  strokeCount?: number
 }
 
 /**

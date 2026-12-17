@@ -18,10 +18,11 @@ export interface SignSpot {
   readonly box: { readonly x: number; readonly y: number; readonly w: number; readonly h: number }
 }
 
-/** Keyed by animal. The pato's sign comes with tramo 1 (`odd/tasks/tramo-1-carteles.md`). */
+/** Keyed by animal. */
 export const SIGN_SPOTS: Readonly<Partial<Record<ZooAnimalId, SignSpot>>> = {
   llama: { levelId: 'cartel-llama', word: 'llama', box: { x: 515, y: 94, w: 70, h: 38 } },
   mono: { levelId: 'cartel-mono', word: 'mono', box: { x: 554, y: 514, w: 66, h: 36 } },
+  pato: { levelId: 'cartel-pato', word: 'pato', box: { x: 688, y: 206, w: 70, h: 38 } },
 }
 
 export type SignState = 'blank' | 'written'

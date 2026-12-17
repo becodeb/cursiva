@@ -82,6 +82,9 @@ export const JOURNEY: readonly string[] = [
   // Part 2: the rain erased the enclosure signs (`zoo/signs.ts`).
   PART_TWO_START,
   'cartel-mono',
+  // Tramo 1: a box of letters by the pond, then the duck's sign (`docs/30`).
+  'tip-puente',
+  'cartel-pato',
 ]
 
 /**

@@ -42,6 +42,12 @@ export function sittingEndLine(named: string): string {
   return `¡Ya sabés escribir ${named}! Ahora volvemos al mapa.`
 }
 
+/** What is said over the keepsake: a word that ends a sitting still says the word it wrote. */
+export function keepsakeNarration(word: string, onSign: boolean, sittingEndNamed?: string): string {
+  if (sittingEndNamed === undefined) return keepsakeLine(word, onSign)
+  return word.length === 1 ? sittingEndLine(sittingEndNamed) : `${keepsakeLine(word, onSign)} Ahora volvemos al mapa.`
+}
+
 export function strokePath(stroke: Writing['strokes'][number]): string {
   return smoothStrokePath(stroke)
 }
@@ -71,7 +77,7 @@ export default function NotebookKeepsake({ level, onDone, writing }: NotebookKee
   const [calm] = useState(prefersReducedMotion)
   const sittingEnd = level.notebook?.sittingEnd
   const onSign = level.notebook?.surface === 'sign'
-  useNarration(sittingEnd ? sittingEndLine(sittingEnd.named) : keepsakeLine(word, onSign))
+  useNarration(keepsakeNarration(word, onSign, sittingEnd?.named))
   const doneRef = useRef(onDone)
   doneRef.current = onDone
   useEffect(() => {

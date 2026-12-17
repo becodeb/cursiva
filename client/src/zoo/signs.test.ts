@@ -34,7 +34,7 @@ describe('part 2 and its signs', () => {
   it('draws no sign before part 2, then one blank board per animal that has one', () => {
     expect(mapSigns({}, {}, standing)).toEqual([])
     const signs = mapSigns(everything, {}, standing)
-    expect(signs.map((s) => s.animal).sort()).toEqual(['llama', 'mono'])
+    expect(signs.map((s) => s.animal).sort()).toEqual(['llama', 'mono', 'pato'])
     for (const sign of signs) expect(sign.state).toBe('blank')
   })
 

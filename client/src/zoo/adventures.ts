@@ -74,6 +74,9 @@ export type AdventureId =
   // Part 2: the rain erased the enclosure signs, one stop per sign (`zoo/signs.ts`).
   | 'signs-llama'
   | 'signs-mono'
+  // Part 2, tramo 1: the box of new letters by the pond, then the duck's sign.
+  | 'letters-tip'
+  | 'signs-pato'
 
 /** Which bottom corner the Pulpito stands in on a narrative stage screen
  *  (`docs/19_PROPUESTA_HISTORIA_Y_MECANICAS.md` §4.1 rule 2: "en una esquina
@@ -708,6 +711,28 @@ export const ADVENTURES: readonly Adventure[] = [
     intro: '¡Ahora el cartel del mono! Escribí su nombre para que todos lo encuentren.',
     closing: '¡El mono ya tiene su cartel!',
     closingBeat: [{ line: '¡El mono ya tiene su cartel!', art: ZOO_ANIMAL_ART.mono }],
+  },
+  // Tramo 1: Pulpito finds a box of letters by the pond, and with them the duck's sign
+  // can be written.
+  {
+    id: 'letters-tip',
+    chapter: true,
+    levelIds: CHAPTER_LEVEL_IDS.tip,
+    sector: 'estanque',
+    icon: ZOO_ANIMAL_ART.pato,
+    intro: '¡Mirá! Una caja con letras nuevas. ¿Las aprendemos?',
+    closing: CHAPTER_CLOSING,
+    closingBeat: [{ line: CHAPTER_CLOSING, art: ZOO_ANIMAL_ART.pato }],
+  },
+  {
+    id: 'signs-pato',
+    chapter: true,
+    levelIds: SIGN_LEVEL_IDS.pato,
+    sector: 'estanque',
+    icon: ZOO_ANIMAL_ART.pato,
+    intro: '¡Ahora sí! Con las letras nuevas escribimos el cartel del pato.',
+    closing: '¡El pato ya tiene su cartel!',
+    closingBeat: [{ line: '¡El pato ya tiene su cartel!', art: ZOO_ANIMAL_ART.pato }],
   },
 ]
 

@@ -19,6 +19,7 @@ import {
   loopHoleClearances,
   loops,
   ovals,
+  peaks,
   ovalSpacingClearance,
   ovalTurnRadius,
   peakRidge,
@@ -1100,5 +1101,24 @@ describe('lianas (T44, docs/21 N4: loop, garland, loop, garland)', () => {
     const last = pts[pts.length - 1]
     expect(last).toEqual({ x: 940, y: 330 })
     expect(pts[pts.length - 2].y).toBeGreaterThan(330)
+  })
+})
+
+describe('peaks (the bridge of t, i and p)', () => {
+  it('is one stroke of count pointed peaks that stand on the baseline, the way down steeper than the way up', () => {
+    const d = peaks({ x0: 170, yBase: 420, yTop: 290, count: 3, width: 130 })
+    expect(d.match(/M/g)).toHaveLength(1)
+    const points = flattenPathD(d).points
+    const ys = points.map((p) => p.y)
+    expect(Math.max(...ys)).toBeCloseTo(420, 0)
+    expect(Math.min(...ys)).toBeCloseTo(290, 0)
+    // Three apexes: local minima of y that reach the top.
+    const apexes = points.filter((p, i) => i > 0 && i < points.length - 1 && p.y < 292 && p.y <= points[i - 1].y && p.y <= points[i + 1].y)
+    expect(apexes.length).toBeGreaterThanOrEqual(3)
+    const apex = points.reduce((best, p) => (p.y < best.y ? p : best))
+    const up = points.filter((p) => p.x < apex.x && p.y > 380).length
+    const down = points.filter((p) => p.x > apex.x && p.y > 380 && p.x < apex.x + 60).length
+    expect(up).toBeGreaterThan(0)
+    expect(down).toBeGreaterThan(0)
   })
 })

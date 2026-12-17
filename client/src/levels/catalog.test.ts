@@ -143,11 +143,12 @@ const EXPECTED_IDS = [
 /** The bridge to the letters (`levels/notebookLevels.ts`, `docs/25` 4.2 to 4.6): these
  *  ids are persisted the moment they ship, so they are spelled out here too. */
 const NOTEBOOK_IDS = [
-  ...['duck-puente', 'fish-puente', 'turtle-puente', 'monkey-puente'],
-  ...'mnuoale'.split('').flatMap((c) => [`${c}-calco`, `${c}-punteado`, `${c}-copia`, `${c}-memoria`]),
+  ...['duck-puente', 'fish-puente', 'turtle-puente', 'monkey-puente', 'tip-puente'],
+  ...'mnuoaletip'.split('').flatMap((c) => [`${c}-calco`, `${c}-punteado`, `${c}-copia`, `${c}-memoria`]),
   ...['palabra-un', 'palabra-no', 'palabra-mano', 'palabra-la', 'palabra-el', 'palabra-ola', 'palabra-luna'],
+  ...['palabra-tu', 'palabra-ti', 'palabra-pan', 'palabra-tapa', 'palabra-pino'],
   // Part 2: a word written on an enclosure's wooden sign.
-  ...['cartel-llama', 'cartel-mono'],
+  ...['cartel-llama', 'cartel-mono', 'cartel-pato'],
 ]
 /** The doc tables below predate the notebook levels, which carry their own rules
  *  and are checked on their own (`levels/notebookLevels.test.ts`). */
@@ -404,7 +405,13 @@ describe('LEVELS — authored values match the doc tables', () => {
         expect(level.rules.mustBeContinuous, level.id).toBe(false)
         continue
       }
-      if (level.phase >= 2) expect(level.rules.mustBeContinuous).toBe(true)
+      // A letter or word with a dot or a cross is the joined stroke plus one stroke for each.
+      if (level.rules.strokeCount !== undefined) {
+        expect(level.rules.mustBeContinuous, level.id).toBe(false)
+        expect(level.rules.strokeCount, level.id).toBe(level.paths.length)
+        continue
+      }
+      if (level.phase >= 2) expect(level.rules.mustBeContinuous, level.id).toBe(true)
     }
     expect(getLevel('f1-libre').rules.mustBeContinuous).toBe(false)
     expect(getLevel('trail1').rules.mustBeContinuous).toBe(false)
@@ -724,6 +731,7 @@ describe('LEVELS — inhibition hazards across the journey (T41)', () => {
     'letters-u': 0,
     'letters-oa': 0,
     'letters-le': 0,
+    'letters-tip': 0,
   }
   const hazardLevels = (ids: readonly string[]) => ids.filter((id) => (getLevel(id).obstacles?.length ?? 0) > 0)
 
@@ -1656,7 +1664,7 @@ describe('levelsByPhase', () => {
       'hedgehog4',
     ])
     expect(levelsByPhase(4).map((l) => l.id)).toEqual(['f4-la', 'f4-ma'])
-    expect(levelsByPhase(5).map((l) => l.id)).toEqual(['palabra-un', 'palabra-no', 'palabra-mano', 'palabra-la', 'palabra-el', 'palabra-ola', 'palabra-luna', 'cartel-llama', 'cartel-mono', 'f5-ala', 'f5-mama'])
+    expect(levelsByPhase(5).map((l) => l.id)).toEqual(['palabra-un', 'palabra-no', 'palabra-mano', 'palabra-la', 'palabra-el', 'palabra-ola', 'palabra-luna', 'palabra-tu', 'palabra-ti', 'palabra-pan', 'palabra-tapa', 'palabra-pino', 'cartel-llama', 'cartel-mono', 'cartel-pato', 'f5-ala', 'f5-mama'])
     const total = ([1, 2, 3, 4, 5] as Phase[]).reduce((n, p) => n + levelsByPhase(p).length, 0)
     expect(total).toBe(LEVELS.length)
   })

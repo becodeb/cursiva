@@ -480,6 +480,9 @@ export const SECTORS: readonly ZooSector[] = [
       'dolphin2',
       'dolphin3',
       'dolphin4',
+      // Part 2, tramo 1: the box of letters by the pond, then the duck's sign.
+      ...CHAPTER_LEVEL_IDS.tip,
+      ...SIGN_LEVEL_IDS.pato,
     ],
     // No longer `alwaysOpen` (amendment A4, design.md §7.1): the real stake
     // of `migrateEntrance` is right here — without that migration a

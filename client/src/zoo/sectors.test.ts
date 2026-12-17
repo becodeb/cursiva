@@ -228,6 +228,9 @@ describe('Registry↔Catalog Structural Consistency', () => {
       'dolphin2',
       'dolphin3',
       'dolphin4',
+      // Part 2, tramo 1: the box of letters, then the duck's sign.
+      ...CHAPTER_LEVEL_IDS.tip,
+      'cartel-pato',
     ])
   })
 

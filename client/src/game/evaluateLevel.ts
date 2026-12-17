@@ -157,7 +157,7 @@ export function evaluateLevel(
   const all: TracePoint[] = []
   for (const stroke of strokes) for (const p of stroke) all.push(p)
 
-  const allowedStrokes = rules.mustBeContinuous ? 1 : strokes.length || 1
+  const allowedStrokes = rules.mustBeContinuous ? 1 : (rules.strokeCount ?? (strokes.length || 1))
 
   // ── Nivel libre: el pilar de precisión es COBERTURA (o el veló revelado) ───
   // A `free` level has no target path (docs/08 section 5), so "did it stay on
@@ -203,8 +203,13 @@ export function evaluateLevel(
   // the shape is judged wherever on the page it landed (`game/freehand.ts`).
   // A tap or flick apart from the letter is neither judged nor counted as a lift.
   const freehand = target.config.notebook?.freehand === true
-  const written = freehand ? dropStrayInk(strokes) : strokes
-  const judged = freehand ? alignFreehand(written, target.polyline) : strokes
+  // A letter with a dot or a cross is several strokes, the last ones short on purpose: the
+  // dot must not be taken for a tap, and the box the writing is fitted to is the whole letter.
+  const penLifts = target.routes.length - 1
+  const written = freehand && penLifts === 0 ? dropStrayInk(strokes) : strokes
+  const judged = freehand
+    ? alignFreehand(written, penLifts > 0 ? target.routes.map((route) => route.polyline) : target.polyline)
+    : strokes
   const judgedAll: Point[] = judged.flat()
 
   // ── Pilar 1: precisión — ¿se mantuvo dentro del camino? ────────────────────
@@ -219,7 +224,9 @@ export function evaluateLevel(
   // route at each of them (`docs/25` P1-1). Only letters ask: everywhere else
   // the corridor is the exercise, and how the child got through is their own.
   const isLetter = target.config.letters.length > 0
-  const toAndFro = isLetter && checkBackAndForth(judged, target.polyline).backAndForth
+  // The body is what is read for going to and fro: a dot or a cross is not on its route.
+  const body = penLifts > 0 ? judged.slice(0, Math.max(1, judged.length - penLifts)) : judged
+  const toAndFro = isLetter && checkBackAndForth(body, target.polyline).backAndForth
   const directionOk = rules.enforceOrder ? order.orderPassed && !toAndFro : true
   const wrongDirection = order.wrongDirection
 

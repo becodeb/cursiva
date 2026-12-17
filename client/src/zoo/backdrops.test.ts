@@ -89,6 +89,8 @@ const CHANNEL_BACKDROPS = {
   'letters-le': ADVENTURE_BACKDROP['letters-le']!,
   'signs-llama': ADVENTURE_BACKDROP['signs-llama']!,
   'signs-mono': ADVENTURE_BACKDROP['signs-mono']!,
+  'letters-tip': ADVENTURE_BACKDROP['letters-tip']!,
+  'signs-pato': ADVENTURE_BACKDROP['signs-pato']!,
   duck: ADVENTURE_BACKDROP.duck!,
   // The dolphin row shares the duck row's own literals verbatim (design.md
   // §3.1) — same group, same reasoning, no `channel` of its own.

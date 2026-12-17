@@ -8,7 +8,7 @@ import { LETTER_REGISTRY } from '../letters/registry'
 import { flattenPathD } from '../letters/svgLetter'
 import type { ArtImage } from '../detective/assets'
 import { ZOO_ANIMAL_ART } from '../detective/assets'
-import { bridges, garland, loops, ovals } from './paths'
+import { bridges, garland, loops, ovals, peaks } from './paths'
 import type { LetterMorphConfig, LevelConfig, LevelFeedback, LevelRules, LevelView, NotebookStep } from './types'
 
 const FEEDBACK: LevelFeedback = { tone: true, haptics: true, rail: false }
@@ -23,8 +23,22 @@ const LETTER_MIN_FLUENCY = 35
 const LETTER_MIN_ACCURACY = 60
 const FREEHAND_MIN_ACCURACY = 50
 
-function letterRules(minAccuracy: number): LevelRules {
-  return { mustBeContinuous: true, enforceOrder: true, minFluency: LETTER_MIN_FLUENCY, minAccuracy }
+/** A letter or a word with a dot or a cross is the joined stroke and then one stroke for
+ *  each pen lift, always in that order. The lifts are free; any more cost fluency. */
+function letterRules(minAccuracy: number, strokeCount = 1): LevelRules {
+  return {
+    mustBeContinuous: strokeCount === 1,
+    enforceOrder: true,
+    minFluency: LETTER_MIN_FLUENCY,
+    minAccuracy,
+    ...(strokeCount > 1 ? { strokeCount } : null),
+  }
+}
+
+/** The strokes of a letter, in writing order: its body, then the dot or the cross. */
+function strokesOf(char: string): string[] {
+  const { d, segments } = LETTER_REGISTRY[char].pathDefinition
+  return segments ?? [d]
 }
 
 /** A window on the sheet: down to the baseline, up to whatever the writing reaches. */
@@ -72,7 +86,7 @@ export function slotShift(index: number, slotWidth: number): number {
 }
 
 function letterView(char: string, shift = 0): LevelView {
-  const { y, height, width } = bandFor([LETTER_REGISTRY[char].pathDefinition.d])
+  const { y, height, width } = bandFor(strokesOf(char))
   return { width: copyLayout(width).width, y, height, shiftX: shift }
 }
 
@@ -132,6 +146,25 @@ const LETTERS: readonly LetterRow[] = [
     morph: morph('monkey-puente', 'monkeys', 1 / 3, 'la e'),
     sittingEnd: { named: 'la e', animal: ZOO_ANIMAL_ART.mono },
   },
+  // Part 2, tramo 1: the box Pulpito finds by the pond (`docs/30`). Their bridge is the
+  // peaks the three of them start with, and the duck's sign comes after them.
+  {
+    char: 't',
+    description: 'Subo, bajo derecho a la raya y salgo. Después, la rayita. ¡Mirá!',
+    morph: morph('tip-puente', 'tip', 1 / 3, 'la te'),
+    sittingEnd: { named: 'la te', animal: ZOO_ANIMAL_ART.pato },
+  },
+  {
+    char: 'i',
+    description: 'Subo a la punta, bajo y salgo. Después, el puntito. ¡Mirá!',
+    morph: morph('tip-puente', 'tip', 1 / 3, 'la i'),
+  },
+  {
+    char: 'p',
+    description: 'Subo, bajo hasta el fondo, subo y doy la vuelta. ¡Mirá!',
+    morph: morph('tip-puente', 'tip', 1 / 3, 'la pe'),
+    sittingEnd: { named: 'la pe', animal: ZOO_ANIMAL_ART.pato },
+  },
 ]
 
 const STEP_HINT: Readonly<Record<Exclude<NotebookStep, 'trace' | 'word'>, string>> = {
@@ -146,7 +179,8 @@ export function letterLevelIds(char: string): readonly string[] {
 
 function letterLevels(row: LetterRow): LevelConfig[] {
   const { char, description } = row
-  const paths = [LETTER_REGISTRY[char].pathDefinition.d]
+  const paths = strokesOf(char)
+  const letterRule = (minAccuracy: number): LevelRules => letterRules(minAccuracy, paths.length)
   const base = {
     phase: 3 as const,
     kind: 'path' as const,
@@ -174,7 +208,7 @@ function letterLevels(row: LetterRow): LevelConfig[] {
       id: trace,
       title: `La ${char}`,
       hint: `${description} Ahora vos.`,
-      rules: letterRules(LETTER_MIN_ACCURACY),
+      rules: letterRule(LETTER_MIN_ACCURACY),
       view: rowView,
       guideBand: 'full',
       demoSeconds: 5,
@@ -185,7 +219,7 @@ function letterLevels(row: LetterRow): LevelConfig[] {
       id: dotted,
       title: `La ${char} de puntitos`,
       hint: highExit ? `${STEP_HINT.dotted} Terminá arriba, en la marca naranja.` : STEP_HINT.dotted,
-      rules: letterRules(LETTER_MIN_ACCURACY),
+      rules: letterRule(LETTER_MIN_ACCURACY),
       view: rowView,
       guideBand: 'dotted',
       demoSeconds: 5,
@@ -196,7 +230,7 @@ function letterLevels(row: LetterRow): LevelConfig[] {
       id: copy,
       title: `Copiá la ${char}`,
       hint: highExit ? `${STEP_HINT.copy} Terminá arriba, en la marca naranja.` : STEP_HINT.copy,
-      rules: letterRules(FREEHAND_MIN_ACCURACY),
+      rules: letterRule(FREEHAND_MIN_ACCURACY),
       view: { ...view, shiftX: layout.shiftX },
       guideBand: 'minimal',
       demoSeconds: 5,
@@ -208,7 +242,7 @@ function letterLevels(row: LetterRow): LevelConfig[] {
       id: memory,
       title: `La ${char} de memoria`,
       hint: STEP_HINT.memory,
-      rules: letterRules(FREEHAND_MIN_ACCURACY),
+      rules: letterRule(FREEHAND_MIN_ACCURACY),
       view,
       guideBand: 'none',
       demoSeconds: 5,
@@ -228,6 +262,8 @@ interface WordRow {
   readonly id: string
   readonly word: string
   readonly animal: ArtImage
+  /** The word ends a sitting: its keepsake goes back to the map. */
+  readonly sittingEnd?: true
 }
 
 /** Each built only from letters practised before it. Accents stay out: `buildWord`
@@ -240,6 +276,11 @@ export const WORDS: readonly WordRow[] = [
   { id: 'palabra-el', word: 'el', animal: ZOO_ANIMAL_ART.mono },
   { id: 'palabra-ola', word: 'ola', animal: ZOO_ANIMAL_ART.mono },
   { id: 'palabra-luna', word: 'luna', animal: ZOO_ANIMAL_ART.mono },
+  { id: 'palabra-tu', word: 'tu', animal: ZOO_ANIMAL_ART.pato },
+  { id: 'palabra-ti', word: 'ti', animal: ZOO_ANIMAL_ART.pato, sittingEnd: true },
+  { id: 'palabra-pan', word: 'pan', animal: ZOO_ANIMAL_ART.pato },
+  { id: 'palabra-tapa', word: 'tapa', animal: ZOO_ANIMAL_ART.tortuga },
+  { id: 'palabra-pino', word: 'pino', animal: ZOO_ANIMAL_ART.mono },
 ]
 
 /** A word written on an enclosure's wooden sign (part 2). The same level as a notebook
@@ -252,6 +293,7 @@ interface SignRow extends WordRow {
 export const SIGNS: readonly SignRow[] = [
   { id: 'cartel-llama', word: 'llama', animal: ZOO_ANIMAL_ART.llama, hint: 'Escribí llama en el cartel, así todos saben quién vive acá.' },
   { id: 'cartel-mono', word: 'mono', animal: ZOO_ANIMAL_ART.mono, hint: 'Escribí mono en el cartel, así todos saben quién vive acá.' },
+  { id: 'cartel-pato', word: 'pato', animal: ZOO_ANIMAL_ART.pato, hint: 'Escribí pato en el cartel, así todos saben quién vive acá.' },
 ]
 
 function signLevel(row: SignRow): LevelConfig {
@@ -264,9 +306,10 @@ function signLevel(row: SignRow): LevelConfig {
   }
 }
 
-function wordLevel({ id, word, animal }: WordRow): LevelConfig {
+function wordLevel({ id, word, animal, sittingEnd }: WordRow): LevelConfig {
   const config = buildWord(word.split(''))
-  const paths = [config.pathDefinition.d]
+  // The joined stroke, then the dots and crosses its letters leave for last.
+  const paths = config.pathDefinition.segments ?? [config.pathDefinition.d]
   const { y, height } = bandFor(paths)
   return {
     id,
@@ -281,7 +324,7 @@ function wordLevel({ id, word, animal }: WordRow): LevelConfig {
     hint: `Ahora escribimos ${word}, todo de corrido. ¡Mirá! Ahora vos.`,
     paths,
     corridorWidth: WORD_CORRIDOR,
-    rules: letterRules(LETTER_MIN_ACCURACY),
+    rules: letterRules(LETTER_MIN_ACCURACY, paths.length),
     showGuide: true,
     letters: word.split(''),
     demo: true,
@@ -289,7 +332,7 @@ function wordLevel({ id, word, animal }: WordRow): LevelConfig {
     view: { width: 640, y, height },
     guideBand: 'full',
     keepWriting: word,
-    notebook: { step: 'word', text: word, animal },
+    notebook: { step: 'word', text: word, animal, ...(sittingEnd ? { sittingEnd: { named: word, animal } } : null) },
   }
 }
 
@@ -344,6 +387,13 @@ export const BRIDGE_LEVELS: readonly LevelConfig[] = [
     240,
   ),
   bridgeLevel(
+    'tip-puente',
+    'Los picos en la línea',
+    'Subimos a la punta y bajamos derechito: tres picos, sin levantar el dedo.',
+    peaks({ x0: 170, yBase: 420, yTop: 290, count: 3, width: 130 }),
+    240,
+  ),
+  bridgeLevel(
     'monkey-puente',
     'Los rulos en la línea',
     'Los rulos del mono, ahora chiquitos, sobre la línea.',
@@ -363,16 +413,29 @@ export const CHAPTER_LEVEL_IDS = {
   u: ['fish-puente', ...letterLevelIds('u'), 'palabra-un'],
   oa: ['turtle-puente', ...letterLevelIds('o'), ...secondLetterIds('a'), 'palabra-no', 'palabra-mano'],
   le: ['monkey-puente', ...letterLevelIds('l'), ...secondLetterIds('e'), 'palabra-la', 'palabra-el', 'palabra-ola', 'palabra-luna'],
+  // Part 2, tramo 1: five levels a sitting, as the others (`sittingEnd` on te, ti and pe).
+  tip: [
+    'tip-puente',
+    ...letterLevelIds('t'),
+    ...secondLetterIds('i'),
+    'palabra-tu',
+    'palabra-ti',
+    ...letterLevelIds('p'),
+    'palabra-pan',
+    'palabra-tapa',
+    'palabra-pino',
+  ],
 } as const
 
 /** Part 2's first stops, one per sign (`zoo/adventures.ts`). */
 export const SIGN_LEVEL_IDS = {
   llama: ['cartel-llama'],
   mono: ['cartel-mono'],
+  pato: ['cartel-pato'],
 } as const
 
 /** A second letter's dotted step is left out of the story: the child already knows the
  *  routine, and tracing then copying is what the evidence asks for (`docs/25` C8). The
  *  levels stay in the catalog, because a level id is never deleted: a child who filed
  *  one keeps it, and a dev link still opens it. */
-export const RESTING_LEVEL_IDS: readonly string[] = ['n', 'a', 'e'].map((char) => `${char}-punteado`)
+export const RESTING_LEVEL_IDS: readonly string[] = ['n', 'a', 'e', 'i'].map((char) => `${char}-punteado`)
