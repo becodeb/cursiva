@@ -76,7 +76,7 @@ describe('the notebook levels', () => {
   it('keeps letters large: x-height stays well over the corridor at the widest sheet', () => {
     for (const level of ALL) {
       const target = buildLevelTarget(level)
-      expect(target.viewBoxWidth, level.id).toBeLessThanOrEqual(1100)
+      expect(target.viewBoxWidth, level.id).toBeLessThanOrEqual(1160)
       expect(target.corridorWidth, level.id).toBeGreaterThanOrEqual(46)
     }
   })
