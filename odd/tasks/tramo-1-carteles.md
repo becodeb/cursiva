@@ -42,8 +42,11 @@ its sign. This round covers the plan's step 3: the sign mechanic, the signs writ
   Done in cb247d1 (code) and 4780cf1 (docs/30): `notebook.surface: 'sign'`, `SIGNS` table, stops `signs-llama`
   (montañas) and `signs-mono` (entrada) after `monkey-puente`, `zoo/signs.ts` + `screen/MapSigns.tsx`; resolveAfterAdventure
   never chains into a sign. Full vitest 4958 passed, build ok.
-- [ ] T2: Tramo 1: letters t, i, p in the curriculum (t glyph redrawn if rough), words tu, ti, pan, tapa, pino,
+- [x] T2: Tramo 1: letters t, i, p in the curriculum (t glyph redrawn if rough), words tu, ti, pan, tapa, pino,
   `cartel-pato`. Route: delegated, after T1.
+  Done in 35dc815 (glyphs, `semialta` zone, pen-lift strokes resampled apart), 2102f15 (chapter `letters-tip`,
+  `tip-puente` peaks, multi-stroke levels with `strokeCount`, `cartel-pato`, tests) and 15abbc4 (docs/30). Full vitest 5010
+  passed, build ok; captures in the scratchpad read.
 - [x] T3: Daily page of the detective's notebook. Route: delegated, parallel to T2. Commits 68f1e8d (selector, per-child
   day stamp in snapshot/merge, `?debug=pagina`) and 4b981c2 (map offer on Pulpito, page runner in `GameScreen`, header,
   celebration, `docs/31_PAGINA_DEL_CUADERNO.md`). Full vitest: 2 load timeouts, both pass alone; build ok; captures read.
