@@ -61,6 +61,8 @@ import {
 } from '../zoo/rescueFlight'
 import { isDevMode, isSectorDebug } from '../canvas/devMode'
 import { earnedItems } from '../zoo/backpack'
+import MapSigns from './MapSigns'
+import { isSignStop, mapSigns, SIGNS_MAP_LINE, takeNewlyWritten } from '../zoo/signs'
 import { STARS_VISIBLE_IN_HUD, recordSeenStars, seenStars, starsIncreased, totalStars } from '../zoo/stars'
 import DetectiveNotebook from './DetectiveNotebook'
 import PulpitoWardrobe from './PulpitoWardrobe'
@@ -137,8 +139,8 @@ const BUBBLE_AUTO_HIDE_MS = 10000
  * already standing full-body at `PLAZA_CENTRE` right below this bubble), and
  * a short `RescueCelebration` burst are what fill that gap — the Pulpito's
  * own closing word once there is truly nothing left to do in the whole zoo.
- * Copy approved verbatim (`odd/tasks/promised-animals.md` task B). */
-const FINALE_LINE = '¡Volvieron todos los animales! Gracias por ayudarme a cuidar el zoológico.'
+ * Part 2 reworded it for the signs (`odd/tasks/tramo-1-carteles.md`): the story now ends on the last sign written. */
+const FINALE_LINE = '¡Ya escribiste los carteles! Pronto encontramos más letras.'
 
 /** The measured edge colour of `zoo-map.png` (design.md §1) — the letterbox
  *  `xMidYMid meet` leaves on the outer `<svg>` is filled with this, never a
@@ -889,6 +891,7 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
   // SVG world shows each one at its own `animalSpot` (T23 dropped the HUD's
   // own small-icon echo of this same list, `docs/19` §5.3: "el mapa y la
   // libreta ya lo dicen").
+  const [writings] = useState(() => loadWritings())
   const recovered = SECTORS.flatMap((sector) => animalPlacements(sector, records))
   const [lines] = useState(() => loadTracedLines())
   const living: readonly LivingAnimal[] = recovered.map((p) => ({ ...p, line: lineFor(p.id, lines) }))
@@ -897,6 +900,8 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
   // (`x`/`y`/`width`/`height`) into this file's `Rect` (`x`/`y`/`w`/`h`) once,
   // so both `bubblePlacement`'s and `playBadgePlacement`'s own obstacle lists
   // read this one conversion instead of two independent inline ones.
+  // Part 2: the enclosure signs, beside the animals that have one (`zoo/signs.ts`).
+  const signs = mapSigns(records, writings, recovered.map((p) => p.id))
   const recoveredBoxes: readonly Rect[] = recovered.map((p) => ({
     x: p.box.x,
     y: p.box.y,
@@ -937,6 +942,8 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
     ? { art: ZOO_OCTOPUS_PRINT_ART, label: welcome }
     : finale
     ? { art: ZOO_STAR_ART, label: FINALE_LINE }
+    : journeyStep && isSignStop(journeyStep.entryLevel)
+    ? { art: ZOO_OCTOPUS_PRINT_ART, label: SIGNS_MAP_LINE }
     : bubbleSector
       ? mapBubble(bubbleSector, records, spotlightSector !== null)
       : null
@@ -1005,7 +1012,7 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
   // until the child has opened it once, ever.
   // The child's own letters: the newest one rides on the notebook button, and the button
   // keeps pulsing while a letter has not been looked at in the notebook.
-  const [letters] = useState(() => learnedLetters(loadWritings()))
+  const [letters] = useState(() => learnedLetters(writings))
   const [freshLetters] = useState<readonly string[]>(() => unseenLetters(letters, loadSeenLetters()))
   const [lettersLooked, setLettersLooked] = useState(false)
   const newestLetter = letters.length > 0 ? letters[letters.length - 1] : null
@@ -1229,6 +1236,12 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
     return () => cancelAnimationFrame(id)
   }, [rescueFlight])
 
+  // A sign just written: its animal hops for joy, once, when the map is back. A calm child
+  // gets no hop (`MapLife.arrive`); the sign itself is the answer.
+  useEffect(() => {
+    for (const id of takeNewlyWritten(signs)) life.arrive(id, 0.6)
+  }, [])
+
   // Once landed, the overlay dissolves — the permanent SVG image underneath
   // was there all along, pixel-for-pixel where this overlay just settled.
   useEffect(() => {
@@ -1354,6 +1367,7 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
               `PlaceholderAnimalBadge` every other such spot now uses,
               standing PERMANENTLY at the enclosure once rescued, same as
               every other animal. */}
+          <MapSigns signs={signs} />
           {living.map((animal) => (
             <KeepsakeLine key={`line-${animal.id}`} animal={animal} />
           ))}

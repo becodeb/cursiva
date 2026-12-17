@@ -4210,6 +4210,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   // `TraceBackdrop` deliberately does not carry (design.md §2.5, §4.1).
   // A letter is written on the notebook page, wherever its chapter happens.
   const onNotebookPage = !!level.notebook
+  const onSign = level.notebook?.surface === 'sign'
   // An approved letter is alone on the page while he cheers: the dot, the arrow and the signs
   // that said where to start and end would only sit over it.
   const letterDone = onNotebookPage && !!attempt?.approved
@@ -4801,7 +4802,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
     const { modelDx, step } = level.notebook
     return (
       <>
-        <NotebookRule />
+        <NotebookRule sign={level.notebook.surface === 'sign'} />
         {row && row.ink.length > 0 && (
           // The slots already written stay on the line while the guide moves along.
           <g data-cv-row-ink="" pointerEvents="none">
@@ -4871,7 +4872,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       data-level-id={level.id}
     >
       <style>{LAYOUT_CSS}</style>
-      {onNotebookPage && <NotebookPaper />}
+      {onNotebookPage && <NotebookPaper sign={onSign} />}
       <div className="cv-top" ref={topChromeRef}>
       <header className={`cv-head${zooSign || hasProgressBar ? ' cv-head-wide' : ''}`}>
         <button
@@ -5370,7 +5371,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         )}
         </TraceCanvas>
       </div>
-      {onNotebookPage && <NotebookFrame />}
+      {onNotebookPage && <NotebookFrame sign={onSign} />}
       <div className="cv-foot" ref={bottomChromeRef}>
       {/* T3 revision (orchestrator QA regression): this used to be a
        * `.cv-result` row in `.cv-foot`, first popping into existence on

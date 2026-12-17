@@ -42,6 +42,9 @@ import { isFiled, isOpen, sectorOf, type Records, type ZooSector } from './secto
  * SAME `adventureIds` arrays this list's own guard test reads, so repeating
  * it here would be a second place to keep in sync for no benefit.
  */
+/** The first stop of part 2: everything before it is part 1 (`zoo/signs.ts`). */
+export const PART_TWO_START = 'cartel-llama'
+
 export const JOURNEY: readonly string[] = [
   'glass1',
   'sand1',
@@ -76,6 +79,9 @@ export const JOURNEY: readonly string[] = [
   'turtle-puente',
   'monkey1',
   'monkey-puente',
+  // Part 2: the rain erased the enclosure signs (`zoo/signs.ts`).
+  PART_TWO_START,
+  'cartel-mono',
 ]
 
 /**
@@ -106,6 +112,11 @@ function stepLevelIds(entryLevel: string): readonly string[] {
   const block = [ids[start]]
   for (let i = start + 1; i < ids.length && !adventureFor(ids[i]); i++) block.push(ids[i])
   return block
+}
+
+/** Part 2 has started once every stop of part 1 is filed: the signs only appear then. */
+export function partTwoStarted(records: Records): boolean {
+  return JOURNEY.slice(0, JOURNEY.indexOf(PART_TWO_START)).every((entry) => stepLevelIds(entry).every((id) => isFiled(records, id)))
 }
 
 export interface JourneyStep {

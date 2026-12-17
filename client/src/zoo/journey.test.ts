@@ -84,6 +84,9 @@ describe('JOURNEY (guard: every ADVENTURES row start and every no-row block star
       'turtle-puente',
       'monkey1',
       'monkey-puente',
+      // Part 2: the rain erased the enclosure signs.
+      'cartel-llama',
+      'cartel-mono',
     ])
   })
 })

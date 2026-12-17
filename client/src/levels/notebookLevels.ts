@@ -242,6 +242,28 @@ export const WORDS: readonly WordRow[] = [
   { id: 'palabra-luna', word: 'luna', animal: ZOO_ANIMAL_ART.mono },
 ]
 
+/** A word written on an enclosure's wooden sign (part 2). The same level as a notebook
+ *  word, drawn on a board. Adding an animal's sign is one row here, one in `zoo/signs.ts`
+ *  and a part 2 stop (`docs/30_SEGUNDA_PARTE_CARTELES.md`). */
+interface SignRow extends WordRow {
+  readonly hint: string
+}
+
+export const SIGNS: readonly SignRow[] = [
+  { id: 'cartel-llama', word: 'llama', animal: ZOO_ANIMAL_ART.llama, hint: 'Escribí llama en el cartel, así todos saben quién vive acá.' },
+  { id: 'cartel-mono', word: 'mono', animal: ZOO_ANIMAL_ART.mono, hint: 'Escribí mono en el cartel, así todos saben quién vive acá.' },
+]
+
+function signLevel(row: SignRow): LevelConfig {
+  const base = wordLevel(row)
+  return {
+    ...base,
+    title: `El cartel: ${row.word}`,
+    hint: row.hint,
+    notebook: { step: 'word', text: row.word, animal: row.animal, surface: 'sign' },
+  }
+}
+
 function wordLevel({ id, word, animal }: WordRow): LevelConfig {
   const config = buildWord(word.split(''))
   const paths = [config.pathDefinition.d]
@@ -331,7 +353,8 @@ export const BRIDGE_LEVELS: readonly LevelConfig[] = [
 ]
 
 export const LETTER_LEVELS: readonly LevelConfig[] = LETTERS.flatMap(letterLevels)
-export const WORD_LEVELS: readonly LevelConfig[] = WORDS.map(wordLevel)
+export const SIGN_LEVELS: readonly LevelConfig[] = SIGNS.map(signLevel)
+export const WORD_LEVELS: readonly LevelConfig[] = [...WORDS.map(wordLevel), ...SIGN_LEVELS]
 
 /** The levels of each chapter, in play order. Here rather than in `zoo/`, because
  *  both the sectors and the adventures read it and adventures imports sectors. */
@@ -340,6 +363,12 @@ export const CHAPTER_LEVEL_IDS = {
   u: ['fish-puente', ...letterLevelIds('u'), 'palabra-un'],
   oa: ['turtle-puente', ...letterLevelIds('o'), ...secondLetterIds('a'), 'palabra-no', 'palabra-mano'],
   le: ['monkey-puente', ...letterLevelIds('l'), ...secondLetterIds('e'), 'palabra-la', 'palabra-el', 'palabra-ola', 'palabra-luna'],
+} as const
+
+/** Part 2's first stops, one per sign (`zoo/adventures.ts`). */
+export const SIGN_LEVEL_IDS = {
+  llama: ['cartel-llama'],
+  mono: ['cartel-mono'],
 } as const
 
 /** A second letter's dotted step is left out of the story: the child already knows the

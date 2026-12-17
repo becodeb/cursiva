@@ -32,7 +32,8 @@ ${LETTER_STRIP_CSS}
 const HOLD_MS = 5200
 const CALM_HOLD_MS = 3600
 
-export function keepsakeLine(word: string): string {
+export function keepsakeLine(word: string, onSign = false): string {
+  if (onSign) return `¡Escribiste ${word} en el cartel! ¡Mirá qué lindo te quedó!`
   return `¡Escribiste ${word}! ¡Mirá qué lindo te quedó!`
 }
 
@@ -69,7 +70,8 @@ export default function NotebookKeepsake({ level, onDone, writing }: NotebookKee
   const [shown] = useState(() => writing ?? loadWritings()[word] ?? null)
   const [calm] = useState(prefersReducedMotion)
   const sittingEnd = level.notebook?.sittingEnd
-  useNarration(sittingEnd ? sittingEndLine(sittingEnd.named) : keepsakeLine(word))
+  const onSign = level.notebook?.surface === 'sign'
+  useNarration(sittingEnd ? sittingEndLine(sittingEnd.named) : keepsakeLine(word, onSign))
   const doneRef = useRef(onDone)
   doneRef.current = onDone
   useEffect(() => {
@@ -86,10 +88,10 @@ export default function NotebookKeepsake({ level, onDone, writing }: NotebookKee
   return (
     <main className="cv-keepsake" data-cv-keepsake={word}>
       <style>{KEEPSAKE_CSS}</style>
-      <NotebookPaper />
+      <NotebookPaper sign={onSign} />
       <button type="button" className="cv-keepsake-stage" aria-label="Seguir" onClick={() => doneRef.current()}>
         <svg viewBox={viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <NotebookRule />
+          <NotebookRule sign={onSign} />
           {shown?.strokes.map((stroke, i) => (
             <path
               key={i}
@@ -104,9 +106,9 @@ export default function NotebookKeepsake({ level, onDone, writing }: NotebookKee
             />
           ))}
         </svg>
-        <NotebookFrame />
+        <NotebookFrame sign={onSign} />
         <span className="cv-keepsake-letters">
-          <LetterStrip letters={letters} fresh={calm ? [] : justLearned} delay={3.1} interactive={false} />
+          <LetterStrip letters={onSign ? [] : letters} fresh={calm ? [] : justLearned} delay={3.1} interactive={false} />
         </span>
         <span className="cv-keepsake-octopus">
           <ArtImg art={OCTOPUS_EMPTY_HANDED_ART} still={calm} entrance={{ act: 'cheer', seconds: 3 }} />

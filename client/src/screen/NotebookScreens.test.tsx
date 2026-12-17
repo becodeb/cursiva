@@ -126,6 +126,27 @@ describe('the word keepsake', () => {
   })
 })
 
+describe('a sign is written on the wooden board', () => {
+  it('draws the board instead of the notebook page, still with the dotted guide demo', () => {
+    const html = renderLevel('cartel-llama')
+    expect(html).toContain('cv-nb-paper--sign')
+    expect(html).toContain('data-cv-sign-frame')
+    expect(html).not.toContain('cv-nb-rings')
+    expect(html).not.toMatch(/url\(#/)
+    expect(renderLevel('palabra-mano')).not.toContain('cv-nb-paper--sign')
+  })
+
+  it('its keepsake replays the ink on the board and says so', () => {
+    const html = renderToString(<NotebookKeepsake level={getLevel('cartel-mono')} onDone={() => {}} writing={{ ...writing, key: 'mono' }} />)
+    expect(html).toContain('cv-nb-paper--sign')
+    expect(keepsakeLine('mono', true)).toContain('en el cartel')
+  })
+
+  it('goes back to the map after the sign, never on to another stop', () => {
+    expect(resolveNextAction('cartel-llama', {})).toMatchObject({ type: 'close' })
+  })
+})
+
 describe('the notebook\'s written page', () => {
   it('is offered once something is written, by an icon', () => {
     const html = renderToString(<DetectiveNotebook records={{}} onClose={() => {}} writings={[writing]} />)

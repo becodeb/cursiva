@@ -11,7 +11,7 @@
 // numbers picked by eye. `docs/12` §4 governs what happens when one misses: a
 // misplaced `hit` is corrected HERE, never in `zoo-map.png` itself.
 import { LEVELS } from '../levels/catalog'
-import { CHAPTER_LEVEL_IDS } from '../levels/notebookLevels'
+import { CHAPTER_LEVEL_IDS, SIGN_LEVEL_IDS } from '../levels/notebookLevels'
 import { ZOO_ANIMAL_ART, ZOO_FOG_ART, type ArtImage, type ZooAnimalId } from '../detective/assets'
 import { placeArt, STANDING_GRIP, type ArtBox } from '../canvas/placeArt'
 import type { LevelRecord } from '../game/types'
@@ -407,7 +407,8 @@ export const SECTORS: readonly ZooSector[] = [
     // (`resolveCloseAction`, tried before the ordinary sector-exit outcome
     // — `screen/GameScreen.tsx`), since each is now its own adventure's
     // only, and therefore last, level.
-    adventureIds: ['glass1', 'sand1', 'glass3', 'sand3'],
+    // Part 2: the monkey's sign, who lives in this sector.
+    adventureIds: ['glass1', 'sand1', 'glass3', 'sand3', ...SIGN_LEVEL_IDS.mono],
     unlockedWhen: alwaysOpen,
   },
   {
@@ -516,6 +517,8 @@ export const SECTORS: readonly ZooSector[] = [
       'llama-peak2',
       'llama-peak3',
       'llama-peak4',
+      // Part 2: the llama's sign.
+      ...SIGN_LEVEL_IDS.llama,
     ],
     // The first `unlockedWhen` that is neither `alwaysOpen` nor
     // `alwaysClosed` — row C is reachable without waiting for paso D

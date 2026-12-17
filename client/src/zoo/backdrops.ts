@@ -403,6 +403,9 @@ ADVENTURE_BACKDROP['letters-mn'] = ADVENTURE_BACKDROP.duck
 ADVENTURE_BACKDROP['letters-u'] = ADVENTURE_BACKDROP.fish
 ADVENTURE_BACKDROP['letters-oa'] = ADVENTURE_BACKDROP.turtles
 ADVENTURE_BACKDROP['letters-le'] = ADVENTURE_BACKDROP.monkeys
+// Part 2's signs are written on the board (`LevelPlay`), whose backdrop is its own.
+ADVENTURE_BACKDROP['signs-llama'] = ADVENTURE_BACKDROP.llama
+ADVENTURE_BACKDROP['signs-mono'] = ADVENTURE_BACKDROP.monkeys
 
 export const WAYPOINT_BACKDROPS = { bee: ADVENTURE_BACKDROP.bee! }
 

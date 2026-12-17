@@ -68,6 +68,10 @@ export interface NotebookConfig {
   readonly morph?: LetterMorphConfig
   /** Who reacts to a finished word. */
   readonly animal?: ArtImage
+  /** Where it is written. Absent = the notebook page. `'sign'` = a wooden enclosure board
+   *  (the rain erased the signs: part 2). The writing is kept under `keepWriting`, which
+   *  the map reads to put the child's own ink on that animal's sign (`zoo/signs.ts`). */
+  readonly surface?: 'sign'
   /** Written this many times side by side on one line, like a calligraphy notebook: the
    *  sheet holds that many slots, the guide is on one at a time, and the level counts as
    *  done when the last slot is. Absent = one writing, as every other step. */

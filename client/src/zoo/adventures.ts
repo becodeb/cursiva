@@ -22,7 +22,7 @@ import {
   ZOO_OCTOPUS_PRINT_ART,
   ZOO_SPEECH_BUBBLE_ART,
 } from '../detective/assets'
-import { CHAPTER_LEVEL_IDS } from '../levels/notebookLevels'
+import { CHAPTER_LEVEL_IDS, SIGN_LEVEL_IDS } from '../levels/notebookLevels'
 import {
   animalPlacements,
   isFiled,
@@ -71,6 +71,9 @@ export type AdventureId =
   | 'letters-u'
   | 'letters-oa'
   | 'letters-le'
+  // Part 2: the rain erased the enclosure signs, one stop per sign (`zoo/signs.ts`).
+  | 'signs-llama'
+  | 'signs-mono'
 
 /** Which bottom corner the Pulpito stands in on a narrative stage screen
  *  (`docs/19_PROPUESTA_HISTORIA_Y_MECANICAS.md` §4.1 rule 2: "en una esquina
@@ -683,6 +686,28 @@ export const ADVENTURES: readonly Adventure[] = [
     intro: '¿Te acordás de los rulos del mono? ¡Ahora los hacemos chiquitos en la hoja!',
     closing: CHAPTER_CLOSING,
     closingBeat: [{ line: CHAPTER_CLOSING, art: ZOO_ANIMAL_ART.mono }],
+  },
+  // Part 2: the rain erased the enclosure signs, and the child writes each name back.
+  // One stop per sign, in the sector of the animal it belongs to.
+  {
+    id: 'signs-llama',
+    chapter: true,
+    levelIds: SIGN_LEVEL_IDS.llama,
+    sector: 'montanas',
+    icon: ZOO_ANIMAL_ART.llama,
+    intro: '¡Volvieron todos! Pero la lluvia borró los carteles de las casas. ¡Escribamos el nombre de cada uno!',
+    closing: '¡La llama ya tiene su cartel!',
+    closingBeat: [{ line: '¡La llama ya tiene su cartel!', art: ZOO_ANIMAL_ART.llama }],
+  },
+  {
+    id: 'signs-mono',
+    chapter: true,
+    levelIds: SIGN_LEVEL_IDS.mono,
+    sector: 'entrada',
+    icon: ZOO_ANIMAL_ART.mono,
+    intro: '¡Ahora el cartel del mono! Escribí su nombre para que todos lo encuentren.',
+    closing: '¡El mono ya tiene su cartel!',
+    closingBeat: [{ line: '¡El mono ya tiene su cartel!', art: ZOO_ANIMAL_ART.mono }],
   },
 ]
 

@@ -8,7 +8,7 @@ import { notebookHelpFor } from '../screen/notebookStep'
 import { EVENT_RATES, reportAt, wobblyFiveYearOldLine, zigzagLine } from '../testing/childStrokes'
 import { buildLevelTarget } from './buildLevel'
 import { DEGRADED_LEVEL_IDS, LEVELS, getLevel } from './catalog'
-import { BRIDGE_LEVELS, CHAPTER_LEVEL_IDS, LETTER_LEVELS, MODEL_GAP, RESTING_LEVEL_IDS, WORDS, WORD_LEVELS, copyLayout, letterLevelIds, slotShift } from './notebookLevels'
+import { BRIDGE_LEVELS, CHAPTER_LEVEL_IDS, LETTER_LEVELS, MODEL_GAP, RESTING_LEVEL_IDS, SIGNS, SIGN_LEVELS, WORDS, WORD_LEVELS, copyLayout, letterLevelIds, slotShift } from './notebookLevels'
 
 const ALL = [...BRIDGE_LEVELS, ...LETTER_LEVELS, ...WORD_LEVELS]
 
@@ -133,6 +133,22 @@ describe('the notebook levels', () => {
         expect(order.indexOf(`${char}-memoria`), `${word}: ${char}`).toBeLessThan(order.indexOf(id))
       }
     }
+    // A sign comes in part 2, after every letter of part 1: only letters already taught.
+    for (const { word } of SIGNS) {
+      for (const char of word) expect(order.indexOf(`${char}-memoria`), `${word}: ${char}`).toBeGreaterThanOrEqual(0)
+    }
+  })
+
+  it('a sign is a word written on the wooden board, with the keepsake kept under the word', () => {
+    expect(SIGN_LEVELS.map((l) => l.id)).toEqual(['cartel-llama', 'cartel-mono'])
+    for (const level of SIGN_LEVELS) {
+      expect(level.notebook?.step, level.id).toBe('word')
+      expect(level.notebook?.surface, level.id).toBe('sign')
+      expect(level.keepWriting, level.id).toBe(level.notebook?.text)
+      expect(level.hint, level.id).toContain(level.notebook!.text)
+    }
+    // No other word is on a board.
+    for (const level of WORD_LEVELS.filter((l) => !SIGN_LEVELS.includes(l))) expect(level.notebook?.surface, level.id).toBeUndefined()
   })
 
   it('a word is one joined stroke with no pen lift', () => {

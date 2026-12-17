@@ -146,6 +146,8 @@ const NOTEBOOK_IDS = [
   ...['duck-puente', 'fish-puente', 'turtle-puente', 'monkey-puente'],
   ...'mnuoale'.split('').flatMap((c) => [`${c}-calco`, `${c}-punteado`, `${c}-copia`, `${c}-memoria`]),
   ...['palabra-un', 'palabra-no', 'palabra-mano', 'palabra-la', 'palabra-el', 'palabra-ola', 'palabra-luna'],
+  // Part 2: a word written on an enclosure's wooden sign.
+  ...['cartel-llama', 'cartel-mono'],
 ]
 /** The doc tables below predate the notebook levels, which carry their own rules
  *  and are checked on their own (`levels/notebookLevels.test.ts`). */
@@ -1654,7 +1656,7 @@ describe('levelsByPhase', () => {
       'hedgehog4',
     ])
     expect(levelsByPhase(4).map((l) => l.id)).toEqual(['f4-la', 'f4-ma'])
-    expect(levelsByPhase(5).map((l) => l.id)).toEqual(['palabra-un', 'palabra-no', 'palabra-mano', 'palabra-la', 'palabra-el', 'palabra-ola', 'palabra-luna', 'f5-ala', 'f5-mama'])
+    expect(levelsByPhase(5).map((l) => l.id)).toEqual(['palabra-un', 'palabra-no', 'palabra-mano', 'palabra-la', 'palabra-el', 'palabra-ola', 'palabra-luna', 'cartel-llama', 'cartel-mono', 'f5-ala', 'f5-mama'])
     const total = ([1, 2, 3, 4, 5] as Phase[]).reduce((n, p) => n + levelsByPhase(p).length, 0)
     expect(total).toBe(LEVELS.length)
   })

@@ -14,6 +14,7 @@ import { ADVENTURES } from '../zoo/adventures'
 import { totalStars } from '../zoo/stars'
 import { notebookEntries } from '../zoo/notebook'
 import { fitContentWithInsets } from '../canvas/TraceCanvas'
+import { forgetSessionWritings, recordWriting } from '../zoo/notebookWriting'
 
 function filed(...ids: readonly string[]): Records {
   const out: Record<string, LevelRecord> = {}
@@ -531,7 +532,7 @@ describe('ZooMap finale (promised-animals task B: the story has an ending)', () 
 
   it('shows the caretaker\'s own closing line once every adventure is filed', () => {
     const html = render(filed(...allLevelIds))
-    expect(html).toContain('¡Volvieron todos los animales! Gracias por ayudarme a cuidar el zoológico.')
+    expect(html).toContain('¡Ya escribiste los carteles! Pronto encontramos más letras.')
   })
 
   // T36 follow-up (docs/18 D3, again): the finale bubble used to carry
@@ -553,7 +554,7 @@ describe('ZooMap finale (promised-animals task B: the story has an ending)', () 
     const lastLevel = ADVENTURES[ADVENTURES.length - 1].levelIds.at(-1)!
     const almostEverything = allLevelIds.filter((id) => id !== lastLevel)
     const html = render(filed(...almostEverything))
-    expect(html).not.toContain('¡Volvieron todos los animales!')
+    expect(html).not.toContain('¡Ya escribiste los carteles!')
     expect(html).not.toContain('/art/zoo-octopus-caretaker.png')
   })
 
@@ -935,5 +936,36 @@ describe('playBadgePlacement (T32, N4: the play badge must never sit on top of a
       expect(Math.max(0, overlapX) * Math.max(0, overlapY)).toBe(0)
       expect(placed.x - BADGE_RADIUS).toBeGreaterThanOrEqual(displayBounds.x + edgeMargin - 1e-6)
     })
+  })
+})
+
+// Part 2: the rain erased the enclosure signs (`zoo/signs.ts`).
+describe('ZooMap enclosure signs (part 2)', () => {
+  const partOneIds = ADVENTURES.filter((a) => !a.levelIds.some((id) => id.startsWith('cartel-'))).flatMap((a) => a.levelIds)
+
+  it('has no sign while part 1 is still going', () => {
+    expect(render(filed('glass1', 'sand1'))).not.toContain('data-map-sign')
+    expect(render({})).not.toContain('data-map-sign')
+  })
+
+  it('stands a blank board by the llama and the monkey when part 2 starts, and Pulpito tells the story', () => {
+    const html = render(filed(...partOneIds))
+    expect(html).toContain('data-map-sign="llama"')
+    expect(html).toContain('data-map-sign="mono"')
+    expect(html).not.toContain('data-sign-state="written"')
+    expect(html).toContain('la lluvia borró los carteles')
+    expect(html).not.toContain('¡Ya escribiste los carteles!')
+  })
+
+  it('shows the child ink on a sign once its level is filed and its writing is kept', () => {
+    recordWriting('llama', [[{ x: 10, y: 300 }, { x: 60, y: 260 }, { x: 120, y: 330 }, { x: 200, y: 290 }]], null)
+    const html = render(filed(...partOneIds, 'cartel-llama'))
+    expect(html).toMatch(/data-map-sign="llama" data-sign-state="written"/)
+    expect(html).toMatch(/data-map-sign="mono" data-sign-state="blank"/)
+    forgetSessionWritings()
+  })
+
+  it('draws no url(#...) reference for a sign', () => {
+    expect(render(filed(...partOneIds, 'cartel-llama'))).not.toMatch(/url\(#/)
   })
 })

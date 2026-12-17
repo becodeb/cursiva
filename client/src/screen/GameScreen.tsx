@@ -22,6 +22,7 @@ import NotebookKeepsake from './NotebookKeepsake'
 import { FinaleGate } from './StrokeFinale'
 import { deepLinkSearch, isDevMode } from '../canvas/devMode'
 import { sectorOf } from '../zoo/sectors'
+import { isSignStop } from '../zoo/signs'
 import { adventureFor, closingBeats, closingLevel, introLevel, isRescued } from '../zoo/adventures'
 import { adventureProgress } from '../zoo/progress'
 import { prefersReducedMotion, supportsViewTransitions } from '../zoo/rescueFlight'
@@ -423,6 +424,8 @@ export function resolveAfterAdventure(
   const index = sector.adventureIds.indexOf(lastLevelId)
   if (index < 0 || index >= sector.adventureIds.length - 1) return null
   const next = sector.adventureIds[index + 1]
+  // A sign is a stop of part 2: it is reached from the map, once part 1 is done, never chained into.
+  if (isSignStop(next)) return null
   return introLevel(next) ? resolveEnterAction(next, records) : null
 }
 

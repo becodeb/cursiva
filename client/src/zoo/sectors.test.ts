@@ -232,7 +232,7 @@ describe('Registry↔Catalog Structural Consistency', () => {
   })
 
   // [T45] `sheep-lana` (`docs/21` N5) opens the sheep's run.
-  it("montañas' nine levels are sheep-lana, sheep-hill1..4 then llama-peak1..4, in order", () => {
+  it("montañas' levels are sheep-lana, sheep-hill1..4, llama-peak1..4, then the llama's sign (part 2), in order", () => {
     expect(montanas.adventureIds).toEqual([
       'sheep-lana',
       'sheep-hill1',
@@ -243,6 +243,7 @@ describe('Registry↔Catalog Structural Consistency', () => {
       'llama-peak2',
       'llama-peak3',
       'llama-peak4',
+      'cartel-llama',
     ])
   })
 
@@ -253,8 +254,8 @@ describe('Registry↔Catalog Structural Consistency', () => {
   // to exactly those four ids — the SAME narrative order survives, just one
   // id per stop instead of two. The dropped twins never appear here again;
   // see the dedicated dropped-ids test below.)
-  it("entrada's four levels are one per enclosure, in the narrative play order peces/tortugas/monos/sendero — and entrada is never fogged (zoo-map spec)", () => {
-    expect(entrada.adventureIds).toEqual(['glass1', 'sand1', 'glass3', 'sand3'])
+  it("entrada's levels are one per enclosure, in the narrative play order peces/tortugas/monos/sendero, then the monkey's sign (part 2) — and entrada is never fogged (zoo-map spec)", () => {
+    expect(entrada.adventureIds).toEqual(['glass1', 'sand1', 'glass3', 'sand3', 'cartel-mono'])
     for (const records of [{}, filed('sand3'), filed('glass1', 'sand1', 'glass3', 'sand3')]) {
       expect(entrada.unlockedWhen(records)).toBe(true)
     }
@@ -281,8 +282,8 @@ describe('Registry↔Catalog Structural Consistency', () => {
       order.push(next!)
       records = { ...records, ...filed(next!) }
     }
-    expect(order).toEqual(['glass1', 'sand1', 'glass3', 'sand3'])
-    expect(order.map((id) => adventureFor(id)?.id)).toEqual(['peces', 'tortugas', 'monos', 'sendero'])
+    expect(order).toEqual(['glass1', 'sand1', 'glass3', 'sand3', 'cartel-mono'])
+    expect(order.map((id) => adventureFor(id)?.id)).toEqual(['peces', 'tortugas', 'monos', 'sendero', 'signs-mono'])
   })
 
   it('nocturna stays fogged until llama-peak4 is filed (zoo-map spec)', () => {
