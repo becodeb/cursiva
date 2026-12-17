@@ -4,6 +4,7 @@
 // in node, and the glob-based loader runs at Vite transform time.
 import { resample } from '../canvas/resample'
 import { SECONDARY_STROKE_CHARS, exitKindFor } from './anchors'
+import { deskewPoints, deskewShearFor } from './slant'
 import type { BaselineZone, LetterCheckpoint, LetterConfig, Point } from './types'
 
 /** Clamp `v` into the inclusive range [min, max]. */
@@ -908,7 +909,15 @@ export function buildLetterConfig(character: string, d: string): LetterConfig {
   const zone = resolveBaselineZone(character)
 
   // 1) Flatten the raw SVG path into a dense polyline (path-composition order).
-  const flat = flattenPathD(d)
+  const rawFlat = flattenPathD(d)
+  // Deskew BEFORE resampling/fitting so every derived artifact (checkpoints,
+  // ideal cloud, stored d, anchors) follows the upright glyph. The shear is
+  // measured on the WRITING order (a reordered subpath can flip direction).
+  const shear =
+    rawFlat.points.length < 3
+      ? 0
+      : deskewShearFor(reorderForWriting(rawFlat.points, rawFlat.starts).points)
+  const flat = { ...rawFlat, points: deskewPoints(rawFlat.points, shear) }
   if (flat.points.length < 3) {
     throw new Error(
       `[svgLetter] buildLetterConfig('${character}'): el path no produce ≥3 puntos al aplanar ` +

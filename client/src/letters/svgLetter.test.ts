@@ -625,8 +625,6 @@ describe('anchor-aware diagnostics (start vs entry anchor; end vs exit corner)',
    * ending at the TOP-right of its bbox: correct for `o v w` (top exit),
    * genuinely wrong for `a` (baseline exit). */
   const ENDS_TOP_RIGHT = 'M100 420 L100 250 Q100 180 300 180 L820 180'
-  /** Same stroke but finishing at MID-height: correct for `e` (mid exit). */
-  const ENDS_MID_RIGHT = 'M100 420 L100 250 Q100 180 300 180 L800 180 L820 300'
   /** Alta stroke (vertical span 180–420) ending at the MID-right (Y≈300):
    * correct for `b` (mid exit — its hook ends at the middle line). */
   const ENDS_ALTA_MID_RIGHT = 'M100 420 L100 180 L820 300'
@@ -653,9 +651,9 @@ describe('anchor-aware diagnostics (start vs entry anchor; end vs exit corner)',
     expect(warn).not.toHaveBeenCalled()
   })
 
-  it('e ending at its mid-right exit anchor does NOT warn (no false fire)', () => {
+  it('e ending at its baseline-right exit anchor does NOT warn (no false fire)', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    buildLetterConfig('e', ENDS_MID_RIGHT)
+    buildLetterConfig('e', ENDS_BASELINE_RIGHT)
     expect(warn).not.toHaveBeenCalled()
   })
 
@@ -729,10 +727,10 @@ describe('zones and anchors', () => {
     expect(LETTER_ZONES['t']).not.toBe('media')
   })
 
-  it('exitKindFor maps o v w → top, b e → mid, everything else → baseline', () => {
+  it('exitKindFor maps o v w → top, b → mid, everything else (e included) → baseline', () => {
     for (const c of 'ovw') expect(exitKindFor(c)).toBe('top')
-    for (const c of 'be') expect(exitKindFor(c)).toBe('mid')
-    for (const c of 'acdfghijklmnpqrstuxyz') expect(exitKindFor(c)).toBe('baseline')
+    expect(exitKindFor('b')).toBe('mid')
+    for (const c of 'acdefghijklmnpqrstuxyz') expect(exitKindFor(c)).toBe('baseline')
     expect(exitKindFor('O')).toBe('top') // case-insensitive
   })
 
@@ -779,7 +777,7 @@ describe('zones and anchors', () => {
     }
   })
 
-  it("exit anchor: a ≈ bottom-right, o ≈ top-right, b e ≈ mid-right of the main span", () => {
+  it("exit anchor: a ≈ bottom-right, o ≈ top-right, b ≈ mid-right, e ≈ baseline-right of the main span", () => {
     const aCfg = buildLetterConfig('a', A_BASELINE_EXIT)
     const aBb = fittedBboxOf('a', A_BASELINE_EXIT)
     expect(aCfg.anchors.exit.x).toBeCloseTo(aBb.maxX, 0)
@@ -795,10 +793,10 @@ describe('zones and anchors', () => {
     expect(bCfg.anchors.exit.x).toBeCloseTo(bBb.maxX, 0)
     expect(bCfg.anchors.exit.y).toBeCloseTo((bBb.minY + bBb.maxY) / 2, 0)
 
-    const eCfg = buildLetterConfig('e', E_MID_EXIT)
-    const eBb = fittedBboxOf('e', E_MID_EXIT)
+    const eCfg = buildLetterConfig('e', A_BASELINE_EXIT)
+    const eBb = fittedBboxOf('e', A_BASELINE_EXIT)
     expect(eCfg.anchors.exit.x).toBeCloseTo(eBb.maxX, 0)
-    expect(eCfg.anchors.exit.y).toBeCloseTo((eBb.minY + eBb.maxY) / 2, 0)
+    expect(eCfg.anchors.exit.y).toBeCloseTo(eBb.maxY, 0)
   })
 })
 
@@ -921,9 +919,10 @@ describe('flattenPathD — elliptical arcs (letter-model "Elliptical Arc Ingesti
   })
 })
 
-describe("flattenPathD — H/V shorthand (real k.svg's `h 58.5`)", () => {
-  it("k.svg's `h 58.5` resolves to a horizontal line segment without throwing", () => {
-    const d = rawD('k.svg')
+describe('flattenPathD — H/V shorthand (relative `h 58.5`)', () => {
+  it('relative `h 58.5` resolves to a horizontal line segment without throwing', () => {
+    // The shape of the original hand-drawn k.svg tail.
+    const d = 'm 0,0 c 10,0 30,-40 60,-60 20,-10 40,20 20,60 h 58.5'
     expect(() => flattenPathD(d)).not.toThrow()
     const flat = flattenPathD(d)
     const last = flat.points[flat.points.length - 1]
