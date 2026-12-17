@@ -26,6 +26,9 @@ import { isSignStop } from '../zoo/signs'
 import { adventureFor, closingBeats, closingLevel, introLevel, isRescued } from '../zoo/adventures'
 import { adventureProgress } from '../zoo/progress'
 import { prefersReducedMotion, supportsViewTransitions } from '../zoo/rescueFlight'
+import { localDay, saveLastDay } from '../zoo/dailyPage'
+import { activeStorageOrNull } from '../profiles/active'
+import PageDone, { PageHeader } from './NotebookPage'
 import ScreenTransition, { ROOT_VIEW_TRANSITION_CSS, type ScreenTransitionKind } from './ScreenTransition'
 
 /** Where the session currently is. `finished` marks the end of the catalog.
@@ -559,9 +562,13 @@ export interface GameScreenProps {
    * only function that can reach `{ at: 'home' }` (design.md §8, "onExit, a
    * prop, not a GameAction"). */
   onExit: () => void
+  /** The notebook page of the day (`zoo/dailyPage.ts`): these levels in a row, then the
+   *  celebration, then the map. The first one is `initial`. Not a journey stop: nothing
+   *  here registers or unlocks anything. */
+  page?: readonly string[]
 }
 
-export default function GameScreen({ footer, initial, onExit }: GameScreenProps) {
+export default function GameScreen({ footer, initial, onExit, page }: GameScreenProps) {
   // One store per game session, loaded and migrated by `openProgressStore`
   // (which is also what the app shell reads the home's records through — see
   // its header for why constructing this twice by hand is a trap). Inside a
@@ -658,7 +665,32 @@ export default function GameScreen({ footer, initial, onExit }: GameScreenProps)
     else noteScreen('level-map')
   }, [loggedScreen])
 
+  // The notebook page of the day: where in its levels the child is, and whether it is done.
+  const pageIds = page && page.length > 0 ? page : null
+  const [pageIndex, setPageIndex] = useState(0)
+  const [pageDone, setPageDone] = useState(false)
+  useEffect(() => {
+    if (pageIds) logEvent('daily-page', { step: 'start', levelIds: pageIds })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per mount: the page never changes under a mounted shell
+  }, [])
+  const advancePage = (): void => {
+    if (!pageIds) return
+    if (pageIndex + 1 < pageIds.length) {
+      setPageIndex(pageIndex + 1)
+      dispatch({ type: 'play', levelId: pageIds[pageIndex + 1] })
+      return
+    }
+    // Stamped here, not on leaving the celebration: a page that was finished is settled.
+    saveLastDay(activeStorageOrNull(), localDay(new Date()))
+    logEvent('daily-page', { step: 'complete', levelIds: pageIds })
+    setPageDone(true)
+  }
+
   const goOnFrom = (levelId: string): void => {
+    if (pageIds) {
+      advancePage()
+      return
+    }
     // `resolveNextAction` returns `NextAction` — `GameAction` widened
     // by the THREE outcomes `nextView` cannot express (design.md §6,
     // §6.3; adventure-flow-and-map-guidance T2 amendment). This is the
@@ -670,6 +702,17 @@ export default function GameScreen({ footer, initial, onExit }: GameScreenProps)
     else if (action.type === 'close') advanceView({ view: 'close', levelId: action.levelId })
     else if (action.type === 'enter') advanceView(action.view)
     else dispatch(action)
+  }
+
+  if (pageIds && pageDone) {
+    return (
+      <>
+        <style>{ROOT_VIEW_TRANSITION_CSS}</style>
+        <ScreenTransition screenKey="page-done" kind={screenTransitionKind}>
+          <PageDone onDone={onExit} />
+        </ScreenTransition>
+      </>
+    )
   }
 
   if (keepsakeLevelId) {
@@ -792,6 +835,7 @@ export default function GameScreen({ footer, initial, onExit }: GameScreenProps)
       <>
       <style>{ROOT_VIEW_TRANSITION_CSS}</style>
       <ScreenTransition screenKey={screenTransitionKey(state)} kind={screenTransitionKind}>
+        {pageIds && state.view === 'play' && <PageHeader index={pageIndex} total={pageIds.length} />}
         <LevelScreen
           key={state.levelId}
           level={level}

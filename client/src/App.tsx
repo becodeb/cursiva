@@ -41,7 +41,7 @@ import CommentButton from './telemetry/CommentButton'
  * happens BEFORE the map, which the game shell never owns. */
 type Shell =
   | { at: 'map' }
-  | { at: 'game'; initial?: GameView }
+  | { at: 'game'; initial?: GameView; page?: readonly string[] }
   | { at: 'workbench' }
   | { at: 'prologue'; from?: number }
 
@@ -237,6 +237,11 @@ export function GameApp() {
             // straight to play for every other one.
             setShell({ at: 'game', initial: resolveEnterAction(levelId, records) })
           }}
+          // The notebook page of the day: its levels in a row, no narrative entry.
+          onPage={(levelIds) => {
+            setTrip((n) => n + 1)
+            setShell({ at: 'game', initial: { view: 'play', levelId: levelIds[0] }, page: levelIds })
+          }}
         />
         {isDevMode() && (
           <button type="button" onClick={resetDevProgress} style={DEV_RESET_BUTTON}>
@@ -280,7 +285,7 @@ export function GameApp() {
   // the only function that can reach `{ at: 'map' }`.
   return (
     <ScreenTransition screenKey={shellTransitionKey(shell, trip)}>
-      <GameScreen key={trip} initial={shell.initial} footer={toggle} onExit={goToMap} />
+      <GameScreen key={trip} initial={shell.initial} page={shell.page} footer={toggle} onExit={goToMap} />
     </ScreenTransition>
   )
 }

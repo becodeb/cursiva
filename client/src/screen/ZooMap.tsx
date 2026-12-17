@@ -59,7 +59,7 @@ import {
   viewBoxRectToScreenRect,
   type Rect as FlightRect,
 } from '../zoo/rescueFlight'
-import { isDevMode, isSectorDebug } from '../canvas/devMode'
+import { isDevMode, isPageDebug, isSectorDebug } from '../canvas/devMode'
 import { earnedItems } from '../zoo/backpack'
 import MapSigns from './MapSigns'
 import { isSignStop, mapSigns, SIGNS_MAP_LINE, takeNewlyWritten } from '../zoo/signs'
@@ -108,6 +108,7 @@ import VoiceToggle from '../voice/VoiceToggle'
 import { AnimalFace, ColourSwatchStyle } from '../profiles/ProfileUi'
 import type { ProfileAnimal, ProfileColourId } from '../profiles/animals'
 import { logEvent } from '../telemetry'
+import { PAGE_LINE, localDay, pageForToday, saveLastDay } from '../zoo/dailyPage'
 
 /** The one line of a family's own, to keep on the map and to walk along. */
 function lineFor(id: ZooAnimalId, lines: Partial<Record<string, TracedLine>>): TracedLine | null {
@@ -771,6 +772,8 @@ export interface ZooMapProps {
    *  directly — `App` hands it straight to the game shell without
    *  re-deriving anything, the same shape `HomeScreen`'s `onEnter` used. */
   onEnter: (levelId: string) => void
+  /** The notebook page of the day was tapped: its level ids, in play order. Without it the map never offers a page. */
+  onPage?: (levelIds: readonly string[]) => void
   /** Override for `isSectorDebug(window.location.search)` — undefined in
    *  every real caller, which falls through to the window read below.
    *  Exists ONLY so `ZooMap.test.tsx` can exercise the debug overlay without
@@ -822,7 +825,7 @@ function rescueFlightOverlayStyle(flight: RescueFlightState, to: FlightRect): CS
   }
 }
 
-export default function ZooMap({ records, onEnter, debug, child, onChangeChild, freeRoam }: ZooMapProps) {
+export default function ZooMap({ records, onEnter, onPage, debug, child, onChangeChild, freeRoam }: ZooMapProps) {
   const roam = freeRoam ?? isDevMode()
   // `?debug=sectores` reads the SAME guard `App.tsx`/`GameScreen.tsx` already
   // use for `window.location.search` under SSR (design.md §5) — and is
@@ -840,8 +843,20 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
   // own registry-order fallback. `spotlightSector` is `null` exactly when
   // there is nothing left to guide the child toward — every sector the
   // ladder reaches is fully filed.
+  // The page of the day comes first, once per day: read BEFORE the day is stamped below, and
+  // while it is due Pulpito is the one target (the sector spotlight steps aside).
+  const [page] = useState<readonly string[] | null>(() => {
+    if (typeof window === 'undefined' || !onPage) return null
+    const force = isDevMode() && isPageDebug(window.location.search)
+    return pageForToday(records, activeStorageOrNull(), new Date(), { force })
+  })
+  const pageDue = page !== null
+  useEffect(() => {
+    // No page today (or none to offer): the day is stamped, so tomorrow can have one.
+    if (!pageDue) saveLastDay(activeStorageOrNull(), localDay(new Date()))
+  }, [pageDue])
   const journeyStep = nextJourneyStep(records)
-  const spotlightSector = journeyStep?.sector ?? null
+  const spotlightSector = pageDue ? null : (journeyStep?.sector ?? null)
   // When the journey is done, the bubble falls back to `recentlyDiscovered`
   // (today's pre-T4 source) rather than going silent — the task's own
   // "keep today's behaviour" clause for that one case. `everyAdventureFiled`
@@ -860,7 +875,7 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
   // `null`, so a future state where `discovered` resolves to something ELSE
   // while some adventure is still unfiled (`everyAdventureFiled`'s own
   // caveat) can never show the finale early.
-  const finale = spotlightSector === null && everyAdventureFiled(records)
+  const finale = !pageDue && spotlightSector === null && everyAdventureFiled(records)
   const stars = totalStars(records)
   // T8 item 3: "just earned a star" is a comparison against what the child
   // was shown LAST time the map was up (`zoo/stars.ts`'s own header on why
@@ -936,6 +951,8 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
   const [pointing, setPointing] = useState(false)
   const bubbleContent = gift
     ? { art: WEARABLE_ART[gift.id], label: gift.giftLine }
+    : pageDue
+    ? { art: ZOO_OCTOPUS_PRINT_ART, label: PAGE_LINE }
     : pointing && spotlightSector
     ? { art: ZOO_OCTOPUS_PRINT_ART, label: POINT_TO_NEXT_LINE }
     : welcome
@@ -952,9 +969,15 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
   // placement is untouched (`finaleBubblePlacement`'s own header: a
   // zero-area target already has nothing to avoid, and the finale is a
   // one-off closing beat, not part of ordinary journey play).
+  const pageTarget: Rect = (() => {
+    const box = placeArt(ZOO_OCTOPUS_BACKPACK_ART, 150, PLAZA_CENTRE)
+    return { x: box.x, y: box.y, w: box.width, h: box.height }
+  })()
   const bubblePlaced = finale
     ? finishedZooBubble(recoveredBoxes)
-    : bubbleSector?.hit
+    : pageDue
+      ? bubblePlacement(pageTarget, recoveredBoxes)
+      : bubbleSector?.hit
       ? bubblePlacement(bubbleSector.hit, recoveredBoxes)
       : null
   // T16: the pop-in's own transform-origin, at the tail tip — see
@@ -972,7 +995,7 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
   // `'finale'` is a key no real `ZooSector.id` can ever collide with, the
   // same reason `bubbleSector?.id ?? null` (the pre-finale expression) never
   // collided with a real id either.
-  const bubbleKey = gift ? `gift-${gift.id}` : finale ? 'finale' : (bubbleSector?.id ?? null)
+  const bubbleKey = gift ? `gift-${gift.id}` : pageDue ? 'page' : finale ? 'finale' : (bubbleSector?.id ?? null)
   const [bubbleVisible, setBubbleVisible] = useState(true)
 
   const [reopenNonce, setReopenNonce] = useState(0)
@@ -1423,6 +1446,25 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
             </>
           )}
 
+          {/* The page of the day: the same dim layer, ring and arrow, around Pulpito. */}
+          {pageDue && (
+            <>
+              <path
+                data-spotlight="true"
+                data-page-spotlight="true"
+                aria-hidden="true"
+                d={spotlightHolePath(pageTarget, SPOTLIGHT_PAD, displayBounds)}
+                fillRule="evenodd"
+                fill="#0b1220"
+                opacity={0.45}
+                style={{ pointerEvents: 'none' }}
+              />
+              <g aria-hidden="true" style={{ pointerEvents: 'none' }}>
+                <SpotlightRing hit={pageTarget} />
+              </g>
+            </>
+          )}
+
           {/* Footprints from the plaza to the journey's own next
               destination (T4) — only when there is one to point at. Before
               T4 this walked to `recentlyDiscovered`'s own sector, which is
@@ -1475,7 +1517,7 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
           {openSectors.map((sector) => {
             // Linear journey: only the next stop starts play. The others stay tappable (Pulpito
             // points to the next stop) but are not announced as buttons.
-            const enters = sectorTapAction(sector, spotlightSector, roam) === 'enter'
+            const enters = (!pageDue || roam) && sectorTapAction(sector, spotlightSector, roam) === 'enter'
             const activate = () => {
               if (enters) return activateSector(sector, records, onEnter, spotlightSector?.id === sector.id)
               logEvent('map-tap', { sector: sector.id, isNextStop: false, opens: null })
@@ -1537,6 +1579,31 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild, 
               })()}
             />
           ))}
+
+          {/* The page of the day: Pulpito and the arrow above him are the one way on. It sits last so no
+              sector or animal hit-rect can take the tap. */}
+          {pageDue && page && onPage && (
+            <g
+              role="button"
+              tabIndex={0}
+              aria-label="Empezar la página del cuaderno"
+              data-page-target="true"
+              className="cv-zoo-sector-control"
+              onClick={() => {
+                logEvent('map-tap', { page: true, levelIds: page })
+                onPage(page)
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter' && event.key !== ' ') return
+                event.preventDefault()
+                logEvent('map-tap', { page: true, levelIds: page })
+                onPage(page)
+              }}
+            >
+              <rect x={pageTarget.x} y={pageTarget.y} width={pageTarget.w} height={pageTarget.h} fill="transparent" style={{ cursor: 'pointer' }} />
+              <SpotlightBadge at={{ x: pageTarget.x + pageTarget.w / 2, y: Math.max(displayBounds.y + SPOTLIGHT_BADGE_RADIUS + 12, pageTarget.y - SPOTLIGHT_BADGE_RADIUS * 0.4) }} />
+            </g>
+          )}
 
           {/* `?debug=sectores` (docs/12 §4): every `hit` and `animalSpot` in
               translucent red, plus the plaza for reference — read against a

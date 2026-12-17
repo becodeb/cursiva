@@ -44,7 +44,9 @@ its sign. This round covers the plan's step 3: the sign mechanic, the signs writ
   never chains into a sign. Full vitest 4958 passed, build ok.
 - [ ] T2: Tramo 1: letters t, i, p in the curriculum (t glyph redrawn if rough), words tu, ti, pan, tapa, pino,
   `cartel-pato`. Route: delegated, after T1.
-- [ ] T3: Daily page of the detective's notebook. Route: delegated, parallel to T2.
+- [x] T3: Daily page of the detective's notebook. Route: delegated, parallel to T2. Commits 68f1e8d (selector, per-child
+  day stamp in snapshot/merge, `?debug=pagina`) and 4b981c2 (map offer on Pulpito, page runner in `GameScreen`, header,
+  celebration, `docs/31_PAGINA_DEL_CUADERNO.md`). Full vitest: 2 load timeouts, both pass alone; build ok; captures read.
 - [ ] T4: Parent checks: tests, build, captures.
 
 ## Progress

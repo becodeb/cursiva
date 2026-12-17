@@ -75,6 +75,22 @@ export function shouldSeedRecoveredDuck(search: string): boolean {
 }
 
 /**
+ * `?debug=pagina` (`zoo/dailyPage.ts`): forces the notebook page of the day on every map
+ * visit, whatever the day stamp says, so the warm-up can be tested without waiting for
+ * tomorrow. DEV-GATED at the call site (`isDevMode() && isPageDebug(...)`): it changes
+ * what a child is offered, so a bookmarked link must never reach one. It needs at least
+ * two learned letters, seeded with `?debug=progreso:<ids>` on a first load (one `debug`
+ * parameter per URL, the records stay in storage for the second).
+ */
+export function isPageDebug(search: string): boolean {
+  try {
+    return new URLSearchParams(search).get('debug') === 'pagina'
+  } catch {
+    return false
+  }
+}
+
+/**
  * `?debug=<prefix>:<rest>` — the shared parser behind the three screenshot-
  * seeding flags below (design.md §9). Private: every flag's own grammar
  * (comma-separated ids, a bare percentage, an `x,y` pair) is parsed by its
