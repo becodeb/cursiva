@@ -50,8 +50,13 @@ its sign. This round covers the plan's step 3: the sign mechanic, the signs writ
 - [x] T3: Daily page of the detective's notebook. Route: delegated, parallel to T2. Commits 68f1e8d (selector, per-child
   day stamp in snapshot/merge, `?debug=pagina`) and 4b981c2 (map offer on Pulpito, page runner in `GameScreen`, header,
   celebration, `docs/31_PAGINA_DEL_CUADERNO.md`). Full vitest: 2 load timeouts, both pass alone; build ok; captures read.
-- [ ] T4: Parent checks: tests, build, captures.
+- [x] T4: Parent checks: tests, build, captures.
+  vitest 172 files / 5010 tests (writer run on the final tree), `npm run test:server` 25 passed, `npm run build`
+  exit 0. Production build: map at the duck's sign stop with blank signs (seeded progress stores no ink),
+  landscape and portrait read by the parent; renders of pato and ti read. Known: the footprint trail is drawn
+  over the duck's sign; a real child has not tried the i dot or t cross after the body.
 
 ## Progress
 
 - 2026-12-17: branch `feat/tramo-1-carteles` from `feat/ronda-psicopedagoga` (5977bce).
+- 2026-12-17: tramo 1 done (T1–T4). Not pushed, not deployed. Next: tramo 2 (r, g, d; signs tortuga and gallina).
