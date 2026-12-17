@@ -194,7 +194,10 @@ import { transformPathD } from '../letters/svgLetter'
 import { exitKindFor } from '../letters/anchors'
 import NotebookPaper, { NotebookFrame, NotebookRule, PeekingRule } from './NotebookPaper'
 import {
+  compareShift,
+  directionMarks,
   exitCueOf,
+  inkPathD,
   letterCoachLine,
   MODEL_INK,
   notebookHelpFor,
@@ -205,6 +208,7 @@ import {
   REJECTED_INK_OPACITY,
   rejectedFadeMs,
   rejectedStroke,
+  startNumberAt,
 } from './notebookStep'
 import SpeakButton from '../voice/SpeakButton'
 
@@ -1858,7 +1862,24 @@ export interface LevelPlayProps {
    * screen's own `version` bump.
    */
   progress?: AdventureProgress | null
+  /** One slot of a row written side by side (`notebook.repeat`); `NotebookRow` owns the row. */
+  row?: NotebookRowState
 }
+
+/** Where a row of letters stands: which slot is being written and the ink already on the line. */
+export interface NotebookRowState {
+  readonly slot: number
+  readonly slots: number
+  /** The strokes of the slots already done, in sheet units. */
+  readonly ink: ReadonlyArray<ReadonlyArray<ReadonlyArray<{ x: number; y: number }>>>
+  /** Called with a slot's strokes when it counts, before it is reported. */
+  readonly onInk: (strokes: ReadonlyArray<ReadonlyArray<{ x: number; y: number }>>) => void
+}
+
+/** How long a finished slot holds before the guide moves on to the next one. */
+export const ROW_SLOT_HOLD_MS = 900
+/** How long the model stays over the child's letter after a memory try, to compare. */
+export const COMPARE_MS = 1500
 
 /**
  * Coarse uniform bucket grid over the dense ideal cloud.
@@ -2193,7 +2214,42 @@ export const LEVEL_CHROME_SIDE_INSET = 16
 /** Thin enough that the hole of an `e` stays a hole at letter scale. */
 const NOTEBOOK_INK_WIDTH = 12
 
-export default function LevelPlay({ level, record, records, onAttempt, onNext, onBack, progress }: LevelPlayProps) {
+/** The row's progress: one small chip per slot, filling in as each letter is written. */
+function RowDots({ row, char }: { row: NotebookRowState; char: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      data-cv-row-dots=""
+      style={{ position: 'absolute', left: '50%', top: 66, transform: 'translateX(-50%)', display: 'flex', gap: 10, pointerEvents: 'none' }}
+    >
+      {Array.from({ length: row.slots }, (_, i) => {
+        const done = i < row.slot
+        const current = i === row.slot
+        return (
+          <span
+            key={i}
+            data-cv-row-dot={done ? 'done' : current ? 'current' : 'todo'}
+            style={{
+              width: 30,
+              height: 30,
+              borderRadius: 999,
+              display: 'grid',
+              placeItems: 'center',
+              font: '700 18px system-ui, sans-serif',
+              background: done ? '#2f8f83' : '#fffdf5',
+              color: done ? '#fffdf5' : '#8a97a6',
+              border: `3px ${current || done ? 'solid' : 'dashed'} ${done || current ? '#2f8f83' : '#a9b6c4'}`,
+            }}
+          >
+            {char}
+          </span>
+        )
+      })}
+    </div>
+  )
+}
+
+export default function LevelPlay({ level, record, records, onAttempt, onNext, onBack, progress, row }: LevelPlayProps) {
   // T7 rework #2 (orchestrator review, "fit the content box into the
   // viewport minus the chrome's safe insets"): .cv-top/.cv-foot's own
   // RENDERED CSS-pixel heights, measured live — the same real-browser-only
@@ -3747,6 +3803,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       // itself must not fire twice applies just as much to the duration it
       // carries).
       const finished = { ...result, durationMs: takeAttemptDurationMs() }
+      if (result.approved) row?.onInk(snapshot)
       logAttempt({
         levelId: level.id,
         attempt: finished,
@@ -3773,6 +3830,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       hasSnakeColour,
       segmentDef,
       trailClueMarks,
+      row,
     ],
   )
 
@@ -4158,7 +4216,14 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   // never changes mid-celebration — memoized only so the effect's own
   // dependency array can name plain numbers instead of a fresh object every
   // render.
-  const hold = useMemo(() => celebrationHold(level), [level])
+  const rowGoesOn = !!row && row.slot < row.slots - 1
+  const hold = useMemo(() => {
+    // A slot that is not the last one only lets the ink settle; the memory step also
+    // leaves the model over the letter for a moment first.
+    if (rowGoesOn) return { startDelayMs: 0, holdMs: ROW_SLOT_HOLD_MS }
+    const base = celebrationHold(level)
+    return level.notebook?.step === 'memory' ? { ...base, startDelayMs: base.startDelayMs + COMPARE_MS } : base
+  }, [level, rowGoesOn])
   // T30 (`odd/tasks/prewriting-stage-completion.md`, tablet play-test: "I
   // think when you finish the level it goes away abruptly"): investigated
   // and NOT fixed here, on purpose — this timer's own contract is correct
@@ -4598,7 +4663,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   const notebookHelp = notebookHelpFor(notebookFails)
   // One entry per level the child opens (the screen is keyed by level, so this runs on mount).
   useEffect(() => {
-    logEvent('level-start', { levelId: level.id, guide: guideLevelFor(record, level), letter: !!level.notebook })
+    logEvent('level-start', { levelId: level.id, guide: guideLevelFor(record, level), letter: !!level.notebook, ...(row ? { slot: row.slot + 1, slots: row.slots } : null) })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on arrival
   }, [])
   useEffect(() => {
@@ -4624,6 +4689,17 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
     setInkLetGo('held')
     notebookFigureRef.current?.act(REJECTED_ACT, 0)
   }, [attempt])
+  // The model laid over the child's own letter after a memory try, win or miss.
+  const [comparing, setComparing] = useState(false)
+  useEffect(() => {
+    if (level.notebook?.step !== 'memory' || !attempt) {
+      setComparing(false)
+      return undefined
+    }
+    setComparing(true)
+    const t = window.setTimeout(() => setComparing(false), COMPARE_MS)
+    return () => window.clearTimeout(t)
+  }, [attempt, level.notebook?.step])
   useEffect(() => {
     if (!level.notebook || !attempt || lastReactedAttemptRef.current === attempt) return
     lastReactedAttemptRef.current = attempt
@@ -4636,8 +4712,10 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
     const plan = rejectedStroke(fails, reducedMotionRef.current)
     notebookFigureRef.current?.act(REJECTED_ACT, REJECTED_ACT_SECONDS)
     cancelLetGo()
+    // After a memory try the model stays over the ink for a moment first, to compare.
+    const wait = level.notebook.step === 'memory' ? COMPARE_MS : 0
     const later = (ms: number, run: () => void): void => {
-      letGoTimersRef.current.push(window.setTimeout(run, ms))
+      letGoTimersRef.current.push(window.setTimeout(run, ms + wait))
     }
     later(plan.letGoAtMs, () => {
       setInkLetGo('fading')
@@ -4660,7 +4738,8 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   const forgiveAndGoOn = (): void => {
     playSfx('tap')
     if (level.keepWriting && strokes.length > 0) recordWriting(level.keepWriting, strokes)
-    logEvent('skip', { levelId: level.id, reason: 'help-continue', fails: notebookFails })
+    row?.onInk(strokes)
+    logEvent('skip', { levelId: level.id, reason: 'help-continue', fails: notebookFails, ...(row ? { slot: row.slot + 1 } : null) })
     if (attempt) onAttempt({ ...attempt, approved: true, failedPillar: null })
     onNext()
   }
@@ -4671,6 +4750,14 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
     return (
       <>
         <NotebookRule />
+        {row && row.ink.length > 0 && (
+          // The slots already written stay on the line while the guide moves along.
+          <g data-cv-row-ink="" pointerEvents="none">
+            {row.ink.map((strokes, i) => (
+              <path key={i} d={inkPathD(strokes)} fill="none" stroke={INK_COLOR} strokeWidth={NOTEBOOK_INK_WIDTH} strokeLinecap="round" strokeLinejoin="round" />
+            ))}
+          </g>
+        )}
         {step === 'dotted' && !guideRequested && (
           <g data-cv-letter-dots="" pointerEvents="none">
             {target.paths.map((d, i) => (
@@ -4695,9 +4782,24 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         )}
       </>
     )
-  }, [level.peekingRule, level.notebook, target.paths, guideRequested])
+  }, [level.peekingRule, level.notebook, target.paths, guideRequested, row?.ink])
   const notebookEnd =
     onNotebookPage && showCorridor ? target.polyline[target.polyline.length - 1] : undefined
+  // Numbered arrows (`docs/25`): on the full guide of a letter, a "1" by the start dot, a small
+  // chevron every so often along the line, and a "2" where a second stroke begins.
+  const directionCues = useMemo(() => {
+    const step = level.notebook?.step
+    if (!showShapeLine || (step !== 'trace' && step !== 'dotted')) return undefined
+    return target.routes.map((route, i) => ({
+      number: i + 1,
+      at: startNumberAt(route.polyline),
+      marks: directionMarks(route.polyline),
+    }))
+  }, [level.notebook?.step, showShapeLine, target.routes])
+  const compareModel = useMemo(
+    () => (comparing && strokes.length > 0 ? compareShift(target.polyline, strokes) : undefined),
+    [comparing, strokes, target.polyline],
+  )
   const exitCue = useMemo(() => {
     const text = level.notebook?.text
     if (!text || text.length !== 1 || exitKindFor(text) !== 'top' || !showMarkers) return undefined
@@ -4745,6 +4847,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
          * the left at every supported viewport, with the row's right side
          * left empty on purpose for a later "listen" button — T7 (docs/18
          * D1/D24/D26) is that button, in `.cv-head-right` below. */}
+        {row && level.notebook && <RowDots row={row} char={level.notebook.text} />}
         {zooSign && (
           <CaptionedArt
             art={zooSign.art}
@@ -5098,6 +5201,62 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         onFrame={onFrame}
         onRelease={onRelease}
       >
+        {directionCues && !letterDone && (
+          <g pointerEvents="none" data-cv-direction-cues="">
+            {directionCues.map((cue) => (
+              <g key={cue.number}>
+                {cue.marks.map((m, i) => (
+                  <path
+                    key={i}
+                    d="M-7 -9L5 0L-7 9"
+                    transform={`translate(${m.x.toFixed(1)} ${m.y.toFixed(1)}) rotate(${m.angle.toFixed(1)})`}
+                    fill="none"
+                    stroke="#5d7185"
+                    strokeOpacity={0.5}
+                    strokeWidth={4}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                ))}
+                {cue.at && (
+                  <g data-cv-start-number={cue.number}>
+                    <circle cx={cue.at.x} cy={cue.at.y} r={14} fill="#fffdf5" stroke="#2f8f83" strokeWidth={3} />
+                    {/* Drawn, not written: the app puts no text on a letter's page. */}
+                    <path
+                      d={cue.number === 1 ? 'M-4 -5L2 -9L2 9' : 'M-6 -4Q-6 -10 0 -10Q6 -10 6 -4Q6 0 -6 9L7 9'}
+                      transform={`translate(${cue.at.x} ${cue.at.y})`}
+                      fill="none"
+                      stroke="#2f6f66"
+                      strokeWidth={3.5}
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </g>
+                )}
+              </g>
+            ))}
+          </g>
+        )}
+        {compareModel && (
+          // After a try from memory the model lies over the child's ink for a moment, so the two
+          // can be compared whether or not it counted.
+          <g pointerEvents="none" data-cv-compare="">
+            {[{ stroke: '#fffdf5', width: 9, opacity: 0.8 }, { stroke: MODEL_INK, width: 4, opacity: 1 }].map((layer) =>
+              target.paths.map((d, i) => (
+                <path
+                  key={`${layer.width}-${i}`}
+                  d={transformPathD(d, 1, 1, compareModel.dx, compareModel.dy)}
+                  fill="none"
+                  stroke={layer.stroke}
+                  strokeOpacity={layer.opacity}
+                  strokeWidth={layer.width}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              )),
+            )}
+          </g>
+        )}
         {notebookEnd && !letterDone && (
           // Where the letter ends, quietly: at this zoom the shared diamond would
           // be as big as the letter's own body.

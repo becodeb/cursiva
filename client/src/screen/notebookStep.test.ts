@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LevelAttempt } from '../game/types'
 import { INK_COLOR } from '../canvas/TraceCanvas'
-import { exitCueOf, letterCoachLine, MODEL_INK, notebookHelpFor, notebookBandFor, REJECTED_ACT, REJECTED_INK_OPACITY, rejectedFadeMs, rejectedStroke } from './notebookStep'
+import { compareShift, directionMarks, exitCueOf, inkPathD, letterCoachLine, startNumberAt, MODEL_INK, notebookHelpFor, notebookBandFor, REJECTED_ACT, REJECTED_INK_OPACITY, rejectedFadeMs, rejectedStroke } from './notebookStep'
 
 const attempt = (over: Partial<LevelAttempt>): LevelAttempt => ({
   accuracy: 80,
@@ -144,5 +144,56 @@ describe('notebookBandFor', () => {
     expect(short.y + short.height).toBe(band.y + band.height)
     expect(notebookBandFor(band, 768)).toBe(band)
     expect(notebookBandFor(band, 1280)).toBe(band)
+  })
+})
+
+describe('numbered arrow cues', () => {
+  const line = Array.from({ length: 101 }, (_, i) => ({ x: i * 4, y: 300 }))
+
+  it('spaces chevrons evenly along the line, clear of both ends, each pointing along the stroke', () => {
+    const marks = directionMarks(line)
+    expect(marks.length).toBeGreaterThanOrEqual(3)
+    for (const m of marks) {
+      expect(m.angle).toBeCloseTo(0)
+      expect(m.x).toBeGreaterThan(40)
+      expect(m.x).toBeLessThan(400 - 40)
+    }
+    const gaps = marks.slice(1).map((m, i) => m.x - marks[i].x)
+    for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0], 0)
+  })
+
+  it('marks nothing on a stroke too short to carry a chevron', () => {
+    expect(directionMarks([{ x: 0, y: 0 }, { x: 50, y: 0 }])).toEqual([])
+    expect(directionMarks([])).toEqual([])
+  })
+
+  it('follows the direction of travel on a falling line', () => {
+    const down = Array.from({ length: 51 }, (_, i) => ({ x: 100, y: i * 8 }))
+    for (const m of directionMarks(down)) expect(m.angle).toBeCloseTo(90)
+  })
+
+  it('puts the number behind the start, away from where the stroke goes', () => {
+    const at = startNumberAt(line)!
+    expect(at.x).toBeLessThan(0)
+    expect(at.y).toBeCloseTo(300)
+    expect(startNumberAt([{ x: 1, y: 1 }])).toBeUndefined()
+  })
+})
+
+describe('compare after memory', () => {
+  const model = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }]
+
+  it('centres the model on the child\'s ink, wherever it landed', () => {
+    const ink = [[{ x: 300, y: 50 }, { x: 400, y: 50 }, { x: 400, y: 150 }]]
+    expect(compareShift(model, ink)).toEqual({ dx: 300, dy: 50 })
+  })
+
+  it('does not move the model when there is no ink to compare with', () => {
+    expect(compareShift(model, [])).toEqual({ dx: 0, dy: 0 })
+  })
+
+  it('writes ink as one path, a move per stroke', () => {
+    const d = inkPathD([[{ x: 1, y: 2 }, { x: 3, y: 4 }], [], [{ x: 5, y: 6 }]])
+    expect(d).toBe('M1.0 2.0L3.0 4.0M5.0 6.0')
   })
 })

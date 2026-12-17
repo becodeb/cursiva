@@ -100,3 +100,82 @@ export function exitCueOf(polyline: readonly Point[]): { x: number; y: number; t
   const ty = end.y + (dy / len) * EXIT_TAIL
   return { x: end.x, y: end.y, tail: `M${end.x} ${end.y}L${tx.toFixed(1)} ${ty.toFixed(1)}` }
 }
+
+/** A small direction mark on a guide: where it sits and where the stroke is heading there, in degrees. */
+export interface DirectionMark {
+  readonly x: number
+  readonly y: number
+  readonly angle: number
+}
+
+/** Chevrons along a polyline at regular arc distances, each pointing the way the stroke goes
+ *  (`docs/25`: numbered arrow cues). The first and last stretch stay clear, because the start dot
+ *  and the end ring are already there. */
+export function directionMarks(polyline: readonly Point[], spacing = 78, clearEnds = 46): DirectionMark[] {
+  const marks: DirectionMark[] = []
+  if (polyline.length < 2) return marks
+  let total = 0
+  for (let i = 1; i < polyline.length; i++) total += Math.hypot(polyline[i].x - polyline[i - 1].x, polyline[i].y - polyline[i - 1].y)
+  if (total <= clearEnds * 2) return marks
+  // Spread whatever room there is evenly, so the marks are not bunched at one end.
+  const room = total - clearEnds * 2
+  const count = Math.max(1, Math.round(room / spacing))
+  const step = room / count
+  let next = clearEnds + step / 2
+  let walked = 0
+  for (let i = 1; i < polyline.length && marks.length < count; i++) {
+    const a = polyline[i - 1]
+    const b = polyline[i]
+    const len = Math.hypot(b.x - a.x, b.y - a.y)
+    while (len > 0 && walked + len >= next && marks.length < count) {
+      const t = (next - walked) / len
+      marks.push({
+        x: a.x + (b.x - a.x) * t,
+        y: a.y + (b.y - a.y) * t,
+        angle: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI,
+      })
+      next += step
+    }
+    walked += len
+  }
+  return marks
+}
+
+/** Where the number of a stroke goes: beside its start dot, on the side the stroke comes from. */
+export function startNumberAt(polyline: readonly Point[], offset = 40): { x: number; y: number } | undefined {
+  if (polyline.length < 2) return undefined
+  const start = polyline[0]
+  let i = 1
+  while (i < polyline.length - 1 && Math.hypot(polyline[i].x - start.x, polyline[i].y - start.y) < 24) i++
+  const dx = polyline[i].x - start.x
+  const dy = polyline[i].y - start.y
+  const len = Math.hypot(dx, dy) || 1
+  // Behind the start, so it never sits on the line the child is about to follow.
+  return { x: start.x - (dx / len) * offset, y: start.y - (dy / len) * offset }
+}
+
+/** How far the model must move to sit over the child's ink: centre to centre, so the two shapes
+ *  can be compared whatever the child's place on the line. */
+export function compareShift(
+  model: readonly Point[],
+  ink: ReadonlyArray<ReadonlyArray<Point>>,
+): { dx: number; dy: number } {
+  const own = ink.flat()
+  if (model.length === 0 || own.length === 0) return { dx: 0, dy: 0 }
+  const centre = (pts: readonly Point[]): { x: number; y: number } => {
+    const xs = pts.map((p) => p.x)
+    const ys = pts.map((p) => p.y)
+    return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }
+  }
+  const a = centre(model)
+  const b = centre(own)
+  return { dx: Math.round(b.x - a.x), dy: Math.round(b.y - a.y) }
+}
+
+/** Ink as a path, for the strokes of a slot that stay on the line. */
+export function inkPathD(strokes: ReadonlyArray<ReadonlyArray<Point>>): string {
+  return strokes
+    .filter((s) => s.length > 0)
+    .map((s) => 'M' + s.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L'))
+    .join('')
+}
