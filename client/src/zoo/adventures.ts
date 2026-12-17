@@ -256,8 +256,8 @@ export function introBubbleArt(a: Adventure): ArtImage {
 }
 
 /** The notebook line every chapter closes on: the closings have promised it all
- *  along ("¡Lo anoté en mi libreta!", `docs/25` 4.5). */
-const CHAPTER_CLOSING = '¡Lo anotamos en la libreta! Mirala cuando quieras.'
+ *  along (`docs/25` 4.5), now said as what the child did. */
+const CHAPTER_CLOSING = '¡Mirá qué lindas te salieron! Las hiciste vos.'
 
 export const ADVENTURES: readonly Adventure[] = [
   {
@@ -650,7 +650,7 @@ export const ADVENTURES: readonly Adventure[] = [
     levelIds: CHAPTER_LEVEL_IDS.mn,
     sector: 'estanque',
     icon: ZOO_ANIMAL_ART.pato,
-    intro: '¿Te acordás de los puentes del pato? ¡Vamos a anotarlos en mi libreta!',
+    intro: '¿Te acordás de los puentes del pato? ¡Ahora los hacemos chiquitos en la hoja!',
     closing: CHAPTER_CLOSING,
     closingBeat: [{ line: CHAPTER_CLOSING, art: ZOO_ANIMAL_ART.pato }],
   },
@@ -660,7 +660,7 @@ export const ADVENTURES: readonly Adventure[] = [
     levelIds: CHAPTER_LEVEL_IDS.u,
     sector: 'estanque',
     icon: ZOO_ANIMAL_ART.pez,
-    intro: '¿Te acordás de la guirnalda de los peces? ¡Vamos a anotarla en mi libreta!',
+    intro: '¿Te acordás de la guirnalda de los peces? ¡Ahora la hacemos chiquita en la hoja!',
     closing: CHAPTER_CLOSING,
     closingBeat: [{ line: CHAPTER_CLOSING, art: ZOO_ANIMAL_ART.pez }],
   },
@@ -670,7 +670,7 @@ export const ADVENTURES: readonly Adventure[] = [
     levelIds: CHAPTER_LEVEL_IDS.oa,
     sector: 'arena',
     icon: ZOO_ANIMAL_ART.tortuga,
-    intro: '¿Te acordás de las vueltas de la tortuga? ¡Vamos a anotarlas en mi libreta!',
+    intro: '¿Te acordás de las vueltas de la tortuga? ¡Ahora las hacemos chiquitas en la hoja!',
     closing: CHAPTER_CLOSING,
     closingBeat: [{ line: CHAPTER_CLOSING, art: ZOO_ANIMAL_ART.tortuga }],
   },
@@ -680,7 +680,7 @@ export const ADVENTURES: readonly Adventure[] = [
     levelIds: CHAPTER_LEVEL_IDS.le,
     sector: 'bosque',
     icon: ZOO_ANIMAL_ART.mono,
-    intro: '¿Te acordás de los rulos del mono? ¡Vamos a anotarlos en mi libreta!',
+    intro: '¿Te acordás de los rulos del mono? ¡Ahora los hacemos chiquitos en la hoja!',
     closing: CHAPTER_CLOSING,
     closingBeat: [{ line: CHAPTER_CLOSING, art: ZOO_ANIMAL_ART.mono }],
   },

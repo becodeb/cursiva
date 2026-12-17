@@ -33,12 +33,12 @@ const HOLD_MS = 5200
 const CALM_HOLD_MS = 3600
 
 export function keepsakeLine(word: string): string {
-  return `¡Escribiste ${word}! Lo guardo en la libreta.`
+  return `¡Escribiste ${word}! ¡Mirá qué lindo te quedó!`
 }
 
 /** The end of a sitting says it is one: the map keeps the next letter for later. */
 export function sittingEndLine(named: string): string {
-  return `¡Ya sabés escribir ${named}! La guardo en la libreta. Seguimos cuando quieras.`
+  return `¡Ya sabés escribir ${named}! Ahora volvemos al mapa.`
 }
 
 export function strokePath(stroke: Writing['strokes'][number]): string {

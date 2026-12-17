@@ -58,4 +58,4 @@ export function markNotebookOpenedOnce(storage: StorageLike | null | undefined):
  * viewport (`screen/bubbleFit.ts`'s own registry sweep) even appended to
  * the LONGEST real rescue closing line (dolphin's, 65 characters).
  */
-export const NOTEBOOK_HINT_LINE = '¡Lo anoté en mi libreta!'
+export const NOTEBOOK_HINT_LINE = '¡Tocá mi mochila para verlo!'

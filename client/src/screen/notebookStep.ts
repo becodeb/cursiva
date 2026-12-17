@@ -15,7 +15,7 @@ export function letterCoachLine(attempt: LevelAttempt, step: NotebookStep): stri
   if (attempt.backAndForth) return 'Despacito y para adelante, sin ir y volver.'
   if (attempt.extraLifts > 0) return 'Casi. Esta vez sin levantar el dedo.'
   if (attempt.failedPillar === 'accuracy') {
-    return written ? 'Casi. Mirá bien la forma y probá de nuevo.' : 'Por adentro del caminito, despacito.'
+    return written ? 'Casi. Mirá la letra marrón y hacé una igual.' : 'Por adentro del caminito, despacito.'
   }
   if (attempt.failedPillar === 'direction') return 'Seguí hasta el final, sin levantar el dedo.'
   if (attempt.failedPillar === 'fluency') return 'Vas bien. Más parejito, sin frenar.'
