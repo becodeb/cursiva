@@ -11,6 +11,9 @@ import { isProfileAnimal, isProfileColour } from './animals'
 import { SNAPSHOT_VERSION, canonicalize, type Snapshot } from './merge'
 import { PER_CHILD_KEYS, type StorageLike } from './storage'
 
+const DAY = /^\d{4}-\d{2}-\d{2}$/
+const dayFrom = (raw: unknown): { lastDay?: string } => (typeof raw === 'string' && DAY.test(raw) ? { lastDay: raw } : {})
+
 export function emptySnapshot(origin: string, updatedAt = 0): Snapshot {
   return { v: SNAPSHOT_VERSION, origin, updatedAt, levels: {}, progress: {}, traced: {}, writings: {}, look: null, notebookOpened: false, face: null }
 }
@@ -66,6 +69,7 @@ export function parseSnapshot(value: unknown): Snapshot | null {
     look: lookFrom(r.look),
     notebookOpened: r.notebookOpened === true,
     face: faceFrom(r.face),
+    ...dayFrom(r.lastDay),
   })
 }
 
@@ -100,6 +104,7 @@ export function readSnapshot(storage: StorageLike, origin: string, updatedAt: nu
     look,
     notebookOpened: read(PER_CHILD_KEYS.notebookOpened) === '1',
     face,
+    ...dayFrom(read(PER_CHILD_KEYS.lastDay)),
   })
 }
 
@@ -121,6 +126,15 @@ export function writeSnapshot(storage: StorageLike, snapshot: Snapshot): void {
   if (Object.keys(snapshot.traced).length > 0) put(PER_CHILD_KEYS.traced, snapshot.traced)
   if (Object.keys(snapshot.writings).length > 0) put(PER_CHILD_KEYS.writings, snapshot.writings)
   if (snapshot.look) put(PER_CHILD_KEYS.look, snapshot.look)
+  if (snapshot.lastDay) {
+    try {
+      // Never moves a local stamp back: the later day wins on this device too.
+      const local = storage.getItem(PER_CHILD_KEYS.lastDay) ?? ''
+      if (!DAY.test(local) || local < snapshot.lastDay) storage.setItem(PER_CHILD_KEYS.lastDay, snapshot.lastDay)
+    } catch {
+      // see above
+    }
+  }
   if (snapshot.notebookOpened) {
     try {
       storage.setItem(PER_CHILD_KEYS.notebookOpened, '1')

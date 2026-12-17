@@ -22,6 +22,7 @@ export const PER_CHILD_KEYS = {
   notebookOpened: 'cv-notebook-opened-once', // screen/notebookDiscovery.ts
   lettersSeen: 'cursiva.letters-seen.v1', // zoo/letterStrip.ts: letters already looked at in the notebook
   prologueSeen: 'cursiva.prologue-seen.v1', // screen/prologueSeen.ts: the opening was finished or skipped
+  lastDay: 'cursiva.lastday.v1', // zoo/dailyPage.ts: the local day (YYYY-MM-DD) the notebook page was last settled
 } as const
 
 export const PER_CHILD_KEY_LIST: readonly string[] = Object.values(PER_CHILD_KEYS)

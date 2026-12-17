@@ -20,6 +20,7 @@
 //   look           `given` (gifts earned) is the union: a gift is never taken back. Colour and what
 //                  he wears come from the newer copy (same `at` rule).
 //   notebookOpened true if either copy opened it.
+//   lastDay        the later day (`YYYY-MM-DD` sorts as text): a page settled on one device is settled on all.
 //   face           the animal and colour; whichever copy has one (both: the smaller JSON).
 //   origin         the smaller id, so the result does not depend on argument order. A caller
 //                  should detect two different origins BEFORE merging: it means two children
@@ -43,6 +44,8 @@ export interface Snapshot {
   readonly notebookOpened: boolean
   /** The animal and colour the child picked, so every device shows the same face. Fixed at creation. */
   readonly face: { readonly animal: string; readonly colour: string } | null
+  /** The local day the notebook page was last settled (`zoo/dailyPage.ts`). Absent when never stamped. */
+  readonly lastDay?: string
 }
 
 const json = (value: unknown): string => JSON.stringify(value)
@@ -109,6 +112,12 @@ function mergeLooks(a: PulpitoLook | null, b: PulpitoLook | null): PulpitoLook |
   })
 }
 
+/** The later of two day stamps as an optional field, so a snapshot without one stays as it was. */
+function laterDay(a: string | undefined, b: string | undefined): { lastDay?: string } {
+  const day = a && b ? (a >= b ? a : b) : (a ?? b)
+  return day ? { lastDay: day } : {}
+}
+
 export function mergeSnapshots(a: Snapshot, b: Snapshot): Snapshot {
   return {
     v: SNAPSHOT_VERSION,
@@ -121,6 +130,7 @@ export function mergeSnapshots(a: Snapshot, b: Snapshot): Snapshot {
     look: mergeLooks(a.look, b.look),
     notebookOpened: a.notebookOpened || b.notebookOpened,
     face: a.face && b.face ? (json(a.face) <= json(b.face) ? a.face : b.face) : (a.face ?? b.face),
+    ...laterDay(a.lastDay, b.lastDay),
   }
 }
 
