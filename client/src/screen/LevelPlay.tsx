@@ -3414,7 +3414,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         // Rising edge only: at 30 Hz, pulsing on the LEVEL would buzz thirty
         // times a second for as long as the child stayed out (see `haptics.ts`).
         if (feedback.haptics) pulseOnLeaving(offPathRef.current, out)
-        if (out) logEvent('reset', { levelId: level.id, reason: 'off-path' })
+        if (out) logEvent('off-path', { levelId: level.id })
         offPathRef.current = out
         setOffPath(out)
       }

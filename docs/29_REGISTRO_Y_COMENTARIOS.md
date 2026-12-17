@@ -16,7 +16,8 @@ anónimo, o `null`), `teacher` (si el modo docente estaba activo) y `data` con e
 | `level-start` | al abrir un nivel | `levelId`, `guide` (banda de guía), `letter` |
 | `attempt` | cada vez que se suelta el dedo con un resultado | `approved`, `failedPillar`, `accuracy`, `fluency`, `directionOk`, `wrongDirection`, `extraLifts`, `backAndForth`, `durationMs`, `spineRejection`, `strokes` (hasta 120 puntos enteros `[x, y]`) y `viewBox` (`w`, `h`) para volver a dibujarlo |
 | `skip` | salto de nivel (dev) o "seguir" que ofrece la ayuda | `levelId`, `reason` (`dev-skip`, `help-continue`) |
-| `reset` | el recorrido vuelve al inicio o se sale del camino | `levelId`, `reason` (`obstacle`, `reset-on-contact`, `off-path`) |
+| `reset` | el recorrido vuelve al inicio | `levelId`, `reason` (`obstacle`, `reset-on-contact`) |
+| `off-path` | el dedo sale del camino (no siempre reinicia) | `levelId` |
 | `help-shown` | aparece una ayuda | `levelId`, `help`, `fails` |
 | `deduction-pick` | el chico elige un animal | `caseId`, `picked`, `correct` |
 | `map-tap` | toca un sector del mapa | `sector`, `isNextStop`, `opens` |
