@@ -146,6 +146,7 @@ describe('the chapter routing', () => {
   })
 
   it('the last memory step of a chapter with a word goes on to the word', () => {
-    expect(resolveNextAction('a-memoria', {})).toEqual({ type: 'next', levelId: 'palabra-mano' })
+    expect(resolveNextAction('a-memoria', {})).toEqual({ type: 'next', levelId: 'palabra-no' })
+    expect(resolveNextAction('palabra-no', {})).toMatchObject({ type: 'next', levelId: 'palabra-mano' })
   })
 })

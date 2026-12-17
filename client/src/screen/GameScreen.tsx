@@ -7,7 +7,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { logEvent, noteScreen } from '../telemetry'
 import { flushSync } from 'react-dom'
 import LevelMap from './LevelMap'
-import LevelPlay from './LevelPlay'
+import { LevelScreen } from './NotebookRow'
 import Deduction from './Deduction'
 import AdventureIntro from './AdventureIntro'
 import { LEVELS, getLevel, nextLevelId } from '../levels/catalog'
@@ -789,7 +789,7 @@ export default function GameScreen({ footer, initial, onExit }: GameScreenProps)
       <>
       <style>{ROOT_VIEW_TRANSITION_CSS}</style>
       <ScreenTransition screenKey={screenTransitionKey(state)} kind={screenTransitionKind}>
-        <LevelPlay
+        <LevelScreen
           key={state.levelId}
           level={level}
           record={store.get(state.levelId)}

@@ -92,7 +92,7 @@ weight for children of 1st and 2nd grade:
 - [x] T6: Letter shapes: more upright, a rounder e, cleaner joins (o→l first). Route: delegated, checked with
   renders. Commits e40e0ad (deskew to ~9 deg, e/loops/g/y redrawn, render script) and d14866a (joins drop the
   lead-in, no dips). j p q s t z not redrawn; mano sheet is 1130 wide (cap raised to 1160).
-- [ ] T7: Letter teaching: rows of three, numbered arrows, memory and compare; help after two misses and skip
+- [x] T7 (done: 3c1d057 data and words, 70c4ee8 screen, 6e35380 docs; calco/punteado rows of three via `notebook.repeat` + `NotebookRow`, numbered start and chevrons, 1.5 s model compare after memory, help already applies to words, `un`/`no`/`la`/`el` added, `u` and `e` now end a sitting): Letter teaching: rows of three, numbered arrows, memory and compare; help after two misses and skip
   after four, also in words; two-letter words before "ola" and "luna". Route: delegated.
 - [x] T8: Upright tablet map: layout for portrait and the bubble attached to Pulpito. Route: delegated, checked
   with captures at 800x1280 and 768x1024. (done: a421728; upright map zooms ~1.6x onto Pulpito + the next stop, bubble placed in the window by the overlay logic, tail at Pulpito, 22 px text; landscape/phone unchanged)

@@ -68,6 +68,12 @@ export interface NotebookConfig {
   readonly morph?: LetterMorphConfig
   /** Who reacts to a finished word. */
   readonly animal?: ArtImage
+  /** Written this many times side by side on one line, like a calligraphy notebook: the
+   *  sheet holds that many slots, the guide is on one at a time, and the level counts as
+   *  done when the last slot is. Absent = one writing, as every other step. */
+  readonly repeat?: number
+  /** One slot's width in sheet units, so the row can be laid out (set with `repeat`). */
+  readonly slotWidth?: number
 }
 
 /**

@@ -590,7 +590,9 @@ de su familia y el recorrido visita primero al pato: un chico llega en el orden
 `m n`, `u`, `o a`, `l e`. Se priorizó que la letra llegue pronto (`docs/21` §3.3) y que siga
 a su gesto. Si la autora quiere `o a` primero, hay que reordenar el recorrido, no las letras.
 
-**Palabras.** `mano`, `ola` y `luna`, solo con letras ya practicadas. `mamá` quedó afuera:
+**Palabras.** Primero las de dos letras (`un`, `no`, `la`, `el`) y después `mano`, `ola` y `luna`,
+solo con letras ya practicadas. `un` cierra el capítulo `u`, `no` va antes de `mano` y `la`, `el`
+antes de `ola`. `mamá` quedó afuera:
 `buildWord` no sabe hacer el acento y escribiría `mama`. En las costuras del modelo hay un
 pequeño retroceso de 20 unidades (`combinations.ts`), que se ve en la guía como un guioncito;
 el corredor lo absorbe y no se le exige al trazo.
@@ -613,11 +615,12 @@ decidió:
 | Capítulo | Antes | Ahora | Tandas |
 |---|---|---|---|
 | `m n` | 9 | 8 | 5 + 3 |
-| `u` | 5 | 5 | 5 |
-| `o a` + `mano` | 10 | 9 | 5 + 4 |
-| `l e` + `ola`, `luna` | 11 | 10 | 5 + 5 |
+| `u` + `un` | 5 | 6 | 5 + 1 |
+| `o a` + `no`, `mano` | 10 | 10 | 5 + 5 |
+| `l e` + `la`, `el`, `ola`, `luna` | 11 | 12 | 5 + 3 + 4 |
 
-Ninguna tanda pasa de cinco niveles. Es una decisión de escritorio: hay que confirmarla con chicos
+Para que las palabras de dos letras no alarguen la tanda, `u-memoria` y `e-memoria` también
+cierran una tanda (guardan "la u" y "la e" y vuelven al mapa). Ninguna tanda pasa de cinco niveles. Es una decisión de escritorio: hay que confirmarla con chicos
 reales y con el dato de la tanda 1.6. Si cinco siguen siendo muchos, el corte que sigue es entre
 copia y memoria, no sacar más niveles.
 
@@ -626,7 +629,25 @@ copia y memoria, no sacar más niveles.
 `fish-puente`, `turtle-puente`, `monkey-puente`). En copia y memoria el trazo se juzga por su
 forma donde haya caído en la hoja (`game/freehand.ts`): no hay corredor que diga dónde va.
 Nunca bloquea: a los dos intentos vuelve la guía con la demo, a los cuatro aparece la flecha
-para seguir. `f3-*` quedan como estaban y solo se abren con enlace de desarrollo.
+para seguir. Vale igual en las palabras. `f3-*` quedan como estaban y solo se abren con enlace de
+desarrollo.
+
+**Cómo se practica cada letra (ronda del 2026-12-17).** Tres cambios, según la evidencia de
+Berninger (1997) y del Iowa Reading Research Center (señales visuales primero, retiradas de a
+poco; copiar, tapar y comparar):
+
+- **Renglón de tres.** `-calco` y `-punteado` se escriben tres veces seguidas en el mismo renglón,
+  como en un cuaderno de caligrafía (`notebook.repeat: 3` en el nivel). La guía está en un lugar a
+  la vez: al aprobar uno, la tinta queda y la guía pasa al siguiente. Un intento fallido repite
+  solo ese lugar. El nivel se guarda al aprobar el tercero; cada intento queda en el registro.
+  Arriba, debajo de la barra, tres fichas con la letra se van llenando. `-copia` y `-memoria`
+  siguen siendo de una sola letra.
+- **Flechas numeradas.** En la guía completa (`-calco`, o cuando vuelve la guía) aparece un "1" al
+  lado del punto verde, chevrones tenues a intervalos regulares y un "2" donde empieza un segundo
+  trazo.
+- **Comparar después de la memoria.** En `-memoria`, al soltar el dedo el modelo aparece 1,5 s
+  encima de la letra del chico, haya aprobado o no, antes del festejo o del reintento. Un toque
+  nuevo lo saca enseguida.
 
 **Puntaje (4.1).** Calibrado solo con trazos simulados. Falta lo que 4.1 pide: dos o tres
 tablets reales y chicos reales. Los umbrales están en `canvas/validation/fluency.ts` y
