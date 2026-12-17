@@ -1818,22 +1818,19 @@ const PHASE_1: LevelConfig[] = [
   {
     id: 'dolphin3',
     phase: 1,
-    title: 'Un estanque más grande',
-    hint: 'El camino sigue más allá de lo que ves. Continuá sin salirte.',
+    title: 'Más olas, más delfines',
+    hint: 'Seguí el camino entre los delfines. Hay más olas: ¡sin salirte!',
     kind: 'path',
     surface: 'blank',
     maze: true,
     resetOnContact: false,
     carrier: true,
     feedback: feedback(false),
-    // §2 step 3 — recorrido desplazable: the new mechanic enters here. 5
-    // cycles across a sheet wider than the window (design.md §4.2, §1).
-    paths: [wave({ x0: 80, x1: 1480, y: 300, amplitude: 160, cycles: 5 })],
+    // §2 step 3 — more waves. The route used to scroll under the finger on a
+    // sheet wider than the screen (a camera); that was dropped (ronda-psicopedagoga
+    // T5), so it now fits ONE sheet: 4 cycles, tighter than `dolphin2`'s 3.
+    paths: [wave({ x0: 80, x1: 910, y: 300, amplitude: 160, cycles: 4 })],
     corridorWidth: 96,
-    // `viewWidth` matches `MIN_VIEWBOX_WIDTH` on purpose: the stroke on this
-    // level is drawn at the identical visual scale as on `dolphin1` and on
-    // every other level in the app (design.md §1.1).
-    camera: { viewWidth: 1000, lead: 0.5 },
     rules: rules(1, false, true, 0),
     showGuide: true,
     letters: [],
@@ -1843,19 +1840,18 @@ const PHASE_1: LevelConfig[] = [
   {
     id: 'dolphin4',
     phase: 1,
-    title: 'El recorrido más largo',
-    hint: 'Sostené el mismo camino durante todo el recorrido.',
+    title: 'Muchas olas seguidas',
+    hint: 'Seguí todas las olas, de punta a punta, sin salirte.',
     kind: 'path',
     surface: 'blank',
     maze: true,
     resetOnContact: false,
     carrier: true,
     feedback: feedback(false),
-    // §2 step 4 — sostener el patrón más tiempo: the most cycles AND the
-    // narrowest channel in the family (design.md §4.2).
-    paths: [wave({ x0: 80, x1: 2040, y: 300, amplitude: 160, cycles: 7 })],
+    // §2 step 4 — the most cycles AND the narrowest channel in the family
+    // (design.md §4.2), now on one sheet (no camera, ronda-psicopedagoga T5).
+    paths: [wave({ x0: 70, x1: 910, y: 300, amplitude: 160, cycles: 5 })],
     corridorWidth: 84,
-    camera: { viewWidth: 1000, lead: 0.5 },
     rules: rules(1, false, true, 0),
     showGuide: true,
     letters: [],

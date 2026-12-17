@@ -20,7 +20,7 @@ describe('fitPistasSlots', () => {
     expect(fitPistasSlots(4, 768, TALL.maxSlot, TALL.gap).slotSize).toBe(TALL.maxSlot)
   })
 
-  it('dolphin4\'s own 15 collect items, at the exact portrait viewport the review flagged (768x1024): shrinks below the unconstrained max and the whole bar stays well inside the viewport', () => {
+  it('a long bar of 15 collect items, at the exact portrait viewport the review flagged (768x1024): shrinks below the unconstrained max and the whole bar stays well inside the viewport', () => {
     const fit = fitPistasSlots(15, 768, TALL.maxSlot, TALL.gap)
     expect(fit.slotSize).toBeLessThan(TALL.maxSlot)
     expect(fit.slotSize).toBeGreaterThanOrEqual(PISTAS_MIN_SLOT)

@@ -24,6 +24,8 @@ import TraceCanvas, {
 } from './TraceCanvas'
 import { placeArt } from './placeArt'
 import { getLevel } from '../levels/catalog'
+import { wave } from '../levels/paths'
+import type { LevelConfig } from '../levels/types'
 import { buildLevelTarget } from '../levels/buildLevel'
 import { obstacleAt } from '../levels/obstacles'
 import { luma } from '../detective/palette'
@@ -82,6 +84,17 @@ describe('TraceCanvas ruled guides (trace-canvas "Viewport and Ruled Lines", T7.
     for (const y of ['180', '300', '420', '540']) expect(html).toContain(`y1="${y}"`)
   })
 })
+// No shipped level scrolls any more (ronda-psicopedagoga T5 dropped the dolphin
+// camera), but the camera machinery stays. These fixtures are the two retired
+// wide dolphin routes, authored here so the camera proofs keep a real world.
+function wideDolphin(id: 'dolphin3' | 'dolphin4'): LevelConfig {
+  const wideWave =
+    id === 'dolphin3'
+      ? wave({ x0: 80, x1: 1480, y: 300, amplitude: 160, cycles: 5 })
+      : wave({ x0: 80, x1: 2040, y: 300, amplitude: 160, cycles: 7 })
+  return { ...getLevel(id), paths: [wideWave], camera: { viewWidth: 1000, lead: 0.5 } }
+}
+
 describe('TraceCanvas camera prop — the rendered viewBox attribute, against the REAL catalog (scrolling-camera spec §6.1, design.md §6.1 V1-V6, re-pointed in Phase 5.5)', () => {
   // A camera prop built the same way LevelPlay builds it: viewWidth/world
   // from the real target, originX from seedCameraOrigin(cameraDebugOrigin(...)).
@@ -89,7 +102,7 @@ describe('TraceCanvas camera prop — the rendered viewBox attribute, against th
     levelId: string,
     debugX: number | null,
   ): { target: ReturnType<typeof buildLevelTarget>; camera?: { viewWidth: number; lead: number; originX: number } } {
-    const level = getLevel(levelId)
+    const level = levelId === 'dolphin3' || levelId === 'dolphin4' ? wideDolphin(levelId) : getLevel(levelId)
     const target = buildLevelTarget(level)
     if (!level.camera) return { target, camera: undefined }
     const originX = seedCameraOrigin(debugX, target.viewWidth, target.viewBoxWidth)
@@ -176,7 +189,7 @@ describe('TraceCanvas backdrop pinned to the window on a camera level (post-veri
   }
 
   it('dolphin3 with no debug seed: backdrop image reports x=0, width=1000 (the window), not 1560 (the world)', () => {
-    const level = getLevel('dolphin3')
+    const level = wideDolphin('dolphin3')
     const target = buildLevelTarget(level)
     const camera = { viewWidth: target.viewWidth, lead: level.camera!.lead, originX: 0 }
     const html = renderToString(
@@ -197,7 +210,7 @@ describe('TraceCanvas backdrop pinned to the window on a camera level (post-veri
   })
 
   it('?debug=camara:280 on dolphin3: the backdrop image x matches the seeded viewBox origin exactly', () => {
-    const level = getLevel('dolphin3')
+    const level = wideDolphin('dolphin3')
     const target = buildLevelTarget(level)
     const originX = seedCameraOrigin(280, target.viewWidth, target.viewBoxWidth)
     const camera = { viewWidth: target.viewWidth, lead: level.camera!.lead, originX }
@@ -216,7 +229,7 @@ describe('TraceCanvas backdrop pinned to the window on a camera level (post-veri
   })
 
   it('?debug=camara:9999 on dolphin4: the backdrop image clamps to the SAME origin the viewBox clamps to', () => {
-    const level = getLevel('dolphin4')
+    const level = wideDolphin('dolphin4')
     const target = buildLevelTarget(level)
     const originX = seedCameraOrigin(9999, target.viewWidth, target.viewBoxWidth)
     const camera = { viewWidth: target.viewWidth, lead: level.camera!.lead, originX }
@@ -280,7 +293,7 @@ function parseImages(html: string): Array<{ x: number; y: number; width: number;
 // routes without depending on the catalog to keep authoring `vertexArt`.
 describe('TraceCanvas — the dolphin coincidence test, markup → geometry (design.md §5.1/§6.3, real catalog)', () => {
   const DOLPHIN_IDS = ['dolphin1', 'dolphin2', 'dolphin3', 'dolphin4'] as const
-  const EXPECTED_COUNT: Record<string, number> = { dolphin1: 4, dolphin2: 6, dolphin3: 10, dolphin4: 14 }
+  const EXPECTED_COUNT: Record<string, number> = { dolphin1: 4, dolphin2: 6, dolphin3: 8, dolphin4: 10 }
   const SIZE = 64
   const CLEAR = 8
 
@@ -299,7 +312,7 @@ describe('TraceCanvas — the dolphin coincidence test, markup → geometry (des
     return { level, target, extrema, images }
   }
 
-  it('counts are 4/6/10/14, half crest half trough', () => {
+  it('counts are 4/6/8/10, half crest half trough', () => {
     for (const id of DOLPHIN_IDS) {
       const { images } = dolphinImages(id)
       expect(images, id).toHaveLength(EXPECTED_COUNT[id])
@@ -363,8 +376,8 @@ describe('TraceCanvas — the dolphin coincidence test, markup → geometry (des
 })
 
 describe('TraceCanvas — insurance: sheetBounds anchored to the WINDOW is asserted BROKEN (design.md §1.3 row 1, §6.3)', () => {
-  it("dolphin3's dolphin boxes COLLIDE at the window's right edge when sheetBounds is forced to viewWidth (1000) instead of the world (1560)", () => {
-    const level = getLevel('dolphin3')
+  it("a wide dolphin's boxes COLLIDE at the window's right edge when sheetBounds is forced to viewWidth (1000) instead of the world (1560)", () => {
+    const level = wideDolphin('dolphin3')
     const target = buildLevelTarget(level)
     const extrema = routeExtrema(target.polyline)
     // The exact literals dolphin's own catalog rows authored before T26

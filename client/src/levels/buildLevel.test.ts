@@ -352,12 +352,8 @@ describe('buildLevelTarget — viewWidth (scrolling-camera spec, "Sheet Width an
     }
   })
 
-  it('dolphin3/dolphin4 are the two shipped levels whose sheet is wider than their view', () => {
-    for (const id of ['dolphin3', 'dolphin4']) {
-      const target = buildLevelTarget(getLevel(id))
-      expect(target.viewBoxWidth, id).toBeGreaterThan(target.viewWidth)
-      expect(target.viewWidth, id).toBe(MIN_VIEWBOX_WIDTH)
-    }
+  it('no shipped level scrolls: the dolphins fit one sheet since the camera was dropped', () => {
+    for (const level of LEVELS) expect(level.camera, level.id).toBeUndefined()
   })
 
   it('a level authoring a narrower camera window reports viewWidth < viewBoxWidth, while viewBoxWidth stays the full world', () => {
