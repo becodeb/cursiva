@@ -28,6 +28,7 @@ import {
   revealScore,
   revealTick,
   revealTiles,
+  shouldFinishLightMidStroke,
   TORCH_FADE_MS,
   type RevealGrid,
   type RevealState,
@@ -801,5 +802,38 @@ describe('nightHintFor — edge clamping', () => {
     const hint = nightHintFor(interior, EMPTY_REVEAL, NIGHT_HINT_DELAY_MS, from, width)!
     const dist = Math.hypot(hint.x - 500, hint.y - 300)
     expect(dist).toBeCloseTo(NIGHT_HINT_MAX_FACTOR * 50, 5)
+  })
+})
+
+describe('shouldFinishLightMidStroke — a light level ends the moment everything is found', () => {
+  const light: RevealConfig = {
+    mode: 'light',
+    cols: 10,
+    rows: 6,
+    radius: 80,
+    objects: [
+      { art: { href: '/a.png', w: 10, h: 10 }, size: 40, x: 200, y: 200 },
+      { art: { href: '/b.png', w: 10, h: 10 }, size: 40, x: 800, y: 400 },
+    ],
+  }
+  const withLit = (...lit: number[]): RevealState => ({ ...EMPTY_REVEAL, lit: new Set(lit) })
+
+  it('waits while something is still hidden', () => {
+    expect(shouldFinishLightMidStroke(light, withLit(), false)).toBe(false)
+    expect(shouldFinishLightMidStroke(light, withLit(0), false)).toBe(false)
+  })
+
+  it('finishes as soon as the last object is lit, without a release', () => {
+    expect(shouldFinishLightMidStroke(light, withLit(0, 1), false)).toBe(true)
+  })
+
+  it('fires once: ignored when the level already finished (rest of the stroke)', () => {
+    expect(shouldFinishLightMidStroke(light, withLit(0, 1), true)).toBe(false)
+  })
+
+  it('never applies to erase levels or levels without a reveal', () => {
+    const erase: RevealConfig = { mode: 'erase', cols: 4, rows: 3, radius: 40 }
+    expect(shouldFinishLightMidStroke(erase, withLit(0, 1), false)).toBe(false)
+    expect(shouldFinishLightMidStroke(undefined, withLit(0, 1), false)).toBe(false)
   })
 })

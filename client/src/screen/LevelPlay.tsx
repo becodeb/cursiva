@@ -41,6 +41,7 @@ import {
   LIGHT_COMPLETE_GROWTH_MS,
   nightHintFor,
   revealTick,
+  shouldFinishLightMidStroke,
   revealTiles,
   type RevealState,
 } from '../levels/revealGrid'
@@ -2461,6 +2462,10 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   // the level-id-keyed mount effect below — a genuinely new attempt owes
   // nobody a stale approval.
   const collectApprovedRef = useRef(false)
+  // A light level ends the moment the last object is found, without waiting for the finger to
+  // lift (T4b): latched so the release that follows, and the rest of that stroke, are ignored.
+  const lightFinishedRef = useRef(false)
+  const lightFinishRef = useRef<((points: TracePoint[]) => void) | null>(null)
   // T20: a snake level's own colour-reveal state (`screen/snakeColour.ts`).
   // The SAME dual ref+state convention as `collectStateRef`/`spineRef` above
   // — `onFrame` needs the fresh value synchronously every frame (the fade
@@ -2753,6 +2758,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   )
 
   const resetSurface = useCallback((): void => {
+    lightFinishedRef.current = false
     setAttempt(null)
     setStrokes([])
     // [T44] A new attempt starts with the torch off.
@@ -3319,6 +3325,8 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
           setTorchPoint(next)
         }
       }
+      // A light level already finished mid-stroke: the rest of that stroke does nothing.
+      if (lightFinishedRef.current) return
       // The arrange phase (object-arrange spec) redirects the SAME per-frame
       // sample instead of adding a second pointer-capture mechanism: no
       // wall/clue/reveal fold runs while a level's pieces are not yet home.
@@ -3422,7 +3430,13 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       // Skipped while `?debug=linterna` pins the point (same guard as the
       // `!drawing` branch above).
       if (level.reveal && !debugLightPoint) {
-        setRevealState((prev) => revealTick(prev, points, drawing, level.reveal!, target.viewBoxWidth, now))
+        const nextReveal = revealTick(revealStateRef.current, points, drawing, level.reveal, target.viewBoxWidth, now)
+        revealStateRef.current = nextReveal
+        setRevealState(nextReveal)
+        // Everything found: finish now, as if the finger had lifted (T4b).
+        if (shouldFinishLightMidStroke(level.reveal, nextReveal, lightFinishedRef.current)) {
+          lightFinishRef.current?.(points)
+        }
       }
       // Detective mode's clue marks ride this SAME sample (design.md "The rAF
       // loop is not touched"; spec "Clue Collection State Machine") — no
@@ -3599,6 +3613,8 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       // (object-arrange spec, "The Arrange Phase Gates Completion by
       // Sequencing, Not by a Second Score").
       if (arrangeOpen) return
+      // The light level already ended mid-stroke: this lift is the tail of that stroke.
+      if (lightFinishedRef.current) return
       const snapshot = all.map((s) => s.slice())
       setStrokes(snapshot)
       setOffPath(false)
@@ -3760,6 +3776,13 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       trailClueMarks,
     ],
   )
+
+  // Mid-stroke end of a light level: evaluate and celebrate exactly like a release of the strokes
+  // so far plus the one in progress, then latch so the real lift does nothing.
+  lightFinishRef.current = (points) => {
+    onRelease(points, 'touch', [...strokes.map((s) => s.slice()), points.slice()])
+    lightFinishedRef.current = true
+  }
 
   const replayDemo = (): void => {
     resetSurface()
