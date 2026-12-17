@@ -102,10 +102,24 @@ weight for children of 1st and 2nd grade:
   after four, also in words; two-letter words before "ola" and "luna". Route: delegated.
 - [x] T8: Upright tablet map: layout for portrait and the bubble attached to Pulpito. Route: delegated, checked
   with captures at 800x1280 and 768x1024. (done: a421728; upright map zooms ~1.6x onto Pulpito + the next stop, bubble placed in the window by the overlay logic, tail at Pulpito, 22 px text; landscape/phone unchanged)
-- [ ] T9: Parent checks: tests, build, captures of every changed screen.
-- [ ] T12: Plan doc for the rest of the alphabet, the story, notebook practice, endless practice and
-  motivators (Claude Doc for the user).
+- [x] T9: Parent checks: tests, build, captures of every changed screen.
+  Integrated branch: vitest 169 files / 4939 tests passed; `npm run test:server` 25 passed; `npm run build` exit 0.
+  Production build served by the Node server: no comment button in child mode, one in teacher mode; a comment and
+  the log events reached `GET /api/log` with the token; captures of deduction, hedgehog closing, completion check,
+  llama stone, dolphins, portrait map, letter rows, memory compare and the word `no` read by the parent.
+  Merge fix: taps on a non-next stop are logged as `map-tap` with `isNextStop: false`.
+- [x] T12: Plan doc for the rest of the alphabet, the story, notebook practice, endless practice and
+  motivators (Claude Doc for the user): https://claude.ai/artifact/S8EguozGxC1awQ4eUmUfTQ
 
 ## Progress
 
 - 2026-12-17: branch `feat/ronda-psicopedagoga` created from `feat/video-findings` (b50655f).
+- 2026-12-17: all writer branches merged into `feat/ronda-psicopedagoga`; not pushed, not deployed.
+- Open: untaught glyphs j, t, s, r, x, z still look rough (they get redrawn with their tramo); only two new
+  moving-obstacle levels fit the catalog invariants; nothing checked on a real tablet; the Engram mirror is pending
+  (the memory server refused writes this session).
+
+## Next step
+
+The user decides whether to deploy for the psychopedagogue (needs `REVIEW_TOKEN` set in Coolify), then tramo 1
+of the plan (t, i, p and the duck's sign).
