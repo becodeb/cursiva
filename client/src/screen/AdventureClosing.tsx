@@ -265,6 +265,14 @@ function closingAnimalAspect(animal: NonNullable<Adventure['animal']>): { w: num
   return { w: ZOO_ANIMAL_ART[animal].w, h: ZOO_ANIMAL_ART[animal].h }
 }
 
+/** One happy hop of the whole hedgehog (body and spikes move as one). A CSS class, never a `transform`
+ *  attribute, so nothing fights it; still under reduced motion. */
+const SPINED_CHEER_CSS = `
+.cv-spined-cheer { transform-box: fill-box; transform-origin: 50% 100%; animation: cv-spined-hop 1.6s ease-in-out 0.4s 2; }
+@keyframes cv-spined-hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-12px); } 55% { transform: translateY(0) scale(1.02, 0.97); } }
+@media (prefers-reduced-motion: reduce) { .cv-spined-cheer { animation: none; } }
+`
+
 /** The hedgehog the child finished in `hedgehog4`, every spine on: what Pulpito's line says. */
 function SpinedHedgehogPicture() {
   const { art, box, spikes, view } = spinedHedgehog()
@@ -276,10 +284,16 @@ function SpinedHedgehogPicture() {
       data-spined-hedgehog="true"
       style={{ viewTransitionName: RESCUE_FLIGHT_VT_NAME } as CSSProperties}
     >
-      <ArtInSvg art={art} box={box} still={false} holding="cheer" />
-      {spikes.map((d, i) => (
-        <path key={i} d={d} fill={SPINE_SPIKE_FILL} stroke={SPINED_HEDGEHOG_EDGE} strokeWidth={3} strokeLinejoin="round" />
-      ))}
+      {/* The body is drawn in the very pose the spike anchors were measured on (still, no cheer):
+          an animated puppet squashes and shifts, and the spikes floated away from it. The cheer is
+          one bounce of the whole group, body and spikes together, so they never come apart. */}
+      <style>{SPINED_CHEER_CSS}</style>
+      <g className="cv-spined-cheer">
+        <ArtInSvg art={art} box={box} still />
+        {spikes.map((d, i) => (
+          <path key={i} d={d} fill={SPINE_SPIKE_FILL} stroke={SPINED_HEDGEHOG_EDGE} strokeWidth={3} strokeLinejoin="round" />
+        ))}
+      </g>
     </svg>
   )
 }

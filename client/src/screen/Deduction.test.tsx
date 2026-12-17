@@ -304,12 +304,12 @@ describe('DeductionView — evidence first, then an obvious choice (T46)', () =>
     }
   })
 
-  it('a comparison draws its "=" badge; no other kind does', () => {
+  it('no kind draws an "=" badge any more: a comparison asks "who left this?" with the animals', () => {
     for (const kase of DETECTIVE_CASES) {
       const html = renderToString(
         <DeductionView kase={kase} state={initialDeductionState()} onPick={noop} onExit={noop} />,
       )
-      expect(markup(html).includes('cv-deduction-relation'), kase.id).toBe(kase.form === 'comparison')
+      expect(markup(html).includes('cv-deduction-relation'), kase.id).toBe(false)
     }
   })
 
@@ -318,7 +318,7 @@ describe('DeductionView — evidence first, then an obvious choice (T46)', () =>
       'new-silhouettes': 'Tocá quién fue',
       'rescued-silhouettes': 'Tocá quién fue',
       signs: 'Tocá su cartel',
-      comparison: 'Tocá la que es igual',
+      comparison: 'Tocá al animal',
     }
     for (const kase of DETECTIVE_CASES) {
       expect(DEDUCTION_INSTRUCTION[kase.form].label).toBe(labels[kase.form])

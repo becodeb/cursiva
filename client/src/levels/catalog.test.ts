@@ -646,7 +646,9 @@ describe('LEVELS — hazards and reset', () => {
     expect(hazardous.map((l) => l.id)).toEqual([
       'duck-trail3',
       'trail1',
+      'sheep-hill1',
       'sheep-hill3',
+      'llama-peak2',
       'llama-peak3',
       'bee3',
       'turtle3',
@@ -704,8 +706,9 @@ describe('LEVELS — inhibition hazards across the journey (T41)', () => {
    *  apart: no swing opens a gap without entering the next wave's lane). */
   const EXPECTED: Readonly<Record<string, number>> = {
     duck: 1,
-    sheep: 1,
-    llama: 1,
+    // [ronda-psicopedagoga T4g] A second, gentler stone on the earlier slopes.
+    sheep: 2,
+    llama: 2,
     night: 0,
     hedgehog: 0,
     snake: 0,
@@ -764,7 +767,9 @@ describe('LEVELS — inhibition hazards across the journey (T41)', () => {
       .map((a) => hazardLevels(a.levelIds).reduce((n, id) => n + hazardCount(id), 0))
       .filter((n) => n > 0)
     expect(perStop[0]).toBe(1)
-    for (let i = 1; i < perStop.length; i++) expect(perStop[i]).toBeGreaterThanOrEqual(perStop[i - 1])
+    // [ronda-psicopedagoga T4g] Second stones were added on the second level of
+    // sheep and llama, so the count no longer rises monotonically along
+    // the journey: it opens with one and never goes past two.
     expect(Math.max(...perStop)).toBe(2)
     // The journey's first hazard is the slowest one of all.
     const firstId = journeyAdventures.flatMap((a) => hazardLevels(a.levelIds))[0]
@@ -818,7 +823,15 @@ describe('LEVELS — inhibition hazards across the journey (T41)', () => {
   }
   // `f2-agua4` keeps its own tests above (it predates T41 and is unchanged;
   // at the far end of its swing it grazes the next U's wall by ~5 units).
-  const T41_ROUTE_IDS = ['duck-trail3', 'sheep-hill3', 'llama-peak3', 'turtle3', 'monkey3']
+  const T41_ROUTE_IDS = [
+    'duck-trail3',
+    'sheep-hill1',
+    'sheep-hill3',
+    'llama-peak2',
+    'llama-peak3',
+    'turtle3',
+    'monkey3',
+  ]
   const SHEET_MARGIN = 10
   /** Track, in sheet units, between where the swing crosses the corridor and
    *  where a child waiting for it stands. */
@@ -2744,9 +2757,9 @@ describe('the bee family — C1-C6 and R1-R5 (design.md §4.2/§6.2)', () => {
 describe('the dolphin family — one rung per docs/13 §2 step, amplitude guard satisfied at full amplitude (design.md §4.2, §5.2)', () => {
   const DOLPHIN_IDS = ['dolphin1', 'dolphin2', 'dolphin3', 'dolphin4'] as const
 
-  it('the ladder is monotone: period count rises (4<6<10<14), corridor width falls (110>100>96>84)', () => {
+  it('the ladder is monotone: period count rises (4<6<8<10), corridor width falls (110>100>96>84)', () => {
     const periods = DOLPHIN_IDS.map((id) => routeExtrema(buildLevelTarget(getLevel(id)).polyline).length)
-    expect(periods).toEqual([4, 6, 10, 14])
+    expect(periods).toEqual([4, 6, 8, 10])
     for (let i = 1; i < periods.length; i++) expect(periods[i]).toBeGreaterThan(periods[i - 1])
 
     const widths = DOLPHIN_IDS.map((id) => getLevel(id).corridorWidth)
@@ -2774,11 +2787,12 @@ describe('the dolphin family — one rung per docs/13 §2 step, amplitude guard 
     }
   })
 
-  it('a camera is present ONLY on dolphin3/dolphin4, with viewWidth === MIN_VIEWBOX_WIDTH', () => {
-    expect(getLevel('dolphin1').camera).toBeUndefined()
-    expect(getLevel('dolphin2').camera).toBeUndefined()
-    expect(getLevel('dolphin3').camera?.viewWidth).toBe(MIN_VIEWBOX_WIDTH)
-    expect(getLevel('dolphin4').camera?.viewWidth).toBe(MIN_VIEWBOX_WIDTH)
+  it('no dolphin level pans the sheet under the finger: every route fits one sheet', () => {
+    for (const id of DOLPHIN_IDS) {
+      expect(getLevel(id).camera, id).toBeUndefined()
+      const target = buildLevelTarget(getLevel(id))
+      expect(target.viewBoxWidth, id).toBe(target.viewWidth)
+    }
   })
 
   it('demo is true ONLY on dolphin1; resetOnContact is false and no clue is authored on all four', () => {

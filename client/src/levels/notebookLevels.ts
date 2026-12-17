@@ -111,7 +111,7 @@ const LETTERS: readonly LetterRow[] = [
   },
   {
     char: 'o',
-    description: 'Subo, doy la vuelta para atrás y termino arriba, en la rayita.',
+    description: 'Subo, doy la vuelta para atrás y termino arriba, en la marca naranja.',
     morph: morph('turtle-puente', 'turtles', 1 / 3, 'la o'),
     sittingEnd: { named: 'la o', animal: ZOO_ANIMAL_ART.tortuga },
   },
@@ -135,9 +135,9 @@ const LETTERS: readonly LetterRow[] = [
 ]
 
 const STEP_HINT: Readonly<Record<Exclude<NotebookStep, 'trace' | 'word'>, string>> = {
-  dotted: 'Ahora seguí la línea de puntitos.',
-  copy: 'Mirala bien y hacela vos acá al lado.',
-  memory: 'Ahora de memoria. ¡Vos podés!',
+  dotted: 'Seguí los puntitos con el dedo.',
+  copy: 'Hacé una igual acá al lado, con el dedo.',
+  memory: 'Ahora no hay guía: hacela con el dedo, vos sola.',
 }
 
 export function letterLevelIds(char: string): readonly string[] {
@@ -184,7 +184,7 @@ function letterLevels(row: LetterRow): LevelConfig[] {
       ...base,
       id: dotted,
       title: `La ${char} de puntitos`,
-      hint: highExit ? `${STEP_HINT.dotted} Terminá arriba, en la rayita.` : STEP_HINT.dotted,
+      hint: highExit ? `${STEP_HINT.dotted} Terminá arriba, en la marca naranja.` : STEP_HINT.dotted,
       rules: letterRules(LETTER_MIN_ACCURACY),
       view: rowView,
       guideBand: 'dotted',
@@ -195,7 +195,7 @@ function letterLevels(row: LetterRow): LevelConfig[] {
       ...base,
       id: copy,
       title: `Copiá la ${char}`,
-      hint: highExit ? `${STEP_HINT.copy} Terminá arriba, en la rayita.` : STEP_HINT.copy,
+      hint: highExit ? `${STEP_HINT.copy} Terminá arriba, en la marca naranja.` : STEP_HINT.copy,
       rules: letterRules(FREEHAND_MIN_ACCURACY),
       view: { ...view, shiftX: layout.shiftX },
       guideBand: 'minimal',
@@ -302,29 +302,29 @@ function bridgeLevel(id: string, title: string, hint: string, path: string, y: n
 export const BRIDGE_LEVELS: readonly LevelConfig[] = [
   bridgeLevel(
     'duck-puente',
-    'Los puentes en el renglón',
-    'Los puentes del pato, ahora chiquitos, sobre el renglón.',
+    'Los puentes en la línea',
+    'Los puentes del pato, ahora chiquitos, sobre la línea.',
     bridges({ x0: 170, x1: 590, yTop: 300, yBase: 420, cycles: 3, footRise: 62, footLean: 4, topHandle: 34 }),
     240,
   ),
   bridgeLevel(
     'fish-puente',
-    'La guirnalda en el renglón',
-    'La guirnalda de los peces, ahora chiquita, sobre el renglón.',
+    'La guirnalda en la línea',
+    'La guirnalda de los peces, ahora chiquita, sobre la línea.',
     garland({ x0: 170, x1: 590, yTop: 300, yBottom: 420, cycles: 3 }),
     240,
   ),
   bridgeLevel(
     'turtle-puente',
-    'Las vueltas en el renglón',
-    'Las vueltas de la tortuga, ahora chiquitas, sobre el renglón.',
+    'Las vueltas en la línea',
+    'Las vueltas de la tortuga, ahora chiquitas, sobre la línea.',
     ovals({ x0: 160, x1: 600, cy: 360, rx: 52, ry: 60, count: 3 }),
     240,
   ),
   bridgeLevel(
     'monkey-puente',
-    'Los rulos en el renglón',
-    'Los rulos del mono, ahora chiquitos, sobre el renglón.',
+    'Los rulos en la línea',
+    'Los rulos del mono, ahora chiquitos, sobre la línea.',
     loops({ x0: 150, x1: 610, yBase: 420, yTop: 180, cycles: 3 }),
     130,
   ),

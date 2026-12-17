@@ -126,6 +126,7 @@ import { SPINE_BACKDROPS, TORCH_CHALK } from '../zoo/backdrops'
 import { adventureProgress } from '../zoo/progress'
 import { CLUE_DRAINED, PRINT, luma } from '../detective/palette'
 import { getLevel } from '../levels/catalog'
+import { wave } from '../levels/paths'
 import { ANIMAL_MAX_WIDTH } from '../detective/TrailProgressBar'
 import { buildLevelTarget } from '../levels/buildLevel'
 import { spineAnchors } from '../levels/spines'
@@ -3220,20 +3221,28 @@ describe('seedCameraFor (scrolling-camera capability, design.md §2.4; verify-re
     expect(seedCameraFor(level, target, '?debug=camara:400')).toBe(0)
   })
 
+  // No shipped level scrolls any more (ronda-psicopedagoga T5); the camera
+  // seed is proven on a wide fixture route.
+  const wideLevel = (cycles: number, x1: number) => ({
+    ...getLevel('dolphin3'),
+    paths: [wave({ x0: 80, x1, y: 300, amplitude: 160, cycles })],
+    camera: { viewWidth: 1000, lead: 0.5 },
+  })
+
   it('seeds the origin at 0 with no debug flag, on a camera level', () => {
-    const level = getLevel('dolphin3')
+    const level = wideLevel(5, 1480)
     const target = buildLevelTarget(level)
     expect(seedCameraFor(level, target, '')).toBe(0)
   })
 
   it('seeds the origin from ?debug=camara:<x>, the same clamp the live rAF floor uses', () => {
-    const level = getLevel('dolphin3')
+    const level = wideLevel(5, 1480)
     const target = buildLevelTarget(level)
     expect(seedCameraFor(level, target, '?debug=camara:280')).toBe(280)
   })
 
   it('clamps a seed past the route extent to viewBoxWidth − viewWidth, never the raw seed', () => {
-    const level = getLevel('dolphin4')
+    const level = wideLevel(7, 2040)
     const target = buildLevelTarget(level)
     expect(seedCameraFor(level, target, '?debug=camara:9999')).toBe(target.viewBoxWidth - target.viewWidth)
   })

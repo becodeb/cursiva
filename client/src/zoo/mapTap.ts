@@ -11,3 +11,16 @@ export function levelForAnimalTap(animalId: ZooAnimalId, spotlight: ZooSector | 
   if (!spotlight.animals.some((a) => a.id === animalId)) return null
   return nextAdventure(spotlight, records)
 }
+
+/** What a tap on an open sector does. Only the next stop of the journey starts play; any other
+ *  open sector makes Pulpito point to the next stop. Teacher/dev mode keeps everything open, and
+ *  with no next stop (finale, or what is left is still locked) every open sector enters as before. */
+export type SectorTap = 'enter' | 'point'
+
+export function sectorTapAction(sector: ZooSector, spotlight: ZooSector | null, freeRoam: boolean): SectorTap {
+  if (freeRoam || !spotlight) return 'enter'
+  return sector.id === spotlight.id ? 'enter' : 'point'
+}
+
+/** The line Pulpito says when a tap was not on the next stop. */
+export const POINT_TO_NEXT_LINE = '¡Vamos para allá!'

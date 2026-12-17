@@ -635,7 +635,7 @@ const PHASE_1: LevelConfig[] = [
     id: 'f1-libre',
     phase: 1,
     title: 'El caso empieza',
-    hint: 'Antes de investigar, dibujá lo que quieras por toda la hoja.',
+    hint: 'Dibujá con el dedo lo que quieras, por toda la hoja.',
     // The most literal answer to "que sea libre": no route, no corridor, no
     // rule about where to start or which way to go. The child warms the arm up.
     // No `clue` field — clue-free by design (level-engine spec, "f1-libre
@@ -1078,7 +1078,8 @@ const PHASE_1: LevelConfig[] = [
     id: 'sheep-hill1',
     phase: 1,
     title: 'Las dos lomas',
-    hint: 'Seguí el lomo de las dos ovejas, de punta a punta.',
+    // [T4g] A stone rolls down the first slope: it names the stone and the stop.
+    hint: '¡Cuidado con la piedra! Esperá que pase y seguí el lomo de las ovejas.',
     kind: 'path',
     surface: 'blank',
     maze: true,
@@ -1098,6 +1099,11 @@ const PHASE_1: LevelConfig[] = [
     // collect-driven `vertexArt`/`vertexArtDeparting`), so authoring both
     // here would draw the same picture twice.
     collect: { items: 'peaks', art: SECTOR_ADVENTURE_ART.sheep, size: 56 },
+    // [ronda-psicopedagoga T4g] A gentle stone on the slope down from the
+    // first sheep: 3000 ms, an open window just over half the cycle, clear of
+    // both sheep and of the other slope (measured like T41's, 3 units margin).
+    obstacles: [{ at: 0.35, travel: 280, shift: -10, periodMs: 3000, phase: 0, radius: 30 }],
+    hazardArt: SECTOR_ADVENTURE_ART.stone,
   },
   {
     id: 'sheep-hill2',
@@ -1145,7 +1151,12 @@ const PHASE_1: LevelConfig[] = [
     // (a first try at the valley swept back over the flank the child waits
     // on). Not on `sheep-hill4`: its 60 corridor is the narrowest of the
     // family, and a stop there would stack two demands on the hardest step.
-    obstacles: [{ at: 0.71, travel: 240, shift: -35, periodMs: 3200, phase: 0, radius: 22 }],
+    // [ronda-psicopedagoga T4f] Re-measured: the old 0.71 / shift -35 / r22
+    // swing sat 35 units off the climb the finger takes, so the stone mostly
+    // idled in the open grass. 0.7 with a 10-unit shift and a bigger stone
+    // (24) crosses the climb itself and still clears the flanks (measured with
+    // the same invariants `catalog.test.ts` asserts, 3 units of margin).
+    obstacles: [{ at: 0.7, travel: 240, shift: -10, periodMs: 3000, phase: 0, radius: 24 }],
     hazardArt: SECTOR_ADVENTURE_ART.stone,
   },
   {
@@ -1193,7 +1204,8 @@ const PHASE_1: LevelConfig[] = [
     id: 'llama-peak2',
     phase: 1,
     title: 'Pico alto y pico bajo',
-    hint: 'Un pico bien alto, después uno más bajo.',
+    // [T4g] The stone sits on the tall peak's way down: named, with the stop.
+    hint: '¡Cuidado con la piedra! Esperá que pase y subí al pico alto y al bajo.',
     kind: 'path',
     surface: 'blank',
     maze: true,
@@ -1207,6 +1219,10 @@ const PHASE_1: LevelConfig[] = [
     letters: [],
     // T17: same mechanic as llama-peak1's own `collect` — see its comment.
     collect: { items: 'peaks', art: SECTOR_ADVENTURE_ART.llama, size: 64 },
+    // [ronda-psicopedagoga T4g] A stone across the climb to the low peak,
+    // 3000 ms, window just over half the cycle, clear of both llamas.
+    obstacles: [{ at: 0.75, travel: 245, periodMs: 3000, phase: 0, radius: 28 }],
+    hazardArt: SECTOR_ADVENTURE_ART.stone,
   },
   {
     id: 'llama-peak3',
@@ -1233,7 +1249,13 @@ const PHASE_1: LevelConfig[] = [
     // flank before); the valley is where the sheet opens up. 245 travel
     // (3.5 × 70) keeps the clear window over half the cycle
     // (`hazardGapFraction`). `llama-peak4` (60, the narrowest) stays free.
-    obstacles: [{ at: 0.665, travel: 245, shift: 10, periodMs: 3000, phase: 0, radius: 28 }],
+    // [ronda-psicopedagoga T4f] Anchored EXACTLY on the valley's bottom
+    // vertex (at 0.667 = x 637) with no shift, so the swing is centred on the
+    // spot the finger passes: it runs from inside the second peak's slope to
+    // the open ground right of the valley, crossing both flanks at the turn.
+    // The old 0.665 / shift 10 sat to one side of the turn. This is the only
+    // spot that clears the flanks (the search finds no valid anchor mid-flank).
+    obstacles: [{ at: 0.667, travel: 240, periodMs: 3000, phase: 0, radius: 30 }],
     hazardArt: SECTOR_ADVENTURE_ART.stone,
   },
   {
@@ -1283,7 +1305,7 @@ const PHASE_1: LevelConfig[] = [
     id: 'night1',
     phase: 1,
     title: 'Una luz en la noche',
-    hint: 'Movete con la linterna y encontrá lo que brilla.',
+    hint: 'Pasá la linterna con el dedo y buscá lo que brilla.',
     kind: 'free',
     surface: 'blank',
     maze: false,
@@ -1818,22 +1840,19 @@ const PHASE_1: LevelConfig[] = [
   {
     id: 'dolphin3',
     phase: 1,
-    title: 'Un estanque más grande',
-    hint: 'El camino sigue más allá de lo que ves. Continuá sin salirte.',
+    title: 'Más olas, más delfines',
+    hint: 'Seguí el camino entre los delfines. Hay más olas: ¡sin salirte!',
     kind: 'path',
     surface: 'blank',
     maze: true,
     resetOnContact: false,
     carrier: true,
     feedback: feedback(false),
-    // §2 step 3 — recorrido desplazable: the new mechanic enters here. 5
-    // cycles across a sheet wider than the window (design.md §4.2, §1).
-    paths: [wave({ x0: 80, x1: 1480, y: 300, amplitude: 160, cycles: 5 })],
+    // §2 step 3 — more waves. The route used to scroll under the finger on a
+    // sheet wider than the screen (a camera); that was dropped (ronda-psicopedagoga
+    // T5), so it now fits ONE sheet: 4 cycles, tighter than `dolphin2`'s 3.
+    paths: [wave({ x0: 80, x1: 910, y: 300, amplitude: 160, cycles: 4 })],
     corridorWidth: 96,
-    // `viewWidth` matches `MIN_VIEWBOX_WIDTH` on purpose: the stroke on this
-    // level is drawn at the identical visual scale as on `dolphin1` and on
-    // every other level in the app (design.md §1.1).
-    camera: { viewWidth: 1000, lead: 0.5 },
     rules: rules(1, false, true, 0),
     showGuide: true,
     letters: [],
@@ -1843,19 +1862,18 @@ const PHASE_1: LevelConfig[] = [
   {
     id: 'dolphin4',
     phase: 1,
-    title: 'El recorrido más largo',
-    hint: 'Sostené el mismo camino durante todo el recorrido.',
+    title: 'Muchas olas seguidas',
+    hint: 'Seguí todas las olas, de punta a punta, sin salirte.',
     kind: 'path',
     surface: 'blank',
     maze: true,
     resetOnContact: false,
     carrier: true,
     feedback: feedback(false),
-    // §2 step 4 — sostener el patrón más tiempo: the most cycles AND the
-    // narrowest channel in the family (design.md §4.2).
-    paths: [wave({ x0: 80, x1: 2040, y: 300, amplitude: 160, cycles: 7 })],
+    // §2 step 4 — the most cycles AND the narrowest channel in the family
+    // (design.md §4.2), now on one sheet (no camera, ronda-psicopedagoga T5).
+    paths: [wave({ x0: 70, x1: 910, y: 300, amplitude: 160, cycles: 5 })],
     corridorWidth: 84,
-    camera: { viewWidth: 1000, lead: 0.5 },
     rules: rules(1, false, true, 0),
     showGuide: true,
     letters: [],
@@ -3130,7 +3148,7 @@ const PHASE_3: LevelConfig[] = [
     id: 'f3-l',
     phase: 3,
     title: 'La letra l',
-    hint: 'Hacé el rulo alto de la ele, de una sola vez.',
+    hint: 'Hacé el rulo alto de la ele, sin levantar el dedo.',
     kind: 'path',
     surface: 'ruled',
     maze: false,
@@ -3166,7 +3184,7 @@ const PHASE_3: LevelConfig[] = [
     id: 'f3-m',
     phase: 3,
     title: 'La letra m',
-    hint: 'Hacé las montañas de la eme de corrido, sin frenar.',
+    hint: 'Hacé las montañas de la eme sin levantar el dedo.',
     kind: 'path',
     surface: 'ruled',
     maze: false,
@@ -3227,7 +3245,7 @@ const PHASE_4: LevelConfig[] = [
     id: 'f4-ma',
     phase: 4,
     title: 'Enlace ma',
-    hint: 'Uní la eme con la a de un solo trazo.',
+    hint: 'Hacé la eme y la a juntas, sin levantar el dedo.',
     kind: 'path',
     surface: 'ruled',
     maze: false,
@@ -3252,7 +3270,7 @@ const PHASE_5: LevelConfig[] = [
     id: 'f5-ala',
     phase: 5,
     title: 'La palabra ala',
-    hint: 'Escribí ala completa, de corrido.',
+    hint: 'Escribí ala sin levantar el dedo.',
     kind: 'path',
     surface: 'ruled',
     maze: false,
@@ -3270,7 +3288,7 @@ const PHASE_5: LevelConfig[] = [
     id: 'f5-mama',
     phase: 5,
     title: 'La palabra mama',
-    hint: 'Ahora de memoria: escribí mama de un solo trazo.',
+    hint: 'Ahora sin guía: escribí mama sin levantar el dedo.',
     kind: 'path',
     surface: 'ruled',
     maze: false,

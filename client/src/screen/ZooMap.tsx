@@ -41,7 +41,7 @@ import { ButtonArt, PlaceholderAnimalBadge, PawPrintIcon } from '../detective/ic
 import { hasOpenedNotebookOnce, markNotebookOpenedOnce } from './notebookDiscovery'
 import { activeStorageOrNull, getActiveProfile } from '../profiles/active'
 import { takeWelcomeBack } from '../zoo/welcomeBack'
-import { levelForAnimalTap } from '../zoo/mapTap'
+import { levelForAnimalTap, POINT_TO_NEXT_LINE, sectorTapAction } from '../zoo/mapTap'
 import { learnedLetters, loadSeenLetters, markLettersSeen, unseenLetters } from '../zoo/letterStrip'
 import { loadWritings } from '../zoo/notebookWriting'
 import { LetterInk } from './LetterStrip'
@@ -59,7 +59,7 @@ import {
   viewBoxRectToScreenRect,
   type Rect as FlightRect,
 } from '../zoo/rescueFlight'
-import { isSectorDebug } from '../canvas/devMode'
+import { isDevMode, isSectorDebug } from '../canvas/devMode'
 import { earnedItems } from '../zoo/backpack'
 import { STARS_VISIBLE_IN_HUD, recordSeenStars, seenStars, starsIncreased, totalStars } from '../zoo/stars'
 import DetectiveNotebook from './DetectiveNotebook'
@@ -776,6 +776,8 @@ export interface ZooMapProps {
    *  `window` — the same reason `GameScreen`'s `initial` prop exists
    *  instead of every caller relying on its own internal window read). */
   debug?: boolean
+  /** Teacher/dev mode: every open sector enters, as before the linear journey. Defaults to `isDevMode()`. */
+  freeRoam?: boolean
 }
 
 /**
@@ -818,7 +820,8 @@ function rescueFlightOverlayStyle(flight: RescueFlightState, to: FlightRect): CS
   }
 }
 
-export default function ZooMap({ records, onEnter, debug, child, onChangeChild }: ZooMapProps) {
+export default function ZooMap({ records, onEnter, debug, child, onChangeChild, freeRoam }: ZooMapProps) {
+  const roam = freeRoam ?? isDevMode()
   // `?debug=sectores` reads the SAME guard `App.tsx`/`GameScreen.tsx` already
   // use for `window.location.search` under SSR (design.md §5) — and is
   // deliberately NOT gated by `isDevMode()`: it must paint the EXACT build a
@@ -924,8 +927,12 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
   // (`ZooMap.tsx`'s own `{finale && <RescueCelebration />}` below), so it
   // reads as one consistent celebratory moment rather than an unrelated
   // fourth image.
+  // A tap on a stop that is not the next one: Pulpito says where to go instead (linear journey).
+  const [pointing, setPointing] = useState(false)
   const bubbleContent = gift
     ? { art: WEARABLE_ART[gift.id], label: gift.giftLine }
+    : pointing && spotlightSector
+    ? { art: ZOO_OCTOPUS_PRINT_ART, label: POINT_TO_NEXT_LINE }
     : welcome
     ? { art: ZOO_OCTOPUS_PRINT_ART, label: welcome }
     : finale
@@ -960,6 +967,7 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
   // collided with a real id either.
   const bubbleKey = gift ? `gift-${gift.id}` : finale ? 'finale' : (bubbleSector?.id ?? null)
   const [bubbleVisible, setBubbleVisible] = useState(true)
+
   const [reopenNonce, setReopenNonce] = useState(0)
   // T23 (odd/tasks/prewriting-stage-completion.md, docs/19 §5.3): the
   // detective's notebook, opened from the backpack pill and closed from its
@@ -1056,7 +1064,14 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
     life.setPaused(notebookOpen || wardrobeOpen)
   }, [life, notebookOpen, wardrobeOpen])
   const dismissBubble = () => (gift ? setGift(null) : (setWelcome(null), setBubbleVisible(false)))
-  const reopenBubble = () => setReopenNonce((n) => n + 1)
+  const reopenBubble = () => {
+    setPointing(false)
+    setReopenNonce((n) => n + 1)
+  }
+  const pointToNext = () => {
+    setPointing(true)
+    setReopenNonce((n) => n + 1)
+  }
   const pulpitoArt = finale ? OCTOPUS_ART : ZOO_OCTOPUS_BACKPACK_ART
   const pulpitoBox = placeArt(pulpitoArt, 150, PLAZA_CENTRE)
   // T8 item 3: records THIS render's total as "seen" so the NEXT map visit's
@@ -1443,7 +1458,16 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
           {/* Transparent hit-rects — the only tappable surface. Tapping an
               open sector opens its NEXT adventure (OD2); a sector whose
               `nextAdventure` is `null` (none authored yet) is simply inert. */}
-          {openSectors.map((sector) => (
+          {openSectors.map((sector) => {
+            // Linear journey: only the next stop starts play. The others stay tappable (Pulpito
+            // points to the next stop) but are not announced as buttons.
+            const enters = sectorTapAction(sector, spotlightSector, roam) === 'enter'
+            const activate = () => {
+              if (enters) return activateSector(sector, records, onEnter, spotlightSector?.id === sector.id)
+              logEvent('map-tap', { sector: sector.id, isNextStop: false, opens: null })
+              pointToNext()
+            }
+            return (
             <g
               key={`hit-${sector.id}`}
               className="cv-zoo-sector-control"
@@ -1452,14 +1476,15 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
               // pointing at, so a screenshot pass can assert "exactly one
               // place is highlighted" without re-deriving the journey.
               data-next-sector={spotlightSector?.id === sector.id ? 'true' : undefined}
-              role="button"
-              tabIndex={0}
-              aria-label={sectorActionLabel(sector, records)}
-              onClick={() => activateSector(sector, records, onEnter, spotlightSector?.id === sector.id)}
+              role={enters ? 'button' : undefined}
+              tabIndex={enters ? 0 : undefined}
+              aria-label={enters ? sectorActionLabel(sector, records) : undefined}
+              aria-hidden={enters ? undefined : true}
+              onClick={activate}
               onKeyDown={(event) => {
                 if (event.key !== 'Enter' && event.key !== ' ') return
                 event.preventDefault()
-                activateSector(sector, records, onEnter, spotlightSector?.id === sector.id)
+                activate()
               }}
             >
               <rect
@@ -1481,7 +1506,8 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
                 </>
               )}
             </g>
-          ))}
+            )
+          })}
 
           {/* Above the sectors: a tap on an animal is for the animal. It stays smaller
               than the sector it stands in, so the way in is still there around it. */}
@@ -1492,7 +1518,8 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
               life={life}
               onGo={(() => {
                 const level = levelForAnimalTap(animal.id, spotlightSector, records)
-                return level ? () => onEnter(level) : undefined
+                if (level) return () => onEnter(level)
+                return roam || !spotlightSector ? undefined : pointToNext
               })()}
             />
           ))}

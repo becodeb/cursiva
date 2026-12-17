@@ -526,6 +526,21 @@ export function revealTiles(
 }
 
 /**
+ * Whether a light/torch level must end right now, mid-stroke: everything hidden has been found
+ * and the level has not been finished yet. The child should not have to lift the finger to see
+ * the level end (ronda-psicopedagoga T4b); the caller then treats this moment like a release and
+ * ignores the rest of the stroke. Erase levels and levels without objects never end this way.
+ */
+export function shouldFinishLightMidStroke(
+  reveal: RevealConfig | undefined,
+  state: RevealState,
+  alreadyFinished: boolean,
+): boolean {
+  if (alreadyFinished || !reveal || reveal.mode !== 'light') return false
+  return reveal.objects.length > 0 && state.lit.size >= reveal.objects.length
+}
+
+/**
  * The accuracy pillar for a free level with a reveal grid. No `reveal` ->
  * `coverageScore` at its own defaults, which is EXACTLY today's call and is
  * what keeps `f1-libre` bit-identical. `erase` -> the cleared percentage at

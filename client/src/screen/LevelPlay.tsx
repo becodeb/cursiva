@@ -41,6 +41,7 @@ import {
   LIGHT_COMPLETE_GROWTH_MS,
   nightHintFor,
   revealTick,
+  shouldFinishLightMidStroke,
   revealTiles,
   type RevealState,
 } from '../levels/revealGrid'
@@ -1454,8 +1455,10 @@ html, body, #root { margin: 0; padding: 0; }
   .pistas-slot-shell-filed::after { opacity: 1; transform: none; border-color: rgba(250, 204, 21, 0.72); }
 }
 .cv-result { flex: 0 0 auto; min-height: 96px; display: flex; flex-direction: column; justify-content: center; color: #1e293b; }
-.cv-pillars { display: flex; flex-wrap: wrap; gap: 28px; justify-content: center; }
-.cv-pillar { display: inline-flex; align-items: baseline; gap: 8px; font-size: 24px; font-weight: 600; }
+.cv-pillars { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+/* Each readout is a small paper card: warm edge, offset paper shadow, a drawn star (never a font glyph). */
+.cv-pillar { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 12px; border-radius: 14px; border: 3px solid ${PAPER_EDGE}; background: ${SHEET_PAPER}; box-shadow: 2px 4px 0 rgba(16,28,24,.3); font-size: 22px; font-weight: 800; line-height: 1.1; }
+.cv-pillar-star { flex: none; width: 1.15em; height: 1.15em; display: block; }
 .cv-coach { margin: 8px 0 0; text-align: center; font-size: 22px; }
 /* T3 revision (orchestrator QA regression): the drawnPlace erase/light
  * result message used to be a .cv-result row like the one above — first
@@ -1487,18 +1490,21 @@ html, body, #root { margin: 0; padding: 0; }
   transform: translateX(-50%);
   z-index: 3;
   max-width: calc(100% - 32px);
-  padding: 10px 22px;
-  border-radius: 999px;
+  padding: 8px 22px 8px 12px;
+  border-radius: 20px;
   background: ${SHEET_PAPER};
   border: 3px solid ${PAPER_EDGE};
   box-shadow: ${PAPER_CARD_SHADOW};
   color: #1e293b;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.25;
   text-align: center;
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.35);
   pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
 }
 /* T7: the text-free celebration for every drawn-place level that has no
  * erase/light result sentence of its own (spines, waypoints, a plain
@@ -1507,13 +1513,12 @@ html, body, #root { margin: 0; padding: 0; }
  * pill. aria-label on the element itself (JSX) carries the words a
  * sighted child never sees, the exact convention '.cv-btn-back''s own
  * aria-label already uses for an icon-only button on a drawn place. */
-.cv-result-pill-icon { padding: 14px 18px; font-size: 30px; line-height: 1; }
-.cv-result-pill-icon .cv-result-check { margin-right: 0; }
-/* Success only (attempt.approved) — never shown on the neutral "keep
- * going" coaching text, so a green check never contradicts a message that
- * says the child is not done yet (docs/01 principle 2: never a mixed
- * signal). */
-.cv-result-check { color: #16a34a; font-weight: 900; margin-right: 8px; }
+.cv-result-pill-icon { box-sizing: border-box; width: 76px; height: 76px; padding: 0; border-radius: 50%; justify-content: center; }
+/* The drawn check: a green paper disc with a paper-white tick (PaperCheck). Success only (attempt.approved),
+ * never shown on the neutral "keep going" coaching text, so it never contradicts a message that
+ * says the child is not done yet (docs/01 principle 2: never a mixed signal). */
+.cv-result-check { flex: none; width: 34px; height: 34px; display: block; }
+.cv-result-pill-icon .cv-result-check { width: 54px; height: 54px; }
 .cv-actions { flex: 0 0 auto; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .cv-btn { min-height: 64px; padding: 0 28px; border-radius: 18px; border: 3px solid ${PAPER_EDGE}; box-shadow: ${PAPER_CARD_SHADOW}; background: ${SHEET_PAPER}; color: #1e293b; font-size: 20px; font-weight: 600; cursor: pointer; }
 .cv-btn-back { min-height: 56px; padding: 0 18px; }
@@ -2178,6 +2183,33 @@ export function isOffPath(routeCount: number, distance: number, corridorWidth: n
   return routeCount > 0 && distance > corridorWidth / 2
 }
 
+/** The success mark, drawn in code in the paper-cutout style (a green disc with a paper-white tick, no font
+ *  glyph, no `url(#...)`). Decorative: the pill that holds it carries the spoken words. */
+function PaperCheck() {
+  return (
+    <svg className="cv-result-check" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+      <circle cx="22" cy="22" r="20" fill="#2f8a6e" />
+      <circle cx="22" cy="22" r="20" fill="none" stroke="#256f58" strokeWidth="3" />
+      <path d="M12.5 23.5 L19.5 30.5 L32 14.5" fill="none" stroke={SHEET_PAPER} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+/** A pillar's star: gold paper when it is earned, a pale cut-out when it is not. */
+function PaperStar({ on }: { on: boolean }) {
+  return (
+    <svg className="cv-pillar-star" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d="M12 2.6 L14.9 8.6 L21.4 9.4 L16.6 13.9 L17.9 20.4 L12 17.2 L6.1 20.4 L7.4 13.9 L2.6 9.4 L9.1 8.6 Z"
+        fill={on ? '#f2c14e' : '#efe6cf'}
+        stroke={on ? '#c99a2e' : PAPER_EDGE}
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
 /** One of the three pillars (docs/03 §7): a star, a name, and a raw value —
  * shown side by side and NEVER averaged into a single grade. */
 function Pillar({
@@ -2195,9 +2227,7 @@ function Pillar({
     // Sizing lives in `.cv-pillar` so a short viewport can shrink the readouts
     // and lay the three of them out on a single row (docs/04 §3.3).
     <span className="cv-pillar" style={{ color: muted ? '#94a3b8' : '#1e293b' }}>
-      <span aria-hidden="true" style={{ color: muted ? '#cbd5e1' : filled ? '#eab308' : '#cbd5e1' }}>
-        {filled && !muted ? '★' : '☆'}
-      </span>
+      <PaperStar on={filled && !muted} />
       {label} {value}
     </span>
   )
@@ -2518,6 +2548,10 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   // the level-id-keyed mount effect below — a genuinely new attempt owes
   // nobody a stale approval.
   const collectApprovedRef = useRef(false)
+  // A light level ends the moment the last object is found, without waiting for the finger to
+  // lift (T4b): latched so the release that follows, and the rest of that stroke, are ignored.
+  const lightFinishedRef = useRef(false)
+  const lightFinishRef = useRef<((points: TracePoint[]) => void) | null>(null)
   // T20: a snake level's own colour-reveal state (`screen/snakeColour.ts`).
   // The SAME dual ref+state convention as `collectStateRef`/`spineRef` above
   // — `onFrame` needs the fresh value synchronously every frame (the fade
@@ -2810,6 +2844,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   )
 
   const resetSurface = useCallback((): void => {
+    lightFinishedRef.current = false
     setAttempt(null)
     setStrokes([])
     // [T44] A new attempt starts with the torch off.
@@ -3376,6 +3411,8 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
           setTorchPoint(next)
         }
       }
+      // A light level already finished mid-stroke: the rest of that stroke does nothing.
+      if (lightFinishedRef.current) return
       // The arrange phase (object-arrange spec) redirects the SAME per-frame
       // sample instead of adding a second pointer-capture mechanism: no
       // wall/clue/reveal fold runs while a level's pieces are not yet home.
@@ -3480,7 +3517,13 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       // Skipped while `?debug=linterna` pins the point (same guard as the
       // `!drawing` branch above).
       if (level.reveal && !debugLightPoint) {
-        setRevealState((prev) => revealTick(prev, points, drawing, level.reveal!, target.viewBoxWidth, now))
+        const nextReveal = revealTick(revealStateRef.current, points, drawing, level.reveal, target.viewBoxWidth, now)
+        revealStateRef.current = nextReveal
+        setRevealState(nextReveal)
+        // Everything found: finish now, as if the finger had lifted (T4b).
+        if (shouldFinishLightMidStroke(level.reveal, nextReveal, lightFinishedRef.current)) {
+          lightFinishRef.current?.(points)
+        }
       }
       // Detective mode's clue marks ride this SAME sample (design.md "The rAF
       // loop is not touched"; spec "Clue Collection State Machine") — no
@@ -3661,6 +3704,8 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       // (object-arrange spec, "The Arrange Phase Gates Completion by
       // Sequencing, Not by a Second Score").
       if (arrangeOpen) return
+      // The light level already ended mid-stroke: this lift is the tail of that stroke.
+      if (lightFinishedRef.current) return
       const snapshot = all.map((s) => s.slice())
       setStrokes(snapshot)
       setOffPath(false)
@@ -3833,6 +3878,13 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       row,
     ],
   )
+
+  // Mid-stroke end of a light level: evaluate and celebrate exactly like a release of the strokes
+  // so far plus the one in progress, then latch so the real lift does nothing.
+  lightFinishRef.current = (points) => {
+    onRelease(points, 'touch', [...strokes.map((s) => s.slice()), points.slice()])
+    lightFinishedRef.current = true
+  }
 
   const replayDemo = (): void => {
     resetSurface()
@@ -5346,9 +5398,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       {drawnPlace && level.reveal?.mode === 'erase' && attempt && (
         <p className="cv-result-pill" role="status" aria-label="Resultado del intento">
           {attempt.approved && (
-            <span className="cv-result-check" aria-hidden="true">
-              ✓
-            </span>
+            <PaperCheck />
           )}
           {eraseResultMessage(level.id, attempt.approved)}
         </p>
@@ -5356,9 +5406,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       {drawnPlace && level.reveal?.mode === 'light' && attempt && (
         <p className="cv-result-pill" role="status" aria-label="Resultado del intento">
           {attempt.approved && (
-            <span className="cv-result-check" aria-hidden="true">
-              ✓
-            </span>
+            <PaperCheck />
           )}
           {lightResultMessage(revealState.lit.size, level.reveal.objects.length, attempt.approved)}
         </p>
@@ -5386,9 +5434,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
           role="status"
           aria-label="¡Muy bien!"
         >
-          <span className="cv-result-check" aria-hidden="true">
-            ✓
-          </span>
+          <PaperCheck />
         </p>
       )}
       {/* Pillars and coach copy (accuracy/direction/fluency readouts, the

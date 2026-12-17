@@ -9,6 +9,7 @@ import ZooMap, { FOG_OPACITY, fogClassFor, playBadgePlacement, spotlightHolePath
 import { auditCaptions } from '../detective/captionAudit'
 import { EMPTY_RECORD, type LevelRecord } from '../game/types'
 import { hitCentre, MAP_STAGE_BOX, pxToViewBoxUnits, SECTORS, type Records } from '../zoo/sectors'
+import { nextJourneyStep } from '../zoo/journey'
 import { ADVENTURES } from '../zoo/adventures'
 import { totalStars } from '../zoo/stars'
 import { notebookEntries } from '../zoo/notebook'
@@ -627,12 +628,30 @@ describe('ZooMap accessibility (finish-mvp-roadmap U5)', () => {
   })
 
   it('exposes open sectors as named keyboard-focusable controls with status', () => {
-    const html = render(filed('sand4'))
+    const html = renderToString(<ZooMap records={filed('sand4')} onEnter={() => {}} freeRoam />)
     expect(html).toContain('role="button"')
     expect(html).toContain('tabindex="0"')
     expect(html).toContain('aria-label="Entrar a Estanque')
     expect(html).toContain('aria-describedby="cv-zoo-status"')
     expect(html).toContain('id="cv-zoo-status"')
+  })
+
+  it('linear journey: only the next stop is announced as a button, the others are hidden from assistive tech', () => {
+    const records = filed('sand4')
+    const next = nextJourneyStep(records)!.sector.id
+    const html = renderToString(<ZooMap records={records} onEnter={() => {}} freeRoam={false} />)
+    const controls = [...html.matchAll(/<g [^>]*data-sector-control="([^"]+)"[^>]*>/g)]
+    expect(controls.length).toBeGreaterThan(1)
+    for (const [tag, id] of controls) {
+      if (id === next) {
+        expect(tag).toContain('role="button"')
+        expect(tag).toContain('aria-label="Entrar a ')
+      } else {
+        expect(tag).not.toContain('role="button"')
+        expect(tag).not.toContain('tabindex')
+        expect(tag).toContain('aria-hidden="true"')
+      }
+    }
   })
 
   it('keeps closed and scenery sectors out of the tab order', () => {

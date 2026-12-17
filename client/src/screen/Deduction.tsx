@@ -19,9 +19,9 @@
 //    (`screen/idleNudge.ts`'s clock, the same one `LevelPlay` uses), and the
 //    narrator repeats the question and the instruction.
 //
-// A `comparison` case (sheep wool, turtle prints) shows its one sample at
-// the SAME size as the candidates, beside them when there is room, with an
-// "=" badge between: "this one = which of these?".
+// A `comparison` case (sheep wool, turtle prints) shows its one clue at
+// the SAME size as the candidates, beside them when there is room, and the
+// candidates are the animals themselves: "who left this?".
 //
 // Every rectangle is decided by `screen/deductionLayout.ts` (pure, tested
 // for every case at every required viewport); this component only paints
@@ -183,17 +183,6 @@ function EvidenceTile({ art, rect, origin, index }: { art: ArtImage; rect: Rect;
   )
 }
 
-/** The comparison's "=" — two plain bars, drawn (never a text glyph: a word
- *  or symbol on this screen must ride a picture, `captionAudit.ts`). */
-function EqualsGlyph() {
-  return (
-    <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-      <rect x="8" y="11" width="24" height="6" rx="3" fill="#1e293b" />
-      <rect x="8" y="23" width="24" height="6" rx="3" fill="#1e293b" />
-    </svg>
-  )
-}
-
 /** Accessible names AND now the visible caption text (D6 amendment). Kept in
  * normal Spanish case ("Pato", not "PATO") on purpose — see `.cv-caption`'s
  * `text-transform: uppercase` below for why the directive's ALL-CAPS
@@ -350,8 +339,8 @@ export function solvesCase(state: DeductionState, animal: ZooAnimalId, culprit: 
  * prompt pill over the cards (a few words beside a pointing hand), `spoken`
  * is what the narrator adds after the question. Every option of a
  * silhouette case IS an animal ("quién fue"); the fish case's options are
- * enclosure signs ("su cartel"); a comparison's are samples or prints ("la
- * que es igual").
+ * enclosure signs ("su cartel"); a comparison's are the animals ("al
+ * animal").
  */
 export const DEDUCTION_INSTRUCTION: Readonly<Record<DeductionForm, { label: string; spoken: string }>> = {
   'new-silhouettes': { label: 'Tocá quién fue', spoken: 'Mirá las pistas y tocá quién fue.' },
@@ -360,7 +349,7 @@ export const DEDUCTION_INSTRUCTION: Readonly<Record<DeductionForm, { label: stri
     spoken: 'Mirá las pistas y tocá quién fue. ¡Ojo! A algunos ya los rescatamos.',
   },
   signs: { label: 'Tocá su cartel', spoken: 'Mirá las pistas y tocá el cartel de su recinto.' },
-  comparison: { label: 'Tocá la que es igual', spoken: 'Mirá la pista y tocá la que es igual.' },
+  comparison: { label: 'Tocá al animal', spoken: 'Mirá la pista y tocá al animal.' },
 }
 
 /** Pulpito's opening question for this case (its bubble's first line). */
@@ -595,9 +584,6 @@ ${BUBBLE_POP_CSS}
 .cv-evidence-tile > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* A strip of tape holding the photo up: flat, translucent paper. */
 .cv-evidence-tape { position: absolute; left: 32%; top: -7px; width: 36%; height: 14px; border-radius: 3px; background: rgba(255, 252, 240, 0.75); border: 2px solid rgba(180, 150, 100, 0.5); }
-/* The "=" between a comparison's sample and its candidates. */
-.cv-deduction-relation { position: absolute; border-radius: 50%; box-shadow: ${PAPER_CARD_SHADOW}; border: 3px solid ${PAPER_EDGE}; background: ${SHEET_PAPER}; display: flex; align-items: center; justify-content: center; }
-.cv-deduction-relation > svg { width: 80%; height: 80%; }
 /* The prompt pill: a pointing hand + a few words, centred over the cards. */
 .cv-deduction-prompt { position: absolute; margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.35em; border-radius: 999px; box-shadow: ${PAPER_CARD_SHADOW}; border: 3px solid #e4c55f; background: #ffe58a; color: #1e293b; font-weight: 800; white-space: nowrap; line-height: 1; }
 .cv-deduction-prompt > svg { flex: none; }
@@ -818,14 +804,6 @@ export function DeductionView({
           <EvidenceTile key={i} art={art} rect={layout.clues[i]} origin={layout.board} index={i} />
         ))}
       </section>
-      {layout.relation && (
-        <span
-          className="cv-deduction-relation"
-          style={{ ...rectStyle(layout.relation), '--cv-delay': `${choiceDelay(clueArt.length, 0)}s` } as CSSProperties}
-        >
-          <EqualsGlyph />
-        </span>
-      )}
       <p
         className={`cv-deduction-prompt${state.closed ? ' cv-deduction-prompt--done' : ''}`}
         style={

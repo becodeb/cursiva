@@ -84,11 +84,17 @@ weight for children of 1st and 2nd grade:
   trigger, server and client).
 - [x] T2: Comment button (done: 8f191d2; button bottom-right, teacher flag only, event kind `comment`). Comment button in teacher mode on every screen, sent with the current screen, level and last
   attempts; stored with the log. Route: delegated, same writer.
-- [ ] T3: Linear map: only the next stop answers; other taps make Pulpito point to it. Route: delegated.
-- [ ] T4: Quick fixes: comparison deductions ask "who left this?"; light levels finish when everything is found;
+- [x] T3: Linear map: only the next stop answers; other taps make Pulpito point to it. Route: delegated.
+  Done in 73140c6.
+- [x] T4: Quick fixes: comparison deductions ask "who left this?"; light levels finish when everything is found;
   the completion check redone in the paper style; hedgehog spines rooted in the body; child copy without
   "libreta" abstractions; llama stone crosses the path; more levels with moving obstacles. Route: delegated.
-- [ ] T5: Dolphin camera removed; dolphin levels fit one sheet. Route: delegated.
+  Done: 18bb320 deduction, 0d68a23 light levels, bde87c2 check style, a3c46b6 hedgehog, cfd00a5 copy,
+  4161990 stones (llama-peak3 on the valley turn, sheep-hill3 recentred, new stones on sheep-hill1 and
+  llama-peak2; only two new levels because no other mid level has a valid placement under the catalog
+  invariants: f2-agua3 is its adventure's narrowest, monkey/turtle/snake/dolphin have no room or a clue).
+- [x] T5: Dolphin camera removed; dolphin levels fit one sheet. Route: delegated.
+  Done in 3b01bb1 (dolphin3: 4 cycles, dolphin4: 5 cycles, both on 1000 wide).
 - [x] T6: Letter shapes: more upright, a rounder e, cleaner joins (o→l first). Route: delegated, checked with
   renders. Commits e40e0ad (deskew to ~9 deg, e/loops/g/y redrawn, render script) and d14866a (joins drop the
   lead-in, no dips). j p q s t z not redrawn; mano sheet is 1130 wide (cap raised to 1160).
