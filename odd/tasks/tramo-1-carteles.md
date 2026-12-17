@@ -36,9 +36,12 @@ its sign. This round covers the plan's step 3: the sign mechanic, the signs writ
 
 ## Tasks
 
-- [ ] T1: Part 2 structure and signs: sign level kind (wooden board), `cartel-llama` and `cartel-mono` stops,
+- [x] T1: Part 2 structure and signs: sign level kind (wooden board), `cartel-llama` and `cartel-mono` stops,
   blank and written signs on the map with the child's ink, the animal celebrates, part 2 intro line, new finale
   line. Route: delegated (writer trigger).
+  Done in cb247d1 (code) and 4780cf1 (docs/30): `notebook.surface: 'sign'`, `SIGNS` table, stops `signs-llama`
+  (montañas) and `signs-mono` (entrada) after `monkey-puente`, `zoo/signs.ts` + `screen/MapSigns.tsx`; resolveAfterAdventure
+  never chains into a sign. Full vitest 4958 passed, build ok.
 - [ ] T2: Tramo 1: letters t, i, p in the curriculum (t glyph redrawn if rough), words tu, ti, pan, tapa, pino,
   `cartel-pato`. Route: delegated, after T1.
 - [ ] T3: Daily page of the detective's notebook. Route: delegated, parallel to T2.
