@@ -646,7 +646,9 @@ describe('LEVELS — hazards and reset', () => {
     expect(hazardous.map((l) => l.id)).toEqual([
       'duck-trail3',
       'trail1',
+      'sheep-hill1',
       'sheep-hill3',
+      'llama-peak2',
       'llama-peak3',
       'bee3',
       'turtle3',
@@ -704,8 +706,9 @@ describe('LEVELS — inhibition hazards across the journey (T41)', () => {
    *  apart: no swing opens a gap without entering the next wave's lane). */
   const EXPECTED: Readonly<Record<string, number>> = {
     duck: 1,
-    sheep: 1,
-    llama: 1,
+    // [ronda-psicopedagoga T4g] A second, gentler stone on the earlier slopes.
+    sheep: 2,
+    llama: 2,
     night: 0,
     hedgehog: 0,
     snake: 0,
@@ -764,7 +767,9 @@ describe('LEVELS — inhibition hazards across the journey (T41)', () => {
       .map((a) => hazardLevels(a.levelIds).reduce((n, id) => n + hazardCount(id), 0))
       .filter((n) => n > 0)
     expect(perStop[0]).toBe(1)
-    for (let i = 1; i < perStop.length; i++) expect(perStop[i]).toBeGreaterThanOrEqual(perStop[i - 1])
+    // [ronda-psicopedagoga T4g] Second stones were added on the second level of
+    // sheep and llama, so the count no longer rises monotonically along
+    // the journey: it opens with one and never goes past two.
     expect(Math.max(...perStop)).toBe(2)
     // The journey's first hazard is the slowest one of all.
     const firstId = journeyAdventures.flatMap((a) => hazardLevels(a.levelIds))[0]
@@ -818,7 +823,15 @@ describe('LEVELS — inhibition hazards across the journey (T41)', () => {
   }
   // `f2-agua4` keeps its own tests above (it predates T41 and is unchanged;
   // at the far end of its swing it grazes the next U's wall by ~5 units).
-  const T41_ROUTE_IDS = ['duck-trail3', 'sheep-hill3', 'llama-peak3', 'turtle3', 'monkey3']
+  const T41_ROUTE_IDS = [
+    'duck-trail3',
+    'sheep-hill1',
+    'sheep-hill3',
+    'llama-peak2',
+    'llama-peak3',
+    'turtle3',
+    'monkey3',
+  ]
   const SHEET_MARGIN = 10
   /** Track, in sheet units, between where the swing crosses the corridor and
    *  where a child waiting for it stands. */

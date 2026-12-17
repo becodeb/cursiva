@@ -1078,7 +1078,8 @@ const PHASE_1: LevelConfig[] = [
     id: 'sheep-hill1',
     phase: 1,
     title: 'Las dos lomas',
-    hint: 'Seguí el lomo de las dos ovejas, de punta a punta.',
+    // [T4g] A stone rolls down the first slope: it names the stone and the stop.
+    hint: '¡Cuidado con la piedra! Esperá que pase y seguí el lomo de las ovejas.',
     kind: 'path',
     surface: 'blank',
     maze: true,
@@ -1098,6 +1099,11 @@ const PHASE_1: LevelConfig[] = [
     // collect-driven `vertexArt`/`vertexArtDeparting`), so authoring both
     // here would draw the same picture twice.
     collect: { items: 'peaks', art: SECTOR_ADVENTURE_ART.sheep, size: 56 },
+    // [ronda-psicopedagoga T4g] A gentle stone on the slope down from the
+    // first sheep: 3000 ms, an open window just over half the cycle, clear of
+    // both sheep and of the other slope (measured like T41's, 3 units margin).
+    obstacles: [{ at: 0.35, travel: 280, shift: -10, periodMs: 3000, phase: 0, radius: 30 }],
+    hazardArt: SECTOR_ADVENTURE_ART.stone,
   },
   {
     id: 'sheep-hill2',
@@ -1145,7 +1151,12 @@ const PHASE_1: LevelConfig[] = [
     // (a first try at the valley swept back over the flank the child waits
     // on). Not on `sheep-hill4`: its 60 corridor is the narrowest of the
     // family, and a stop there would stack two demands on the hardest step.
-    obstacles: [{ at: 0.71, travel: 240, shift: -35, periodMs: 3200, phase: 0, radius: 22 }],
+    // [ronda-psicopedagoga T4f] Re-measured: the old 0.71 / shift -35 / r22
+    // swing sat 35 units off the climb the finger takes, so the stone mostly
+    // idled in the open grass. 0.7 with a 10-unit shift and a bigger stone
+    // (24) crosses the climb itself and still clears the flanks (measured with
+    // the same invariants `catalog.test.ts` asserts, 3 units of margin).
+    obstacles: [{ at: 0.7, travel: 240, shift: -10, periodMs: 3000, phase: 0, radius: 24 }],
     hazardArt: SECTOR_ADVENTURE_ART.stone,
   },
   {
@@ -1193,7 +1204,8 @@ const PHASE_1: LevelConfig[] = [
     id: 'llama-peak2',
     phase: 1,
     title: 'Pico alto y pico bajo',
-    hint: 'Un pico bien alto, después uno más bajo.',
+    // [T4g] The stone sits on the tall peak's way down: named, with the stop.
+    hint: '¡Cuidado con la piedra! Esperá que pase y subí al pico alto y al bajo.',
     kind: 'path',
     surface: 'blank',
     maze: true,
@@ -1207,6 +1219,10 @@ const PHASE_1: LevelConfig[] = [
     letters: [],
     // T17: same mechanic as llama-peak1's own `collect` — see its comment.
     collect: { items: 'peaks', art: SECTOR_ADVENTURE_ART.llama, size: 64 },
+    // [ronda-psicopedagoga T4g] A stone across the climb to the low peak,
+    // 3000 ms, window just over half the cycle, clear of both llamas.
+    obstacles: [{ at: 0.75, travel: 245, periodMs: 3000, phase: 0, radius: 28 }],
+    hazardArt: SECTOR_ADVENTURE_ART.stone,
   },
   {
     id: 'llama-peak3',
@@ -1233,7 +1249,13 @@ const PHASE_1: LevelConfig[] = [
     // flank before); the valley is where the sheet opens up. 245 travel
     // (3.5 × 70) keeps the clear window over half the cycle
     // (`hazardGapFraction`). `llama-peak4` (60, the narrowest) stays free.
-    obstacles: [{ at: 0.665, travel: 245, shift: 10, periodMs: 3000, phase: 0, radius: 28 }],
+    // [ronda-psicopedagoga T4f] Anchored EXACTLY on the valley's bottom
+    // vertex (at 0.667 = x 637) with no shift, so the swing is centred on the
+    // spot the finger passes: it runs from inside the second peak's slope to
+    // the open ground right of the valley, crossing both flanks at the turn.
+    // The old 0.665 / shift 10 sat to one side of the turn. This is the only
+    // spot that clears the flanks (the search finds no valid anchor mid-flank).
+    obstacles: [{ at: 0.667, travel: 240, periodMs: 3000, phase: 0, radius: 30 }],
     hazardArt: SECTOR_ADVENTURE_ART.stone,
   },
   {
