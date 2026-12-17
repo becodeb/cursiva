@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { EMPTY_RECORD, type LevelRecord } from '../game/types'
 import { adventureFor } from './adventures'
 import { JOURNEY, nextJourneyStep } from './journey'
-import { levelForAnimalTap } from './mapTap'
+import { levelForAnimalTap, sectorTapAction } from './mapTap'
 import { nextAdventure, SECTORS, type Records } from './sectors'
 
 const filed = (ids: readonly string[]): Records => Object.fromEntries(ids.map((id): [string, LevelRecord] => [id, { ...EMPTY_RECORD, attempts: 1, approvals: 1 }]))
@@ -44,5 +44,24 @@ describe('levelForAnimalTap', () => {
   it('a locked sector stays inert even if it were highlighted', () => {
     const locked = SECTORS.find((s) => s.hit && s.animals.length > 0 && !s.unlockedWhen({}))!
     expect(levelForAnimalTap(locked.animals[0].id, locked, {})).toBeNull()
+  })
+})
+
+describe('sectorTapAction', () => {
+  const records = upTo(8)
+  const step = nextJourneyStep(records)!
+  const other = SECTORS.find((s) => s.hit && s.id !== step.sector.id)!
+
+  it('only the next stop enters', () => {
+    expect(sectorTapAction(step.sector, step.sector, false)).toBe('enter')
+    expect(sectorTapAction(other, step.sector, false)).toBe('point')
+  })
+
+  it('teacher/dev mode keeps every sector open', () => {
+    expect(sectorTapAction(other, step.sector, true)).toBe('enter')
+  })
+
+  it('with no next stop (finale) every sector enters as before', () => {
+    expect(sectorTapAction(other, null, false)).toBe('enter')
   })
 })
