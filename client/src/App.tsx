@@ -30,6 +30,7 @@ import { enterWithKey, startProfileSync } from './profiles/syncRuntime'
 import { onRemoteApplied } from './profiles/syncEvents'
 import { deviceStorage } from './profiles/storage'
 import { getActiveProfile } from './profiles/active'
+import { noteScreen } from './telemetry'
 
 /** Which shell is on screen. `game` carries where to open it, which is how
  * the map's own routing decision (`nextAdventure`) reaches the game without
@@ -165,6 +166,10 @@ export function GameApp() {
   // A fresh mount per trip into the game, so `initial` is honoured every time
   // rather than only on the first one (it is read in a lazy initialiser).
   const [trip, setTrip] = useState(0)
+  // The shells that are not the game say where the child is; the game's own screens do it themselves.
+  useEffect(() => {
+    if (shell.at !== 'game') noteScreen(shell.at === 'workbench' ? 'workbench' : shell.at)
+  }, [shell.at])
 
   // Renamed from `goHome` (zoo-map-home, main-screen spec "Exit Returns to
   // the Zoo Map") — same one function that can reach `{ at: 'map' }`, still

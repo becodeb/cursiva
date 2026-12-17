@@ -105,6 +105,7 @@ import { canAutoSpeak, speak } from '../voice/narrator'
 import VoiceToggle from '../voice/VoiceToggle'
 import { AnimalFace, ColourSwatchStyle } from '../profiles/ProfileUi'
 import type { ProfileAnimal, ProfileColourId } from '../profiles/animals'
+import { logEvent } from '../telemetry'
 
 /** The one line of a family's own, to keep on the map and to walk along. */
 function lineFor(id: ZooAnimalId, lines: Partial<Record<string, TracedLine>>): TracedLine | null {
@@ -747,8 +748,9 @@ function sectorActionLabel(sector: ZooSector, records: Records): string {
     : `${SECTOR_LABELS[sector.id]} todavía no tiene una aventura disponible.`
 }
 
-function activateSector(sector: ZooSector, records: Records, onEnter: (levelId: string) => void): void {
+function activateSector(sector: ZooSector, records: Records, onEnter: (levelId: string) => void, isNextStop = false): void {
   const next = nextAdventure(sector, records)
+  logEvent('map-tap', { sector: sector.id, isNextStop, opens: next ?? null })
   if (next) onEnter(next)
 }
 
@@ -1450,11 +1452,11 @@ export default function ZooMap({ records, onEnter, debug, child, onChangeChild }
               role="button"
               tabIndex={0}
               aria-label={sectorActionLabel(sector, records)}
-              onClick={() => activateSector(sector, records, onEnter)}
+              onClick={() => activateSector(sector, records, onEnter, spotlightSector?.id === sector.id)}
               onKeyDown={(event) => {
                 if (event.key !== 'Enter' && event.key !== ' ') return
                 event.preventDefault()
-                activateSector(sector, records, onEnter)
+                activateSector(sector, records, onEnter, spotlightSector?.id === sector.id)
               }}
             >
               <rect

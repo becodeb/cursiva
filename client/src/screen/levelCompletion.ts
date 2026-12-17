@@ -4,7 +4,7 @@
 // the decision `LevelPlay.tsx`'s `onRelease` makes, pulled out so a node
 // test can replay a whole attempt through it (`levelCompletion.test.ts`).
 import type { LevelAttempt } from '../game/types'
-import { settleSpineRelease, spinesComplete, type SpineConfig, type SpineState } from '../levels/spines'
+import { judgeSpineStroke, settleSpineRelease, spinesComplete, type SpineConfig, type SpineState } from '../levels/spines'
 import { waypointLatchScore, waypointsComplete, type WaypointConfig, type WaypointState } from '../levels/waypoints'
 import type { SnakeColourState } from './snakeColour'
 import { segmentsComplete, type SegmentState } from '../levels/segments'
@@ -34,6 +34,8 @@ export interface ReleaseOutcome {
   readonly spineState?: SpineState
   /** Whether the stroke just released became a spine. */
   readonly spineAccepted?: boolean
+  /** Why the stroke just released did not become a spine (hedgehog levels), for the activity log. */
+  readonly spineRejection?: string | null
 }
 
 /** Every snake piece traced end to end — the snake level's own "done". */
@@ -78,7 +80,12 @@ export function releaseOutcome(input: ReleaseInput): ReleaseOutcome {
     // (`spineScore`'s own definition), read from the latch instead of a
     // fresh walk of a buffer that may no longer hold every spine.
     const accuracy = Math.round((100 * state.filled.size) / cfg.count)
-    return { attempt: withPartsApproval({ ...evaluated, accuracy }, done), spineState: state, spineAccepted: accepted }
+    return {
+      attempt: withPartsApproval({ ...evaluated, accuracy }, done),
+      spineState: state,
+      spineAccepted: accepted,
+      spineRejection: accepted ? null : judgeSpineStroke(last, cfg, prev.filled).rejection,
+    }
   }
   if (input.snakes) return { attempt: withPartsApproval(evaluated, snakesComplete(input.snakes)) }
   // T45: one released stroke per segment, and every one but the last

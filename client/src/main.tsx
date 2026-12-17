@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import App from './App'
 import { installPaperButtons } from './puppet/PaperButton'
 import { consumeTeacherParam } from './canvas/teacherMode'
+import { startActivityLog } from './telemetry'
 
 const root = document.getElementById('root')
 if (!root) {
@@ -14,6 +15,9 @@ if (!root) {
 consumeTeacherParam()
 
 installPaperButtons(document)
+
+// After the teacher flag is settled: every event carries it. Best effort, never blocks the first render.
+startActivityLog()
 
 createRoot(root).render(
   <StrictMode>

@@ -40,6 +40,7 @@
 // (`kase`) for its options, its culprit and its hints, so the SAME component
 // renders every case without a special case anywhere in this file.
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { logEvent } from '../telemetry'
 import {
   CARRIER_LENS_ART,
   CLUE_ART,
@@ -1040,7 +1041,9 @@ export default function Deduction({ kase, solved, onSolved, onContinue, onExit }
         // T35: decided BEFORE the state update — the SAME `solvesCase` call
         // `onSolved` already gates on. `wrong` is deliberately NOT a failure
         // sound (`docs/01` principle 2, `audio/sfx.ts`'s own header).
-        if (solvesCase(state, animal, kase.culprit)) {
+        const correct = solvesCase(state, animal, kase.culprit)
+        logEvent('deduction-pick', { caseId: kase.id, picked: animal, correct })
+        if (correct) {
           onSolved()
           playSfx('right')
           setHolding(true)

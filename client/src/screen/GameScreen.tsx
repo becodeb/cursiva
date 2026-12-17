@@ -3,7 +3,8 @@
 // every attempt, and routes to the next level on approval. All navigation goes
 // through the pure `nextView` reducer so the flow is node-testable without a DOM
 // (same pattern as MainScreen's `nextWord`/`flowWord`).
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { logEvent, noteScreen } from '../telemetry'
 import { flushSync } from 'react-dom'
 import LevelMap from './LevelMap'
 import LevelPlay from './LevelPlay'
@@ -636,6 +637,24 @@ export default function GameScreen({ footer, initial, onExit }: GameScreenProps)
   // state too: nothing routes to it, and it is never a place to come back to.
   const [keepsakeLevelId, setKeepsakeLevelId] = useState<string | null>(null)
 
+  // The activity log and the teacher's comment button learn where the child is from here,
+  // once per real screen change (never per render, never per closing beat).
+  const loggedScreen = keepsakeLevelId
+    ? `notebook:${keepsakeLevelId}`
+    : state.view === 'play' && getLevel(state.levelId).notebook?.morph && !morphsSeen.includes(state.levelId)
+      ? `morph:${state.levelId}`
+      : screenTransitionKey(state)
+  useEffect(() => {
+    const [screen, id] = loggedScreen.split(':')
+    if (screen === 'deduce') noteScreen('deduction', { caseId: id })
+    else if (screen === 'play') noteScreen('level', { levelId: id })
+    else if (screen === 'notebook') noteScreen('notebook', { levelId: id })
+    else if (screen === 'morph') noteScreen('morph', { levelId: id })
+    else if (screen === 'intro') noteScreen('intro', { levelId: id })
+    else if (screen === 'close') noteScreen('closing', { levelId: id })
+    else noteScreen('level-map')
+  }, [loggedScreen])
+
   const goOnFrom = (levelId: string): void => {
     // `resolveNextAction` returns `NextAction` — `GameAction` widened
     // by the THREE outcomes `nextView` cannot express (design.md §6,
@@ -746,7 +765,9 @@ export default function GameScreen({ footer, initial, onExit }: GameScreenProps)
     // steps a real pass drives — persisting an attempt, then resolving where
     // it leads — instead of a dev-only button faking either one on its own.
     const handleAttempt = (attempt: LevelAttempt): void => {
-      store.save(state.levelId, applyAttempt(store.get(state.levelId), attempt))
+      const saved = applyAttempt(store.get(state.levelId), attempt)
+      if (attempt.approved) logEvent('level-complete', { levelId: state.levelId, approvals: saved.approvals, attempts: saved.attempts })
+      store.save(state.levelId, saved)
       setVersion((n) => n + 1)
     }
     const handleNext = (): void => {
@@ -797,6 +818,7 @@ export default function GameScreen({ footer, initial, onExit }: GameScreenProps)
           <button
             type="button"
             onClick={() => {
+              logEvent('skip', { levelId: state.levelId, reason: 'dev-skip' })
               handleAttempt(SKIP_ATTEMPT)
               handleNext()
             }}
@@ -882,7 +904,14 @@ export default function GameScreen({ footer, initial, onExit }: GameScreenProps)
          * completion.md` T21: "the dev skip button also passes the
          * deduction"), the same gate `LevelPlay`'s own skip button uses. */}
         {isDevMode() && (
-          <button type="button" onClick={handleSolved} style={DEV_SKIP_BUTTON}>
+          <button
+            type="button"
+            onClick={() => {
+              logEvent('skip', { caseId: kase.id, reason: 'dev-skip' })
+              handleSolved()
+            }}
+            style={DEV_SKIP_BUTTON}
+          >
             Saltar deducción (dev)
           </button>
         )}
