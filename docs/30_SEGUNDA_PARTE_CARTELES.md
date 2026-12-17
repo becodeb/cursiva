@@ -63,6 +63,46 @@ mantiene: el final llega recién después del último cartel.
 4. Actualizar los tests que fijan el recorrido (`journey.test.ts`,
    `sectors.test.ts`, `adventures.test.ts`).
 
-Pendiente para el tramo 1: el cartel del pato. Un lugar que cumple las
-reglas: debajo del pato, `{ x: 688, y: 206, w: 70, h: 38 }` (el delfín queda a
-la derecha, desde x = 801).
+El cartel del pato quedó debajo del pato, `{ x: 688, y: 206, w: 70, h: 38 }`
+(el delfín queda a la derecha, desde x = 801).
+
+## Tramo 1: la caja de letras (t, i, p) y el cartel del pato
+
+Hecho (tarea T2 de `odd/tasks/tramo-1-carteles.md`). Después de los carteles de
+la llama y el mono, Pulpito encuentra junto al estanque una caja con letras
+nuevas ("¡Mirá! Una caja con letras nuevas. ¿Las aprendemos?") y después se
+escribe el cartel del pato.
+
+- **Recorrido**: `tip-puente` y `cartel-pato` al final de `JOURNEY`; las dos
+  paradas son del estanque (`letters-tip`, `signs-pato`).
+- **Capítulo `letters-tip`** (`CHAPTER_LEVEL_IDS.tip`): puente de picos
+  (`tip-puente`, generador `peaks` de `levels/paths.ts`), te (calco, punteado,
+  copia, memoria), i como segunda letra (calco, copia, memoria), las palabras
+  `tu` y `ti`, pe (cuatro pasos) y `pan`, `tapa`, `pino`.
+- **Sesiones de cinco niveles o menos**: puente + te; i + `tu` + `ti`; pe; las
+  tres palabras. `te` y `pe` cortan con `sittingEnd` en su memoria; `ti` corta con
+  `sittingEnd` en la palabra (el recuerdo dice la palabra y que se vuelve al mapa).
+- **Cartel**: `cartel-pato` con la palabra `pato`, en `SIGNS`, `SIGN_LEVEL_IDS.pato`
+  y `SIGN_SPOTS.pato`.
+- **Página del día**: `zoo/dailyPage.ts` ya lee `LETTER_LEVELS` y `WORDS`, así que
+  toma t, i, p y las palabras nuevas sin cambios.
+
+### Letras con puntito o rayita (pen lift)
+
+La i y la t se escriben en dos trazos: el cuerpo y, al final, el puntito o la
+rayita. Lo mismo en las palabras: el trazo corrido y después cada rayita y cada
+puntito, en el orden de la palabra (`buildWord` devuelve `segments`).
+
+- El nivel tiene un camino por trazo (`paths`), `mustBeContinuous: false` y
+  `rules.strokeCount` con la cantidad de trazos: los levantados de dedo que el
+  dibujo pide son gratis, los demás restan fluidez.
+- En copia y memoria (`freehand`) se cuentan todos los trazos y la caja del
+  modelo es la de la letra entera; el puntito corto no se toma por un toque suelto.
+- La rayita y el puntito van al final: si se hacen antes del cuerpo, el orden falla.
+- Los trazos se remuestrean por separado (`letters/svgLetter.ts`): antes, el salto
+  entre el cuerpo y la rayita se dibujaba como una línea y tenía puntos de control
+  en el aire.
+- Tamaños: la t llega a 3/4 de un palo (zona `semialta`, línea 240); en la i solo
+  el cuerpo fija el tamaño (`FIT_ON_MAIN_SPAN_CHARS`), el puntito queda arriba.
+  El morph de letra usa solo el cuerpo.
+- Las imágenes de revisión salen con `node client/scripts/render-letters.mjs <carpeta>`.
