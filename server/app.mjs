@@ -4,6 +4,7 @@ import { accessSync, constants } from 'node:fs'
 import { createRateLimiter } from './rateLimit.mjs'
 import { KEY_PATTERN, ProgressStore, etagOf } from './progressStore.mjs'
 import { createStaticHandler } from './static.mjs'
+import { ActivityLog, MAX_LOG_BODY_BYTES, isDay, tokenMatches, validateEvents } from './activityLog.mjs'
 
 export const MAX_BODY_BYTES = 1_000_000
 
@@ -60,6 +61,8 @@ export async function createApp({
   // Generous on purpose: a whole classroom can sit behind one school address.
   readLimit = { windowMs: 60_000, max: 600 },
   writeLimit = { windowMs: 60_000, max: 120 },
+  logLimit = { windowMs: 60_000, max: 60 },
+  reviewToken = process.env.REVIEW_TOKEN,
   trustProxy = true,
 } = {}) {
   const store = new ProgressStore(dataDir, { maxKeys })
@@ -67,6 +70,43 @@ export async function createApp({
   const serveStatic = createStaticHandler(staticDir)
   const reads = createRateLimiter(readLimit)
   const writes = createRateLimiter(writeLimit)
+  const logWrites = createRateLimiter(logLimit)
+  const activity = new ActivityLog(dataDir)
+
+  async function logRoute(req, res, address) {
+    if (req.method === 'GET') {
+      // Reading is off (404) unless a review token is configured and presented.
+      const url = new URL(req.url ?? '/', 'http://localhost')
+      const header = /^Bearer (.+)$/.exec(String(req.headers.authorization ?? ''))
+      const given = header ? header[1] : url.searchParams.get('token')
+      if (!tokenMatches(reviewToken, given)) return sendJson(res, 404, { error: 'not_found' })
+      const day = url.searchParams.get('day')
+      if (!isDay(day)) return sendJson(res, 400, { error: 'invalid_day' })
+      const kind = url.searchParams.get('kind') || undefined
+      return sendJson(res, 200, { day, events: await activity.read(day, kind) })
+    }
+    if (req.method !== 'POST') return sendJson(res, 405, { error: 'method_not_allowed' }, { Allow: 'GET, POST' })
+    if (!logWrites.allow(address)) {
+      return sendJson(res, 429, { error: 'too_many_requests' }, { 'Retry-After': String(logWrites.retryAfterSeconds(address)) })
+    }
+    const body = await readBody(req, MAX_LOG_BODY_BYTES)
+    if (body === null) return sendJson(res, 413, { error: 'too_large' })
+    let parsed
+    try {
+      parsed = JSON.parse(body.toString('utf8'))
+    } catch {
+      return sendJson(res, 400, { error: 'invalid_json' })
+    }
+    const events = validateEvents(parsed)
+    if (!events) return sendJson(res, 400, { error: 'invalid_events' })
+    try {
+      await activity.append(events)
+    } catch (error) {
+      console.error('log write failed:', error)
+      return sendJson(res, 503, { error: 'log_unavailable' })
+    }
+    return sendJson(res, 200, { ok: true, stored: events.length })
+  }
 
   async function api(req, res, pathname) {
     const address = clientAddress(req, trustProxy)
@@ -78,6 +118,7 @@ export async function createApp({
       }
       return sendJson(res, 200, { status: 'ok' })
     }
+    if (pathname === '/api/log') return await logRoute(req, res, address)
     const match = /^\/api\/progress\/([^/]+)$/.exec(pathname)
     if (!match) return sendJson(res, 404, { error: 'not_found' })
     const key = match[1]
@@ -143,6 +184,7 @@ export async function createApp({
   server.on('close', () => {
     reads.close()
     writes.close()
+    logWrites.close()
   })
   return server
 }
