@@ -54,6 +54,23 @@ export function copyLayout(letterWidth: number): { width: number; modelDx: numbe
   return { width, modelDx, shiftX: Math.round(modelDx / 2) }
 }
 
+/** Letters written side by side on a calco and a punteado line, like a calligraphy notebook. */
+export const ROW_REPEAT = 3
+/** Paper between one slot's letter and the next one's, in sheet units. */
+const SLOT_GAP = 150
+const ROW_MARGIN = 90
+
+/** The page for a row of `ROW_REPEAT` slots, each wide enough for a letter of `letterWidth`. */
+export function rowLayout(letterWidth: number): { width: number; slotWidth: number } {
+  const slotWidth = Math.ceil(letterWidth + SLOT_GAP)
+  return { width: Math.max(640, slotWidth * ROW_REPEAT + ROW_MARGIN), slotWidth }
+}
+
+/** How far slot `index` (0-based) sits from the middle of the line. */
+export function slotShift(index: number, slotWidth: number): number {
+  return (index - (ROW_REPEAT - 1) / 2) * slotWidth
+}
+
 function letterView(char: string, shift = 0): LevelView {
   const { y, height, width } = bandFor([LETTER_REGISTRY[char].pathDefinition.d])
   return { width: copyLayout(width).width, y, height, shiftX: shift }
@@ -90,6 +107,7 @@ const LETTERS: readonly LetterRow[] = [
     char: 'u',
     description: 'Subo, bajo con una pancita, subo y bajo. ¡Mirá!',
     morph: morph('fish-puente', 'fish', 2 / 3, 'la u'),
+    sittingEnd: { named: 'la u', animal: ZOO_ANIMAL_ART.pez },
   },
   {
     char: 'o',
@@ -112,6 +130,7 @@ const LETTERS: readonly LetterRow[] = [
     char: 'e',
     description: 'Subo un poquito, doy una vuelta chiquita y bajo a la raya.',
     morph: morph('monkey-puente', 'monkeys', 1 / 3, 'la e'),
+    sittingEnd: { named: 'la e', animal: ZOO_ANIMAL_ART.mono },
   },
 ]
 
@@ -143,6 +162,9 @@ function letterLevels(row: LetterRow): LevelConfig[] {
     demo: true,
   }
   const view = letterView(char)
+  const strip = rowLayout(bandFor(paths).width)
+  // The first slot is the leftmost: the wrapper moves the guide along the line.
+  const rowView = { ...view, width: strip.width, shiftX: slotShift(0, strip.slotWidth) }
   const layout = copyLayout(bandFor(paths).width)
   const highExit = exitKindFor(char) === 'top'
   const [trace, dotted, copy, memory] = letterLevelIds(char)
@@ -153,10 +175,10 @@ function letterLevels(row: LetterRow): LevelConfig[] {
       title: `La ${char}`,
       hint: `${description} Ahora vos.`,
       rules: letterRules(LETTER_MIN_ACCURACY),
-      view,
+      view: rowView,
       guideBand: 'full',
       demoSeconds: 5,
-      notebook: { step: 'trace', text: char, morph: row.morph },
+      notebook: { step: 'trace', text: char, morph: row.morph, repeat: ROW_REPEAT, slotWidth: strip.slotWidth },
     },
     {
       ...base,
@@ -164,10 +186,10 @@ function letterLevels(row: LetterRow): LevelConfig[] {
       title: `La ${char} de puntitos`,
       hint: highExit ? `${STEP_HINT.dotted} Terminá arriba, en la rayita.` : STEP_HINT.dotted,
       rules: letterRules(LETTER_MIN_ACCURACY),
-      view,
+      view: rowView,
       guideBand: 'dotted',
       demoSeconds: 5,
-      notebook: { step: 'dotted', text: char },
+      notebook: { step: 'dotted', text: char, repeat: ROW_REPEAT, slotWidth: strip.slotWidth },
     },
     {
       ...base,
@@ -211,7 +233,11 @@ interface WordRow {
 /** Each built only from letters practised before it. Accents stay out: `buildWord`
  *  has no accent stroke, so `mamá` would be written wrong (`docs/25` §9). */
 export const WORDS: readonly WordRow[] = [
+  { id: 'palabra-un', word: 'un', animal: ZOO_ANIMAL_ART.pez },
+  { id: 'palabra-no', word: 'no', animal: ZOO_ANIMAL_ART.tortuga },
   { id: 'palabra-mano', word: 'mano', animal: ZOO_ANIMAL_ART.tortuga },
+  { id: 'palabra-la', word: 'la', animal: ZOO_ANIMAL_ART.mono },
+  { id: 'palabra-el', word: 'el', animal: ZOO_ANIMAL_ART.mono },
   { id: 'palabra-ola', word: 'ola', animal: ZOO_ANIMAL_ART.mono },
   { id: 'palabra-luna', word: 'luna', animal: ZOO_ANIMAL_ART.mono },
 ]
@@ -311,9 +337,9 @@ export const WORD_LEVELS: readonly LevelConfig[] = WORDS.map(wordLevel)
  *  both the sectors and the adventures read it and adventures imports sectors. */
 export const CHAPTER_LEVEL_IDS = {
   mn: ['duck-puente', ...letterLevelIds('m'), ...secondLetterIds('n')],
-  u: ['fish-puente', ...letterLevelIds('u')],
-  oa: ['turtle-puente', ...letterLevelIds('o'), ...secondLetterIds('a'), 'palabra-mano'],
-  le: ['monkey-puente', ...letterLevelIds('l'), ...secondLetterIds('e'), 'palabra-ola', 'palabra-luna'],
+  u: ['fish-puente', ...letterLevelIds('u'), 'palabra-un'],
+  oa: ['turtle-puente', ...letterLevelIds('o'), ...secondLetterIds('a'), 'palabra-no', 'palabra-mano'],
+  le: ['monkey-puente', ...letterLevelIds('l'), ...secondLetterIds('e'), 'palabra-la', 'palabra-el', 'palabra-ola', 'palabra-luna'],
 } as const
 
 /** A second letter's dotted step is left out of the story: the child already knows the

@@ -4,10 +4,11 @@
 import { describe, expect, it } from 'vitest'
 import { abruptTurnCount } from '../canvas/validation/fluency'
 import { evaluateLevel } from '../game/evaluateLevel'
+import { notebookHelpFor } from '../screen/notebookStep'
 import { EVENT_RATES, reportAt, wobblyFiveYearOldLine, zigzagLine } from '../testing/childStrokes'
 import { buildLevelTarget } from './buildLevel'
 import { DEGRADED_LEVEL_IDS, LEVELS, getLevel } from './catalog'
-import { BRIDGE_LEVELS, CHAPTER_LEVEL_IDS, LETTER_LEVELS, MODEL_GAP, RESTING_LEVEL_IDS, WORDS, WORD_LEVELS, copyLayout, letterLevelIds } from './notebookLevels'
+import { BRIDGE_LEVELS, CHAPTER_LEVEL_IDS, LETTER_LEVELS, MODEL_GAP, RESTING_LEVEL_IDS, WORDS, WORD_LEVELS, copyLayout, letterLevelIds, slotShift } from './notebookLevels'
 
 const ALL = [...BRIDGE_LEVELS, ...LETTER_LEVELS, ...WORD_LEVELS]
 
@@ -66,17 +67,60 @@ describe('the notebook levels', () => {
     expect(copyLayout(323).width).toBeLessThanOrEqual(806 * 1.05)
   })
 
-  it('keeps every step of a letter on one sheet size', () => {
+  it('keeps the steps of a letter that share a page on one sheet size', () => {
     for (const char of 'mnuoale') {
-      const widths = letterLevelIds(char).map((id) => getLevel(id).view?.width)
-      expect(new Set(widths).size, char).toBe(1)
+      const [trace, dotted, copy, memory] = letterLevelIds(char).map((id) => getLevel(id).view?.width)
+      // The two steps written as a row of three share the long line; copy and memory the single page.
+      expect(trace, char).toBe(dotted)
+      expect(copy, char).toBe(memory)
+      expect(trace, char).toBeGreaterThan(copy!)
     }
+  })
+
+  it('writes the calco and the punteado as a row of three, and nothing else', () => {
+    for (const level of LETTER_LEVELS) {
+      const step = level.notebook?.step
+      const row = step === 'trace' || step === 'dotted'
+      expect(level.notebook?.repeat, level.id).toBe(row ? 3 : undefined)
+      if (row) {
+        // Three slots side by side must fit the line: each slot is wider than its letter.
+        const slot = level.notebook!.slotWidth!
+        expect(slot * 3, level.id).toBeLessThanOrEqual(level.view!.width)
+      }
+    }
+    for (const level of WORD_LEVELS) expect(level.notebook?.repeat, level.id).toBeUndefined()
+  })
+
+  it('moves the guide one slot along the line, left to right, centred as a whole', () => {
+    expect(slotShift(0, 400)).toBe(-400)
+    expect(slotShift(1, 400)).toBe(0)
+    expect(slotShift(2, 400)).toBe(400)
+  })
+
+  it('puts two-letter words before the longer ones that use their letters', () => {
+    const order = [...CHAPTER_LEVEL_IDS.u, ...CHAPTER_LEVEL_IDS.oa, ...CHAPTER_LEVEL_IDS.le]
+    expect(order.indexOf('palabra-un')).toBe(CHAPTER_LEVEL_IDS.u.length - 1)
+    expect(CHAPTER_LEVEL_IDS.oa.indexOf('palabra-no')).toBe(CHAPTER_LEVEL_IDS.oa.indexOf('palabra-mano') - 1)
+    expect(CHAPTER_LEVEL_IDS.le.indexOf('palabra-la')).toBeLessThan(CHAPTER_LEVEL_IDS.le.indexOf('palabra-el'))
+    expect(CHAPTER_LEVEL_IDS.le.indexOf('palabra-el')).toBeLessThan(CHAPTER_LEVEL_IDS.le.indexOf('palabra-ola'))
+    for (const id of ['palabra-un', 'palabra-no', 'palabra-la', 'palabra-el']) {
+      expect(getLevel(id).notebook?.step, id).toBe('word')
+      expect(getLevel(id).letters, id).toHaveLength(2)
+    }
+  })
+
+  it('offers the same help in a word as in a letter: it hangs on the notebook, not on the step', () => {
+    for (const level of ALL.filter((l) => l.letters.length > 0)) expect(level.notebook, level.id).toBeDefined()
+    for (const level of WORD_LEVELS) expect(level.notebook?.step, level.id).toBe('word')
+    expect(notebookHelpFor(2)).toBe('show-again')
+    expect(notebookHelpFor(4)).toBe('offer-continue')
   })
 
   it('keeps letters large: x-height stays well over the corridor at the widest sheet', () => {
     for (const level of ALL) {
       const target = buildLevelTarget(level)
-      expect(target.viewBoxWidth, level.id).toBeLessThanOrEqual(1160)
+      // A row of three letters is three pages wide on purpose.
+      expect(target.viewBoxWidth, level.id).toBeLessThanOrEqual(level.notebook?.repeat ? 1560 : 1160)
       expect(target.corridorWidth, level.id).toBeGreaterThanOrEqual(46)
     }
   })
@@ -104,7 +148,8 @@ describe('the notebook levels', () => {
         const b = target.polyline[i]
         expect(Math.hypot(a.x - b.x, a.y - b.y), level.id).toBeLessThan(40)
       }
-      expect(abruptTurnCount(target.polyline), level.id).toBeGreaterThan(0)
+      // Two letters can join with no corner at all (`el`); the longer words always show one.
+      if (level.letters.length > 2) expect(abruptTurnCount(target.polyline), level.id).toBeGreaterThan(0)
     }
   })
 
@@ -155,14 +200,16 @@ describe('a chapter fits a sitting', () => {
     expect(getLevel('m-memoria').notebook?.sittingEnd?.named).toBe('la eme')
     expect(getLevel('o-memoria').notebook?.sittingEnd?.named).toBe('la o')
     expect(getLevel('l-memoria').notebook?.sittingEnd?.named).toBe('la ele')
-    expect(getLevel('u-memoria').notebook?.sittingEnd).toBeUndefined()
+    // u and e now end a sitting too: the two-letter words after them would make a sitting too long.
+    expect(getLevel('u-memoria').notebook?.sittingEnd?.named).toBe('la u')
+    expect(getLevel('e-memoria').notebook?.sittingEnd?.named).toBe('la e')
   })
 
   it('counts the levels the story now asks for', () => {
     expect(CHAPTER_LEVEL_IDS.mn).toHaveLength(8)
-    expect(CHAPTER_LEVEL_IDS.u).toHaveLength(5)
-    expect(CHAPTER_LEVEL_IDS.oa).toHaveLength(9)
-    expect(CHAPTER_LEVEL_IDS.le).toHaveLength(10)
+    expect(CHAPTER_LEVEL_IDS.u).toHaveLength(6)
+    expect(CHAPTER_LEVEL_IDS.oa).toHaveLength(10)
+    expect(CHAPTER_LEVEL_IDS.le).toHaveLength(12)
   })
 
   it('leaves out a dotted step only, and keeps those levels in the catalog', () => {
