@@ -6,10 +6,10 @@
 import { getLevel } from '../levels/catalog'
 import { DETECTIVE_TRAIL_IDS } from '../game/types'
 import {
-  CAT_FUR_SAMPLE_ART,
   CLUE_ART,
   SECTOR_ADVENTURE_ART,
   SIGN_ART,
+  ZOO_ANIMAL_ART,
   type ArtImage,
   type ClueKind,
   type ZooAnimalId,
@@ -361,18 +361,20 @@ export const DETECTIVE_CASES: readonly DetectiveCase[] = [
   {
     id: 'sheep',
     form: 'comparison',
-    question: '¿De quién es esta lana?',
+    question: '¿Quién dejó esta lana?',
     culprit: 'oveja',
     options: ['oveja', 'pato', 'gato'],
     ruledOutBy: {},
+    // The options are the animals themselves, in colour: the clue stays on the board and the
+    // child reasons from it ("wool comes from the sheep"), nothing to match by picture.
     optionArt: {
-      oveja: CLUE_ART.wool.art.earned,
-      pato: CLUE_ART.duckFeather.art.earned,
-      gato: CAT_FUR_SAMPLE_ART,
+      oveja: ZOO_ANIMAL_ART.oveja,
+      pato: ZOO_ANIMAL_ART.pato,
+      gato: ZOO_ANIMAL_ART.gato,
     },
     hint: {
-      pato: 'Mmm, eso es una pluma de pato, no lana. ¡Probá con otro!',
-      gato: 'Mmm, eso es pelo de gato, no lana. ¡Probá con otro!',
+      pato: 'Mmm, el pato tiene plumas, no lana. ¡Probá con otro!',
+      gato: 'Mmm, el gato tiene pelo finito, no lana. ¡Probá con otro!',
     },
     trailIds: ['sheep-lana'],
   },
@@ -385,18 +387,18 @@ export const DETECTIVE_CASES: readonly DetectiveCase[] = [
   {
     id: 'turtles',
     form: 'comparison',
-    question: '¿De quién es esta huella?',
+    question: '¿Quién dejó esta huella?',
     culprit: 'tortuga',
     options: ['tortuga', 'pato', 'gallina'],
     ruledOutBy: {},
     optionArt: {
-      tortuga: CLUE_ART.turtlePrint.art.earned,
-      pato: CLUE_ART.webfoot.art.earned,
-      gallina: CLUE_ART.footprint.art.earned,
+      tortuga: ZOO_ANIMAL_ART.tortuga,
+      pato: ZOO_ANIMAL_ART.pato,
+      gallina: ZOO_ANIMAL_ART.gallina,
     },
     hint: {
-      pato: 'Mmm, esa huella es del pato: dedos unidos. ¡Probá con otro!',
-      gallina: 'Mmm, esa huella es de la gallina: tres dedos finitos. ¡Probá con otro!',
+      pato: 'Mmm, el pato deja una huella con los dedos unidos. ¡Probá con otro!',
+      gallina: 'Mmm, la gallina deja una huella de tres dedos finitos. ¡Probá con otro!',
     },
     trailIds: ['turtle-huellas'],
   },

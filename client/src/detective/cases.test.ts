@@ -3,7 +3,7 @@
 // Shape"). Pure data assertions, no DOM — iterating `DETECTIVE_CASES` rather
 // than hand-picking one case, so a future third case is checked for free.
 import { describe, expect, it } from 'vitest'
-import { ANIMAL_SILHOUETTE_ART, CAT_FUR_SAMPLE_ART, CLUE_ART, SIGN_ART } from './assets'
+import { ANIMAL_SILHOUETTE_ART, CLUE_ART, SIGN_ART, ZOO_ANIMAL_ART } from './assets'
 import { deductionHint, initialDeductionState, pickAnimal, solvesCase } from '../screen/Deduction'
 import { getLevel } from '../levels/catalog'
 import {
@@ -303,41 +303,40 @@ describe('resolveMonkeysCase / resolveCase (the live framing Deduction.tsx actua
 const sheepCase = DETECTIVE_CASES.find((k) => k.id === 'sheep')!
 const turtlesCase = DETECTIVE_CASES.find((k) => k.id === 'turtles')!
 
-describe('the sheep case (T45): "¿De quién es esta lana?" — three samples to compare', () => {
-  it('compares the wool it collected with a duck feather and cat fur', () => {
-    expect(sheepCase.question).toBe('¿De quién es esta lana?')
+describe('the sheep case: "¿Quién dejó esta lana?" — the options are the animals', () => {
+  it('keeps the wool on the board and offers the sheep, the duck and the cat', () => {
+    expect(sheepCase.question).toBe('¿Quién dejó esta lana?')
     expect(sheepCase.form).toBe('comparison')
     expect(sheepCase.options).toEqual(['oveja', 'pato', 'gato'])
     expect(sheepCase.ruledOutBy).toEqual({})
     expect(clueKindsOf(sheepCase)).toEqual(['wool'])
-    expect(sheepCase.optionArt?.oveja).toBe(CLUE_ART.wool.art.earned)
-    expect(sheepCase.optionArt?.pato).toBe(CLUE_ART.duckFeather.art.earned)
-    expect(sheepCase.optionArt?.gato).toBe(CAT_FUR_SAMPLE_ART)
-    // The cat fur is a sample like the other two, not a silhouette of the cat:
-    // the child compares textures, so the options must be comparable.
-    expect(CAT_FUR_SAMPLE_ART.href).not.toBe(ANIMAL_SILHOUETTE_ART.gato?.href)
+    // Never a copy of the clue: the options are the animals' own pictures.
+    expect(sheepCase.optionArt?.oveja).toBe(ZOO_ANIMAL_ART.oveja)
+    expect(sheepCase.optionArt?.pato).toBe(ZOO_ANIMAL_ART.pato)
+    expect(sheepCase.optionArt?.gato).toBe(ZOO_ANIMAL_ART.gato)
     expect(new Set(sheepCase.options.map((id) => sheepCase.optionArt?.[id]?.href)).size).toBe(3)
+    expect(sheepCase.optionArt?.oveja?.href).not.toBe(CLUE_ART.wool.art.earned.href)
   })
 
-  it('says what each wrong sample is, in the existing style', () => {
+  it('each wrong animal gets a reason, not a verdict', () => {
     expect(sheepCase.hint).toEqual({
-      pato: 'Mmm, eso es una pluma de pato, no lana. ¡Probá con otro!',
-      gato: 'Mmm, eso es pelo de gato, no lana. ¡Probá con otro!',
+      pato: 'Mmm, el pato tiene plumas, no lana. ¡Probá con otro!',
+      gato: 'Mmm, el gato tiene pelo finito, no lana. ¡Probá con otro!',
     })
     // Not progress-dependent: the same lines with or without a rescued duck.
     expect(resolveCase(sheepCase, rescuedOnly([]))).toBe(sheepCase)
   })
 })
 
-describe('the turtles case (T45): "¿De quién es esta huella?" — three prints to compare', () => {
-  it('shows three prints, not silhouettes, and the culprit is the print the trail carries', () => {
-    expect(turtlesCase.question).toBe('¿De quién es esta huella?')
+describe('the turtles case: "¿Quién dejó esta huella?" — the options are the animals', () => {
+  it('offers the turtle, the duck and the hen as full pictures', () => {
+    expect(turtlesCase.question).toBe('¿Quién dejó esta huella?')
     expect(turtlesCase.form).toBe('comparison')
     expect(turtlesCase.options).toEqual(['tortuga', 'pato', 'gallina'])
     expect(clueKindsOf(turtlesCase)).toEqual(['turtlePrint'])
-    expect(turtlesCase.optionArt?.tortuga).toBe(CLUE_ART.turtlePrint.art.earned)
-    expect(turtlesCase.optionArt?.pato).toBe(CLUE_ART.webfoot.art.earned)
-    expect(turtlesCase.optionArt?.gallina).toBe(CLUE_ART.footprint.art.earned)
+    expect(turtlesCase.optionArt?.tortuga).toBe(ZOO_ANIMAL_ART.tortuga)
+    expect(turtlesCase.optionArt?.pato).toBe(ZOO_ANIMAL_ART.pato)
+    expect(turtlesCase.optionArt?.gallina).toBe(ZOO_ANIMAL_ART.gallina)
   })
 
   it('never shows the same picture twice in the lineup', () => {
@@ -381,7 +380,7 @@ describe('every case on the journey can be solved', () => {
   })
 
   it('opens with the case\'s own question, or the generic one', () => {
-    expect(deductionHint(sheepCase, initialDeductionState())).toBe('¿De quién es esta lana?')
+    expect(deductionHint(sheepCase, initialDeductionState())).toBe('¿Quién dejó esta lana?')
     expect(deductionHint(DETECTIVE_CASES[0], initialDeductionState())).toBe('¿Quién dejó todo esto?')
   })
 })

@@ -89,23 +89,9 @@ describe('deductionLayout — every case, every viewport', () => {
       })
 
       if (kase.form === 'comparison') {
-        it(`${label}: the sample sits next to its candidates with an "=" between, at their size`, () => {
-          expect(layout.relation).not.toBeNull()
-          const rel = layout.relation!
-          const cardsBox = layout.cards.reduce((a, c) => ({
-            x: Math.min(a.x, c.x),
-            y: Math.min(a.y, c.y),
-            w: Math.max(right(a), right(c)) - Math.min(a.x, c.x),
-            h: Math.max(bottom(a), bottom(c)) - Math.min(a.y, c.y),
-          }))
-          if (layout.arrangement === 'side') {
-            expect(rel.x).toBeGreaterThanOrEqual(right(layout.board))
-            expect(right(rel)).toBeLessThanOrEqual(cardsBox.x)
-          } else {
-            expect(rel.y).toBeGreaterThanOrEqual(bottom(layout.board))
-            expect(bottom(rel)).toBeLessThanOrEqual(layout.prompt.y)
-          }
-          // The sample's art (80% of its photo) within 25% of a candidate's.
+        it(`${label}: the clue sits next to its candidates, at their size, with no "=" badge`, () => {
+          expect(layout.relation).toBeNull()
+          // The clue's art (80% of its photo) within 25% of a candidate's.
           const sampleArt = layout.clueSize * 0.8
           expect(Math.abs(sampleArt - layout.picture) / layout.picture).toBeLessThanOrEqual(0.25)
         })

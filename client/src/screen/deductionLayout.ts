@@ -20,8 +20,6 @@
 //    "photos" on a kraft-paper board with Pulpito's lens on its top edge.
 //  - The choice group: a prompt pill ("Tocá quién fue", with a pointing
 //    hand) above the option cards.
-//  - For a `comparison` case only, an "=" badge between the sample on the
-//    board and the candidates, so the screen reads "this = which of these?".
 //
 // `deductionLayout` tries two arrangements (board ABOVE the choices, or
 // board BESIDE them), each at a sweep of split positions and in each free
@@ -386,7 +384,7 @@ export function deductionLayout(input: DeductionLayoutInput): DeductionLayout {
   const { viewport: vp, pulpito } = input
   const m = deductionMetrics(vp)
   const comparison = input.form === 'comparison'
-  const between = comparison ? m.relation + 2 * m.gap : m.gap
+  const between = m.gap
   const left = m.margin
   const right = vp.w - m.margin
   const bottom = vp.h - m.margin
@@ -531,14 +529,8 @@ function buildLayout(c: Candidate, input: DeductionLayoutInput, m: DeductionMetr
     groupX + groupW / 2,
     groupY + m.promptHeight + m.promptGap,
   )
-  let relation: Rect | null = null
-  if (input.form === 'comparison') {
-    const r = m.relation
-    relation =
-      c.arrangement === 'side'
-        ? { x: boardX + boardW + (between - r) / 2, y: boardY + padTop + (boardH - padTop - m.boardPad) / 2 - r / 2, w: r, h: r }
-        : { x: groupX + groupW / 2 - r / 2, y: boardY + boardH + (between - r) / 2, w: r, h: r }
-  }
+  // No "=" badge any more: a comparison's candidates are animals, not copies of the clue.
+  const relation: Rect | null = null
   return {
     arrangement: c.arrangement,
     metrics: m,
