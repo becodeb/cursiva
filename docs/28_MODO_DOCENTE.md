@@ -21,3 +21,5 @@ todo funciona como siempre, sin marca.
 
 La marca vive en el navegador de ese dispositivo: no se comparte y no viaja con el progreso.
 Los flags `?debug=...` de capturas no cambian.
+
+En este modo también aparece el botón de comentarios; el registro de actividad y cómo leerlo están en `docs/29_REGISTRO_Y_COMENTARIOS.md`.

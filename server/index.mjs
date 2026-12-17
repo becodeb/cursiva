@@ -3,6 +3,7 @@
 //   DATA_DIR    where snapshots live (default /data, a compose volume)
 //   STATIC_DIR  the built client (default ../client/dist)
 //   MAX_KEYS    most keys stored (default 20000)
+//   REVIEW_TOKEN  enables GET /api/log (Bearer token); unset means the log cannot be read over HTTP
 //   TRUST_PROXY set to 0 when no reverse proxy sits in front
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'

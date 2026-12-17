@@ -77,12 +77,12 @@ weight for children of 1st and 2nd grade:
 
 ## Tasks
 
-- [ ] T1: Activity log. Client logger with an offline queue; server `POST /api/log` (JSONL per day, own rate
+- [x] T1: Activity log (done: ef6f78c server, 05abfd9 client; docs/29_REGISTRO_Y_COMENTARIOS.md; reads need `REVIEW_TOKEN`). Client logger with an offline queue; server `POST /api/log` (JSONL per day, own rate
   limit and size cap) and `GET /api/log` behind `REVIEW_TOKEN`. Events: session start, screen and level
   start, every attempt with the outcome, the failed pillar, scores, duration and a downsampled stroke, resets
   by obstacles or leaving the path, help shown, skips, deduction picks, map taps. Route: delegated (writer
   trigger, server and client).
-- [ ] T2: Comment button in teacher mode on every screen, sent with the current screen, level and last
+- [x] T2: Comment button (done: 8f191d2; button bottom-right, teacher flag only, event kind `comment`). Comment button in teacher mode on every screen, sent with the current screen, level and last
   attempts; stored with the log. Route: delegated, same writer.
 - [ ] T3: Linear map: only the next stop answers; other taps make Pulpito point to it. Route: delegated.
 - [ ] T4: Quick fixes: comparison deductions ask "who left this?"; light levels finish when everything is found;

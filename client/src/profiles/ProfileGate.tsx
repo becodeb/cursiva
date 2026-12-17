@@ -1,7 +1,8 @@
 // Wraps the game: nobody plays before a profile is chosen. The picker shows at
 // every app open (a shared tablet cannot assume the same child), which also makes
 // it the one-tap "continue" button of a child who has played before.
-import { Fragment, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
+import { noteScreen } from '../telemetry'
 import { setActiveProfile, getActiveProfile } from './active'
 import { GrownUpArea, GrownUpCorner } from './GrownUp'
 import type { PictureKey } from './pictureKey'
@@ -50,6 +51,10 @@ export default function ProfileGate({ children, onEnter, onKey, storage, rng = M
   })
   const [screen, setScreen] = useState<Screen>({ at: 'pick' })
   const [grownUp, setGrownUp] = useState(false)
+  // The game's own screens report themselves; the picker and its sub-screens do it here.
+  useEffect(() => {
+    if (screen.at !== 'play') noteScreen(`profiles-${screen.at}`)
+  }, [screen.at])
 
   const enter = (profile: Profile) => {
     setActiveProfile(profile, raw)

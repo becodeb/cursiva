@@ -170,6 +170,71 @@ describe('/api/progress/:key', () => {
   })
 })
 
+describe('/api/log', () => {
+  const post = (body, url = base, headers = {}) =>
+    fetch(`${url}/api/log`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) })
+  const today = () => new Date().toISOString().slice(0, 10)
+
+  it('appends one JSON line per event, with receivedAt, under log/<day>.jsonl', async () => {
+    const res = await post({ events: [{ kind: 'session-start', at: 'x' }, { kind: 'comment', text: 'hola' }] })
+    assert.equal(res.status, 200)
+    assert.deepEqual(await res.json(), { ok: true, stored: 2 })
+    const files = await readdir(join(dataDir, 'log'))
+    assert.ok(files.some((f) => /^\d{4}-\d{2}-\d{2}\.jsonl$/.test(f)), files.join())
+  })
+  it('rejects bad shapes and bad JSON without crashing', async () => {
+    for (const body of ['{nope', '[]', '{"events":"x"}', '{"events":[]}', '{"events":[1]}', '{"events":[{"kind":"BAD KIND"}]}', '{"events":[{}]}']) {
+      assert.equal((await post(body)).status, 400, body)
+    }
+    const many = { events: Array.from({ length: 501 }, () => ({ kind: 'screen' })) }
+    assert.equal((await post(many)).status, 400)
+    assert.equal((await fetch(base + '/api/health')).status, 200)
+  })
+  it('limits the body to 256 KB', async () => {
+    const res = await post({ events: [{ kind: 'screen', blob: 'x'.repeat(300_000) }] }).catch(() => ({ status: 413 }))
+    assert.equal(res.status, 413)
+  })
+  it('cannot be read without REVIEW_TOKEN configured', async () => {
+    assert.equal((await fetch(`${base}/api/log?day=${today()}`)).status, 404)
+    assert.equal((await fetch(`${base}/api/log?day=${today()}&token=`)).status, 404)
+  })
+  it('serves the lines only with the right token, filtered by kind', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'cursiva-log-'))
+    const app = await createApp({ staticDir, dataDir: dir, reviewToken: 's3cret' })
+    await new Promise((resolve) => app.listen(0, '127.0.0.1', resolve))
+    const url = `http://127.0.0.1:${app.address().port}`
+    await post({ events: [{ kind: 'screen', name: 'map' }, { kind: 'comment', text: 'se traba' }] }, url)
+    const q = `${url}/api/log?day=${today()}`
+    assert.equal((await fetch(q)).status, 404)
+    assert.equal((await fetch(q, { headers: { authorization: 'Bearer nope' } })).status, 404)
+    const all = await (await fetch(q, { headers: { authorization: 'Bearer s3cret' } })).json()
+    assert.equal(all.events.length, 2)
+    assert.ok(all.events.every((e) => typeof e.receivedAt === 'string'))
+    const comments = await (await fetch(`${q}&kind=comment&token=s3cret`)).json()
+    assert.deepEqual(comments.events.map((e) => e.text), ['se traba'])
+    assert.equal((await fetch(`${url}/api/log?day=nope`, { headers: { authorization: 'Bearer s3cret' } })).status, 400)
+    const empty = await (await fetch(`${url}/api/log?day=2000-01-01`, { headers: { authorization: 'Bearer s3cret' } })).json()
+    assert.deepEqual(empty.events, [])
+    await new Promise((resolve) => app.close(resolve))
+    await rm(dir, { recursive: true, force: true })
+  })
+  it('has its own rate-limit bucket, separate from progress writes', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'cursiva-logrl-'))
+    const app = await createApp({ staticDir, dataDir: dir, logLimit: { windowMs: 60_000, max: 2 } })
+    await new Promise((resolve) => app.listen(0, '127.0.0.1', resolve))
+    const url = `http://127.0.0.1:${app.address().port}`
+    const statuses = []
+    for (let i = 0; i < 3; i++) statuses.push((await post({ events: [{ kind: 'screen' }] }, url)).status)
+    assert.deepEqual(statuses, [200, 200, 429])
+    assert.equal((await fetch(`${url}/api/progress/00000`, { method: 'PUT', body: '{"v":1}' })).status, 201)
+    await new Promise((resolve) => app.close(resolve))
+    await rm(dir, { recursive: true, force: true })
+  })
+  it('refuses other methods', async () => {
+    assert.equal((await fetch(`${base}/api/log`, { method: 'DELETE' })).status, 405)
+  })
+})
+
 describe('limits', () => {
   it('rate-limits writes per address and says when to retry', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'cursiva-rl-'))

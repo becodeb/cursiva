@@ -125,6 +125,7 @@ import type { TraceTorch } from '../canvas/TorchLayer'
 import { directionArrowOf } from './directionArrow'
 import { goalMarkerOf } from './goalMarker'
 import type { GuideBand, LevelConfig, LevelTarget, RevealConfig } from '../levels/types'
+import { logAttempt, logEvent } from '../telemetry'
 import { luma } from '../detective/palette'
 import { isCaseTrail, inDetectiveWorld } from '../levels/world'
 import type { LevelAttempt, LevelRecord } from '../game/types'
@@ -3413,6 +3414,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         // Rising edge only: at 30 Hz, pulsing on the LEVEL would buzz thirty
         // times a second for as long as the child stayed out (see `haptics.ts`).
         if (feedback.haptics) pulseOnLeaving(offPathRef.current, out)
+        if (out) logEvent('reset', { levelId: level.id, reason: 'off-path' })
         offPathRef.current = out
         setOffPath(out)
       }
@@ -3505,6 +3507,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
             setAttempt(result)
             setPhase('result')
             playApprovalTone() // best-effort, approval only
+            logAttempt({ levelId: level.id, attempt: result, strokes: [points], viewBox: { width: target.viewBoxWidth, height: 600 } })
             onAttempt(result)
           }
         }
@@ -3558,7 +3561,10 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         const hazardHit = hazardResets && hitObstacle(head, obstaclesRef.current, target, now) >= 0
         const next = contactTick(contactRef.current, contactThisSample(resetOnContact, out, hazardHit))
         contactRef.current = next
-        if (next.reset) restartRun()
+        if (next.reset) {
+          logEvent('reset', { levelId: level.id, reason: hazardHit ? 'obstacle' : 'reset-on-contact' })
+          restartRun()
+        }
       }
     },
     [
@@ -3740,7 +3746,16 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       // the SAME attempt (this file's own comment above on why `onAttempt`
       // itself must not fire twice applies just as much to the duration it
       // carries).
-      onAttempt({ ...result, durationMs: takeAttemptDurationMs() })
+      const finished = { ...result, durationMs: takeAttemptDurationMs() }
+      logAttempt({
+        levelId: level.id,
+        attempt: finished,
+        strokes: snapshot,
+        viewBox: { width: target.viewBoxWidth, height: 600 },
+        spineRejection: outcome.spineRejection,
+        pointerType,
+      })
+      onAttempt(finished)
     },
     [
       target,
@@ -4581,6 +4596,15 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   const notebookBodyRef = useRef<HTMLSpanElement | null>(null)
   const [notebookFails, setNotebookFails] = useState(0)
   const notebookHelp = notebookHelpFor(notebookFails)
+  // One entry per level the child opens (the screen is keyed by level, so this runs on mount).
+  useEffect(() => {
+    logEvent('level-start', { levelId: level.id, guide: guideLevelFor(record, level), letter: !!level.notebook })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on arrival
+  }, [])
+  useEffect(() => {
+    if (notebookHelp !== 'none') logEvent('help-shown', { levelId: level.id, help: notebookHelp, fails: notebookFails })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the kind of help changes
+  }, [notebookHelp])
   const replayDemoRef = useRef(replayDemo)
   replayDemoRef.current = replayDemo
   const lastReactedAttemptRef = useRef<LevelAttempt | null>(null)
@@ -4636,6 +4660,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   const forgiveAndGoOn = (): void => {
     playSfx('tap')
     if (level.keepWriting && strokes.length > 0) recordWriting(level.keepWriting, strokes)
+    logEvent('skip', { levelId: level.id, reason: 'help-continue', fails: notebookFails })
     if (attempt) onAttempt({ ...attempt, approved: true, failedPillar: null })
     onNext()
   }
