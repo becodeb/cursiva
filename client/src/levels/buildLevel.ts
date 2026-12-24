@@ -129,7 +129,7 @@ export const MIN_VIEWBOX_WIDTH = 1000
 /**
  * Blank paper kept on each side of the level's bounding box. 80 units clears
  * the r=22 start marker with room to spare, so the one instruction a
- * guide-less level gives ("empezá desde el punto verde") is never half cut off
+ * guide-less level gives ("empezá desde la patita naranja") is never half cut off
  * by the edge of the sheet.
  */
 const VIEWBOX_MARGIN = 80

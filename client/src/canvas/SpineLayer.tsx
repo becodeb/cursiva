@@ -52,6 +52,8 @@
 // shape and starting to draw the new one — no morph animation, no new art,
 // just a `.cv-spine-spike` pop-in (`LAYOUT_CSS`) on the fresh shape.
 import type { ReactNode } from 'react'
+import { ell } from '../puppet/geometry'
+import { PAPER_SHADOW_FILL } from '../puppet/rig'
 import { clampArtBox, type ArtBox } from './placeArt'
 import { inkPath, traceInk } from './ink'
 import type { TraceSpines } from './TraceCanvas'
@@ -104,6 +106,12 @@ export function SpineLayer({ spines, sheetBounds, drawArt }: SpineLayerProps) {
           strokeLinejoin="round"
           className="cv-spine-fading"
         />
+      ))}
+      {spines.marks.map((mark, idx) => (
+        <g key={`spine-paper-${idx}`}>
+          <path d={ell(mark.x + 2, mark.y + 4, spines.markRadius + 4, spines.markRadius + 4)} fill={PAPER_SHADOW_FILL} />
+          <path d={ell(mark.x, mark.y, spines.markRadius + 4, spines.markRadius + 4)} fill="#fff4d8" />
+        </g>
       ))}
       {spines.marks.map((mark, idx) => (
         <circle

@@ -138,7 +138,7 @@ describe('standingHintFor — the line must describe what is ON SCREEN', () => {
 
   it('names BOTH ends wherever both are drawn', () => {
     for (const band of ['full', 'dotted', 'minimal'] as const) {
-      expect(standingHintFor(path, band, false)).toBe('Del punto verde hasta la meta')
+      expect(standingHintFor(path, band, false)).toBe('De la patita naranja a la meta')
     }
   })
 

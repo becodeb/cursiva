@@ -242,7 +242,7 @@ describe('LevelPlay chrome branch (design.md Orchestrator Correction C1)', () =>
     // No rotate prompt (also text, also suppressed).
     expect(html).not.toContain('Girá el dispositivo')
     // No coach/pillar copy — the whole result section is gone.
-    expect(html).not.toContain('Del punto verde hasta la meta')
+    expect(html).not.toContain('De la patita naranja a la meta')
     expect(html).not.toContain('Precisión')
     expect(html).not.toContain('Sentido')
     expect(html).not.toContain('Fluidez')

@@ -32,12 +32,12 @@ const MORPH_CSS = `
 .cv-morph { position: relative; height: 100dvh; width: 100vw; overflow: hidden; }
 .cv-morph-stage { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: none; background: none; cursor: pointer; display: block; }
 .cv-morph-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
-.cv-morph-octopus { position: absolute; left: 3%; bottom: 2%; height: 34dvh; aspect-ratio: 1 / 1; pointer-events: none; }
+.cv-morph-octopus { position: absolute; right: 3.5%; bottom: 2%; height: 34dvh; aspect-ratio: 1 / 1; pointer-events: none; }
 .cv-morph-octopus > * { display: block; width: 100%; height: 100%; }
 `
 
 const INK_WIDTH = 13
-const INK = '#2a3442'
+const INK = '#22303a'
 
 /** The line that turns: the child's on the bridge, or their family's closing line,
  *  or, with no line at all (a deep link, old progress), the family's stroke. */

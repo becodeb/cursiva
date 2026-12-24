@@ -35,9 +35,15 @@ Público: **chicos de 5 a 7 años que todavía no leen.** Nada de texto solo; to
   (`WOOD_BOARD`, `WOOD_EDGE` en `puppet/rig.ts`): la barra de avance, el estante de tarjetas
   de los chicos, el ropero. Un lugar vacío es un hueco en la madera; cuando el chico lo gana
   aparece una tarjeta de papel levantada (`detective/PaperSocket.tsx`).
-- **Las marcas del camino también son papel** (`canvas/routeMarkers.tsx`): el punto verde
-  donde se empieza, la flecha y el rombo de la meta, planos y con su sombra. El punto sigue
-  siendo verde porque la voz lo nombra. La forma distingue inicio de meta, no solo el color.
+- **Las marcas del camino también son papel** (`canvas/routeMarkers.tsx`): se empieza en la
+  huella naranja (la voz la llama "la patita naranja"), una flecha del mismo naranja dice
+  para dónde y una bandera verde está clavada en la meta. Son iguales en todos los niveles.
+  La forma distingue inicio de meta, no solo el color.
+- **El cuaderno es un objeto** (`screen/NotebookPaper.tsx`): tapa verde, argollas, hojas
+  debajo y el renglón como una banda de papel. La letra guía es una tira crema con el
+  recorrido en marrón claro.
+- **Lo que se limpia tiene cosas encima** (`canvas/CoverPieces.tsx`): dunas, charcos, hojas
+  y espuma recortadas. Cada pieza se va entera en cuanto se limpia una parte de su lugar.
 - **Ninguna pantalla es un fondo liso.** Las que son solo interfaz tienen su lugar
   (`puppet/scene/rooms.ts`): la entrada del zoológico detrás de los perfiles y el vestidor
   detrás del ropero.

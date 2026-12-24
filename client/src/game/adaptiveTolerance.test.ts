@@ -165,7 +165,7 @@ describe('coachMessage', () => {
 
   it('names the gesture for an inverted turn', () => {
     expect(coachMessage(attempt({ approved: false, wrongDirection: true, failedPillar: 'direction' }))).toBe(
-      'Probá al revés: seguí la flecha desde el punto verde.',
+      'Probá al revés: seguí la flecha desde la patita naranja.',
     )
   })
 
@@ -190,7 +190,7 @@ describe('coachMessage', () => {
   it('asks to walk the whole path when checkpoints were missed', () => {
     expect(
       coachMessage(attempt({ approved: false, failedPillar: 'direction', directionOk: false })),
-    ).toBe('Recorré todo el camino, desde el punto verde hasta el final.')
+    ).toBe('Recorré todo el camino, desde la patita naranja hasta el final.')
   })
 
   it('surfaces an inverted turn even on a level that did not fail for it', () => {
@@ -199,7 +199,7 @@ describe('coachMessage', () => {
     const message = coachMessage(
       attempt({ approved: false, wrongDirection: true, failedPillar: 'fluency' }),
     )
-    expect(message).toBe('Probá al revés: seguí la flecha desde el punto verde.')
+    expect(message).toBe('Probá al revés: seguí la flecha desde la patita naranja.')
   })
 
   it('never names the failure — no "mal", no "error", no "incorrecto"', () => {

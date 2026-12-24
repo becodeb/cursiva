@@ -1,3 +1,4 @@
+import { GOAL_HEIGHT } from './routeMarkers'
 // TraceCanvas SSR tests (trace-canvas "Multi-Step Demo Rendering"): the demo
 // prop accepts a single DrawDemo or an array; every entry renders as its own
 // animated motion.path with its own d/delay/duration — and the single-object
@@ -466,7 +467,7 @@ describe('TraceCanvas surface prop (docs/01 principle 1: no meaningless pauta)',
       />,
     )
     expect(html).toContain('M 100 300 L 900 300')
-    expect(html).toContain('#3f9e5f') // start marker
+    expect(html).toContain('#ef6c35') // start marker
     expect(html).not.toContain('<line')
   })
 
@@ -606,38 +607,31 @@ describe('TraceCanvas goal marker (docs/03 §7: where the route ends)', () => {
   const marker = { x: 400, y: 300 }
 
   it('renders nothing without the prop', () => {
-    expect(renderToString(<TraceCanvas />)).not.toContain('#b85c3a')
+    expect(renderToString(<TraceCanvas />)).not.toContain('data-goal-flag')
   })
 
   it('is a different SHAPE from the start dot, not just a different colour', () => {
     // A colour-blind child must still tell them apart; tracing the level
     // backwards would fail the direction pillar for a reason that is ours.
     const html = renderToString(<TraceCanvas endMarker={marker} startMarker={{ x: 90, y: 300 }} />)
-    expect(html).toContain('<circle') // the start dot is a disc
-    expect(html).toContain('<polygon') // the goal is a diamond
-    expect(html).toContain('#b85c3a')
-    expect(html).toContain('#3f9e5f')
-  })
-
-  it('is HOLLOW, so an overlap nests instead of hiding the start dot', () => {
-    const html = renderToString(<TraceCanvas endMarker={marker} />)
-    const goal = html.slice(html.indexOf('#b85c3a') - 200, html.indexOf('#b85c3a') + 200)
-    expect(goal).toContain('fill="none"')
+    expect(html).toContain('data-start-stamp') // the start is a round paw sticker
+    expect(html).toContain('data-goal-flag') // the goal is a flag on a pole
+    expect(html).toContain('#3e9a7f')
+    expect(html).toContain('#ef6c35')
   })
 
   it('sits exactly on the given point', () => {
     expect(renderToString(<TraceCanvas endMarker={marker} />)).toContain('translate(400 300)')
   })
 
-  it('draws BEFORE the start marker, so green always wins the centre', () => {
+  it('draws BEFORE the start marker, so the paw always wins the centre', () => {
     const html = renderToString(<TraceCanvas endMarker={marker} startMarker={{ x: 400, y: 300 }} />)
-    expect(html.indexOf('#b85c3a')).toBeLessThan(html.indexOf('#3f9e5f'))
+    expect(html.indexOf('data-goal-flag')).toBeLessThan(html.indexOf('data-start-stamp'))
   })
 
-  it('is wide enough to nest around the r=22 start dot', () => {
-    const html = renderToString(<TraceCanvas endMarker={marker} />)
-    const points = [...html.matchAll(/points="0,-(\d+)/g)].map((m) => Number(m[1]))
-    expect(Math.max(...points)).toBeGreaterThan(22)
+  it('stands above its point, so a route that ends where it began still shows both', () => {
+    // The paw sticker reaches about 32 units from the same point.
+    expect(GOAL_HEIGHT).toBeGreaterThan(32 * 2)
   })
 })
 
@@ -685,8 +679,8 @@ describe('TraceCanvas hazards (docs/08: obstáculos con tiempo)', () => {
     )
     // Three different colours for three different meanings.
     expect(html).toContain('#7e6a9e') // hazard
-    expect(html).toContain('#3f9e5f') // start
-    expect(html).toContain('#b85c3a') // goal
+    expect(html).toContain('#ef6c35') // start
+    expect(html).toContain('#3e9a7f') // goal
   })
 
   it('is placed at t=0 in the markup, so the first paint already shows it on the route', () => {
@@ -936,9 +930,11 @@ describe('TraceCanvas carrierArt override (design.md "carrierArt override stays"
 })
 
 describe('TraceCanvas inkOnly (detective-mode: the world is ink, colour means earned)', () => {
-  const shipped = { goal: '#b85c3a', hazard: '#7e6a9e', start: '#3f9e5f' }
+  // The route's own marks are the same paper pieces in every world; everything else goes ink.
+  const marks = { goal: '#3e9a7f', start: '#ef6c35' }
+  const shipped = { hazard: '#7e6a9e' }
 
-  it('renders none of the shipped marker colours when inkOnly is set', () => {
+  it('keeps the start and goal marks in colour, and nothing else, when inkOnly is set', () => {
     const html = renderToString(
       <TraceCanvas
         inkOnly
@@ -951,6 +947,7 @@ describe('TraceCanvas inkOnly (detective-mode: the world is ink, colour means ea
     for (const [name, hex] of Object.entries(shipped)) {
       expect(html, `inkOnly still rendered the shipped ${name} colour`).not.toContain(hex)
     }
+    for (const hex of Object.values(marks)) expect(html).toContain(hex)
   })
 
   it('still renders them without inkOnly, so the assertion above can fail', () => {
@@ -1320,8 +1317,8 @@ describe('TraceCanvas vertexArt (design.md §3.3: static art standing at the rou
 describe('luma law falsifiability rows (design.md §2.1 — must go RED)', () => {
   const MIN_CONTRAST = 55 // docs/09:158
   const MUD_INK = '#8a6a4a' // screen/LevelPlay.tsx, module-private
-  const GOAL_COLOR = '#b85c3a' // canvas/TraceCanvas.tsx, module-private
-  const START_GREEN = '#3f9e5f' // start dot / direction arrow
+  const GOAL_COLOR = '#3e9a7f' // canvas/TraceCanvas.tsx, module-private
+  const START_GREEN = '#ef6c35' // start dot / direction arrow
 
   it('MUD_INK fails the luma law against CHANNEL_STONE (gap 12)', () => {
     expect(Math.abs(luma(MUD_INK) - luma(CHANNEL_STONE))).toBeLessThan(MIN_CONTRAST)
@@ -1352,14 +1349,13 @@ describe('TraceCanvas startArt / endArt (registry art standing at the ends of th
     expect(html).toContain(`href="${OCTOPUS.href}"`)
     // With a character standing on the spot, a dot underneath it is a second
     // thing saying the same thing.
-    expect(html).not.toContain('#3f9e5f')
+    expect(html).not.toContain('#ef6c35')
   })
 
-  it('REPLACES the two goal diamonds rather than joining them', () => {
+  it('REPLACES the goal flag rather than joining them', () => {
     const html = renderToString(<TraceCanvas endMarker={end} endArt={LAMP_OFF} />)
     expect(html).toContain(`href="${LAMP_OFF.href}"`)
-    expect(html).not.toContain('#b85c3a')
-    expect(html).not.toContain('<polygon')
+    expect(html).not.toContain('data-goal-flag')
   })
 
   it('stands the art on its FEET at the point, not centred on it', () => {
@@ -1439,11 +1435,10 @@ describe('TraceCanvas startArt / endArt (registry art standing at the ends of th
     expect(y).toBe(200) // feet at 240 would have put the top at 180, above the band
   })
 
-  it('keeps the shipped dot and diamonds for every caller that passes no art', () => {
+  it('keeps the paw and the flag for every caller that passes no art', () => {
     const html = renderToString(<TraceCanvas startMarker={start} endMarker={end} />)
-    expect(html).toContain('#3f9e5f')
-    expect(html).toContain('#b85c3a')
-    expect(html).toContain('<polygon')
+    expect(html).toContain('#ef6c35')
+    expect(html).toContain('data-goal-flag')
   })
 
   it('has no effect without its marker — the art marks a point, it does not invent one', () => {
@@ -1485,13 +1480,12 @@ describe('TraceCanvas inkColor / inkDimColor (the child\'s line is MUD on a trai
     expect(html).not.toContain('#1e293b')
   })
 
-  it('leaves the CARRIER in ink while the trace becomes mud — the world is ink, only the line the child leaves is not', () => {
-    // The reason this is a prop and not a change to INK_COLOR itself.
+  it('turns only the trace to mud: the start keeps its own paper colours', () => {
     const html = renderToString(
       <TraceCanvas completedStrokes={strokes} inkColor="#8a6a4a" inkOnly startMarker={{ x: 10, y: 10 }} />,
     )
     expect(html).toContain('#8a6a4a') // the trace
-    expect(html).toContain('#1e293b') // the silhouetted marker, still ink
+    expect(html).toContain('#ef6c35') // the paw sticker
   })
 
   it('dims the LIVE ink to inkDimColor off-path, never to an error colour', () => {
@@ -2310,12 +2304,12 @@ describe('TraceCanvas startDotBesideArt', () => {
   const art = { href: '/art/x.png', w: 100, h: 100, size: 100 }
 
   it('a figure standing on the start replaces the dot', () => {
-    expect(renderToString(<TraceCanvas startMarker={{ x: 200, y: 400 }} startArt={art} />)).not.toContain('fill="#3f9e5f"')
+    expect(renderToString(<TraceCanvas startMarker={{ x: 200, y: 400 }} startArt={art} />)).not.toContain('fill="#ef6c35"')
   })
 
   it('a figure beside the start leaves the dot, green even in the ink-only world', () => {
     const html = renderToString(<TraceCanvas startMarker={{ x: 200, y: 400 }} startArt={art} startDotBesideArt inkOnly />)
-    expect(html).toContain('fill="#3f9e5f"')
+    expect(html).toContain('fill="#ef6c35"')
   })
 })
 

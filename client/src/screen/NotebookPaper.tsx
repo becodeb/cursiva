@@ -5,22 +5,32 @@
 import { SHEET_PAPER } from '../canvas/TraceCanvas'
 import { PAPER_SHADOW_FILL } from '../puppet/rig'
 
-const DESK = '#b98d5e'
-const DESK_DARK = '#a57c50'
-const RING = '#6f7d8c'
-const RING_LIGHT = '#c5ced8'
+const DESK = '#c99b63'
+/** The cover is the green of the notebook drawn on the buttons (`puppet/chrome.ts`, `PAD`). */
+const COVER = '#3e9a7f'
+const COVER_LIGHT = '#57b093'
+const RING = '#97a3a4'
+const RING_LIGHT = '#dfe4e2'
+const HOLE = '#c9bb96'
 
 export const NOTEBOOK_PAPER_CSS = `
 .cv-nb-paper, .cv-nb-frame { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .cv-nb-paper { background: ${SHEET_PAPER}; }
 .cv-nb-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.cv-nb-rings { position: absolute; left: 1.2%; top: 4%; bottom: 4%; width: clamp(16px, 2.6vw, 30px); display: flex; flex-direction: column; justify-content: space-around; }
-.cv-nb-ring { height: clamp(9px, 1.6dvh, 13px); border-radius: 999px; background: ${RING}; box-shadow: inset 0 -3px 0 ${RING_LIGHT}; }
+.cv-nb-rings { position: absolute; left: 0.9%; top: 5%; bottom: 5%; width: 5.4%; display: flex; flex-direction: column; justify-content: space-around; }
+.cv-nb-ring { position: relative; height: clamp(9px, 1.7dvh, 14px); border-radius: 999px; background: ${RING_LIGHT}; box-shadow: inset 0 -4px 0 ${RING}, 2px 3px 0 rgba(16,28,24,.3); }
+.cv-nb-ring::before { content: ""; position: absolute; right: -5px; top: 50%; width: clamp(12px, 2.3dvh, 19px); aspect-ratio: 1; border-radius: 50%; background: ${HOLE}; transform: translateY(-50%); z-index: -1; }
 `
 
 /** Cut by hand: the corners are not quite square and the edges not quite straight. */
-const PAGE = '3.2 2.2L40 1.7L71 2.3L97.4 1.9L97.9 34L97.3 68L97.7 97.8L62 98.3L30 97.7L3 98.2L3.6 62L2.9 30Z'
-const FOLD = '97.9,84 97.7,97.8 88,98'
+const PAGE = '4.4 3L40 2.6L71 3.1L96.4 2.7L96.8 34L96.3 68L96.6 96.4L62 96.9L30 96.4L4.3 96.8L4.7 62L4.2 30Z'
+/** The cover the pages lie on, and what shows of the desk around it. */
+const COVER_EDGE = '1.7 1.1L50 0.8L98.5 1.2L98.8 50L98.4 98.9L50 99.2L1.5 98.8L1.3 50Z'
+/** The pages still to be written, showing past the right and lower edges of this one. */
+const PAGES_UNDER = [
+  { d: '4.4 3L40 2.6L71 3.1L97.6 3.6L97.9 34L97.5 68L97.8 97.9L62 98.3L30 97.9L5 98.2L4.3 96.8L4.7 62L4.2 30Z', fill: '#e2d3ac' },
+  { d: '4.4 3L40 2.6L71 3.1L97 3.2L97.3 34L96.9 68L97.2 97.2L62 97.6L30 97.2L4.7 97.5L4.3 96.8L4.7 62L4.2 30Z', fill: '#f4ebd0' },
+] as const
 
 // The enclosure sign (part 2): the same page-on-a-desk idea, as a pale wooden board on
 // the grass. Planks are a CSS gradient and the edge a stroke: no `url(#)`.
@@ -75,9 +85,12 @@ export function NotebookFrame({ sign = false }: { sign?: boolean }) {
   return (
     <div className="cv-nb-frame" aria-hidden="true">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        <path d={`M0 0H100V100H0Z M${PAGE}`} fill={PAPER_SHADOW_FILL} fillRule="evenodd" transform="translate(0.5 0.9)" />
-        <path d={`M0 0H100V100H0Z M${PAGE}`} fill={DESK} fillRule="evenodd" />
-        <polygon points={FOLD} fill={DESK_DARK} opacity={0.45} />
+        <path d={`M0 0H100V100H0Z M${COVER_EDGE}`} fill={DESK} fillRule="evenodd" />
+        <path d={`M${COVER_EDGE} M${PAGE}`} fill={COVER} fillRule="evenodd" />
+        <path d={`M${COVER_EDGE}`} fill="none" stroke={COVER_LIGHT} strokeWidth={3} vectorEffect="non-scaling-stroke" />
+        {PAGES_UNDER.map(({ d, fill }) => (
+          <path key={fill} d={`M${d} M${PAGE}`} fill={fill} fillRule="evenodd" />
+        ))}
       </svg>
       <div className="cv-nb-rings">
         {Array.from({ length: 8 }, (_, i) => (
@@ -94,14 +107,17 @@ export function NotebookRule({ tint = true, sign = false }: { tint?: boolean; si
   const line = { x1: -3000, x2: 4000 }
   // Painted on the board: the same three lines, in brown.
   const c = sign
-    ? { tint: '#f6e7c3', top: '#c9a974', mid: '#b88d57', base: '#8a5a2b' }
-    : { tint: '#e8f2f7', top: '#a9b6c4', mid: '#8fb6cf', base: '#5d7185' }
+    ? { band: '#f8ecce', shade: '#cfae74', top: '#c08c4c', mid: '#c9a56a', base: '#8a5a2b' }
+    : { band: '#d3ece3', shade: '#b9cfc4', top: '#d2b27a', mid: '#8cc9b6', base: '#2f7a64' }
   return (
     <g pointerEvents="none" data-cv-notebook-rule="">
-      {tint && <rect x={-3000} y={300} width={7000} height={120} fill={c.tint} />}
-      <line {...line} y1={180} y2={180} stroke={c.top} strokeWidth={2} strokeDasharray="10 9" />
-      <line {...line} y1={300} y2={300} stroke={c.mid} strokeWidth={2.5} />
-      <line {...line} y1={420} y2={420} stroke={c.base} strokeWidth={3.5} />
+      {/* The writing band is a strip of coloured paper glued on the page: its lower edge
+          is the line the letters stand on, and its shadow falls below it. */}
+      {tint && <rect x={-3000} y={424} width={7000} height={6} fill={c.shade} />}
+      {tint && <rect x={-3000} y={300} width={7000} height={120} fill={c.band} />}
+      <line {...line} y1={180} y2={180} stroke={c.top} strokeWidth={3} strokeDasharray="14 12" />
+      <line {...line} y1={300} y2={300} stroke={c.mid} strokeWidth={4} />
+      <line {...line} y1={420} y2={420} stroke={c.base} strokeWidth={5} />
     </g>
   )
 }
@@ -113,7 +129,7 @@ export function PeekingRule() {
   const pair = (y: number, width: number) => (
     <g key={y}>
       <line {...line} y1={y} y2={y} stroke="#fffdf5" strokeWidth={width + 4} opacity={0.85} />
-      <line {...line} y1={y} y2={y} stroke="#46596b" strokeWidth={width} />
+      <line {...line} y1={y} y2={y} stroke="#2f7a64" strokeWidth={width} />
     </g>
   )
   return (

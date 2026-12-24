@@ -180,7 +180,8 @@ import {
 import { ArtImg, PlaceResidents, standingFigure, TRACE_PAPER } from '../puppet/ArtFigure'
 import { residentsOf } from '../zoo/residents'
 import { sceneFor } from '../puppet/scene/Scene'
-import { PAPER_CARD_SHADOW, PAPER_EDGE, WOOD_BOARD, WOOD_EDGE } from '../puppet/rig'
+import { GoalFlag } from '../canvas/routeMarkers'
+import { PAPER_CARD_SHADOW, PAPER_EDGE, PAPER_SHADOW_FILL, WOOD_BOARD, WOOD_EDGE } from '../puppet/rig'
 import { CHROME_INK, PAPER_ICONS } from '../puppet/chrome'
 import { PaperFace, SIZED_BY_CLASS } from '../puppet/PaperButton'
 import type { PuppetHandle } from '../puppet/Puppet'
@@ -1119,7 +1120,7 @@ export function seedCameraFor(
  * and the column overflows anyway.
  */
 export const LAYOUT_CSS = `
-.cv-nb-octopus { position: absolute; left: 3%; bottom: 2%; height: min(30dvh, 200px); aspect-ratio: 1 / 1; pointer-events: none; z-index: 0; }
+.cv-nb-octopus { position: absolute; right: 3.5%; bottom: 2%; height: min(30dvh, 200px); aspect-ratio: 1 / 1; pointer-events: none; z-index: 0; }
 .cv-nb-octopus > * { display: block; width: 100%; height: 100%; }
 @media (max-height: ${SHORT_NOTEBOOK_PX - 1}px) { .cv-nb-octopus { display: none; } }
 .cv-play, .cv-play * { box-sizing: border-box; }
@@ -2116,7 +2117,7 @@ export function standingHintFor(
     return level.surface === 'ruled' ? 'Guiate por los renglones' : 'Acordate del camino'
   }
   // Start dot and goal are both on screen from 'minimal' upward.
-  return 'Del punto verde hasta la meta'
+  return 'De la patita naranja a la meta'
 }
 
 /**
@@ -4800,7 +4801,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         {step === 'dotted' && !guideRequested && (
           <g data-cv-letter-dots="" pointerEvents="none">
             {target.paths.map((d, i) => (
-              <path key={i} d={d} fill="none" stroke="#7b8ba0" strokeWidth={9} strokeDasharray="0.1 17" strokeLinecap="round" strokeLinejoin="round" />
+              <path key={i} d={d} fill="none" stroke="#b9743a" strokeWidth={9} strokeDasharray="0.1 17" strokeLinecap="round" strokeLinejoin="round" />
             ))}
           </g>
         )}
@@ -5247,25 +5248,24 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
                 {cue.marks.map((m, i) => (
                   <path
                     key={i}
-                    d="M-7 -9L5 0L-7 9"
+                    d="M-7 -8L7 0L-7 8L-3 0Z"
                     transform={`translate(${m.x.toFixed(1)} ${m.y.toFixed(1)}) rotate(${m.angle.toFixed(1)})`}
-                    fill="none"
-                    stroke="#5d7185"
-                    strokeOpacity={0.5}
-                    strokeWidth={4}
-                    strokeLinecap="round"
+                    fill="#e2975f"
+                    stroke="#e2975f"
+                    strokeWidth={2}
                     strokeLinejoin="round"
                   />
                 ))}
                 {cue.at && (
                   <g data-cv-start-number={cue.number}>
-                    <circle cx={cue.at.x} cy={cue.at.y} r={14} fill="#fffdf5" stroke="#2f8f83" strokeWidth={3} />
+                    <circle cx={cue.at.x + 1.5} cy={cue.at.y + 3} r={15} fill={PAPER_SHADOW_FILL} />
+                    <circle cx={cue.at.x} cy={cue.at.y} r={15} fill="#fff4d8" />
                     {/* Drawn, not written: the app puts no text on a letter's page. */}
                     <path
                       d={cue.number === 1 ? 'M-4 -5L2 -9L2 9' : 'M-6 -4Q-6 -10 0 -10Q6 -10 6 -4Q6 0 -6 9L7 9'}
                       transform={`translate(${cue.at.x} ${cue.at.y})`}
                       fill="none"
-                      stroke="#2f6f66"
+                      stroke="#a94e22"
                       strokeWidth={3.5}
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -5297,16 +5297,18 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
           </g>
         )}
         {notebookEnd && !letterDone && (
-          // Where the letter ends, quietly: at this zoom the shared diamond would
+          // Where the letter ends, quietly: at this zoom the full-size flag would
           // be as big as the letter's own body.
-          <circle pointerEvents="none" cx={notebookEnd.x} cy={notebookEnd.y} r={11} fill="#ffffff" stroke="#5d7185" strokeWidth={4} data-cv-notebook-end="" />
+          <g pointerEvents="none" data-cv-notebook-end="">
+            <GoalFlag x={notebookEnd.x} y={notebookEnd.y} scale={0.62} />
+          </g>
         )}
         {exitCue && !letterDone && (
           // `docs/25` 4.6: a letter that ends high has its own sign, because that
           // is where the next letter joins it.
           <g pointerEvents="none" data-cv-exit-cue="">
-            <path d={exitCue.tail} fill="none" stroke="#2f8f83" strokeWidth={6} strokeDasharray="4 12" strokeLinecap="round" />
-            <circle cx={exitCue.x} cy={exitCue.y} r={15} fill="none" stroke="#2f8f83" strokeWidth={5} />
+            <path d={exitCue.tail} fill="none" stroke="#3e9a7f" strokeWidth={6} strokeDasharray="4 12" strokeLinecap="round" />
+            <circle cx={exitCue.x} cy={exitCue.y} r={15} fill="none" stroke="#3e9a7f" strokeWidth={5} />
           </g>
         )}
         {isSpineDebug(debugSearch) && target.paths.length > 0 && (

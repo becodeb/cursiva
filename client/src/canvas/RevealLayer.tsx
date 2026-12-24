@@ -56,6 +56,8 @@
 // about a decorative veil composited from polygon-boolean output); plain
 // `M`/`L`/`Z` commands, still no `<mask>`/`<clipPath>`/`<filter>`/`url(#…)`,
 // this file's own ban, unchanged.
+import { PAPER_SHADOW_FILL } from '../puppet/rig'
+import { CoverPieces } from './CoverPieces'
 import type { ReactNode } from 'react'
 import { clampArtBox, placeArt, type ArtBox } from './placeArt'
 import { difference as clipDifference, union as clipUnion } from 'polygon-clipping'
@@ -439,21 +441,6 @@ const LEAF_DRY = '#b07a3c'
 const MUD_BASE = '#5a4632'
 const MUD_DEEP = '#392c1f'
 const MUD_EDGE = '#8c7355'
-// T34: the puddle used to read as flat grey, not water. The old fill
-// (`#8fa0aa`, a near-white slate) composited at 0.4 opacity over `MUD_BASE`
-// (a warm brown) lands at hue 37 / saturation 6% -- almost neutral, because a
-// PALE fill loses most of its own hue once blended into a darker, warmer
-// ground (measured: composite `#6f6a62`). A blue-brown that reads as muddy
-// water catching the sky needs to survive that same blend: `#1f6f95` at 0.6
-// opacity composites to hue ~196 / saturation ~33% (`#375f6d` over
-// `MUD_BASE`) -- still a subdued, "subtle" tone (`docs/09` never wants a
-// vivid patch), but visibly blue-tinted water instead of muddy-grey fog.
-// `MUD_PUDDLE_HIGHLIGHT` draws a second, smaller stroke-only ellipse over the
-// body -- a bright rim catching the light off the water's surface, the "wet
-// shine" flat-illustration convention this file's own `MUD_EDGE` rim stroke
-// on the whole silhouette already uses for the same reason.
-const MUD_PUDDLE = '#1f6f95'
-const MUD_PUDDLE_HIGHLIGHT = '#bfe3ee'
 const MUD_PEBBLE = '#332a20'
 
 type Point = { x: number; y: number }
@@ -944,26 +931,6 @@ function wholePaneMudPebbles(sheetBounds: ArtBox): readonly {
   })
 }
 
-/** Small puddles catching the sky, the one wet-specific decoration neither
- *  sand nor leaves carries (mud is what stays wet after the rest of the
- *  entrance dries). Bigger and far sparser than a pebble — a puddle reads at
- *  a glance, it does not need repetition to be legible (docs/09 §5's own
- *  "does it survive repeated" test is about a THIRTY-times mark; six puddles
- *  scattered over one enclosure floor is not that kind of mark). */
-function wholePaneMudPuddles(sheetBounds: ArtBox): readonly { cx: number; cy: number; rx: number; ry: number }[] {
-  const { x, y, width, height } = sheetBounds
-  return Array.from({ length: 6 }, (_, idx) => {
-    const fx = (0.14 + idx * 0.5395) % 0.76
-    const fy = (0.18 + idx * 0.4213) % 0.68
-    return {
-      cx: x + width * (0.08 + fx),
-      cy: y + height * (0.1 + fy),
-      rx: 9 + (idx % 3) * 4.5,
-      ry: 4.5 + (idx % 2) * 2.5,
-    }
-  })
-}
-
 /** How many blades the pane carries. Raised from 44 by real-browser visual QA
  *  (system Chromium, 30 cells over three viewports): at `844x390` — the
  *  realistic play viewport, where a 1000-unit viewBox lands at roughly 0.45
@@ -1170,7 +1137,6 @@ export function RevealLayer({ reveal, sheetBounds, displayBounds = sheetBounds, 
   const leafCues = leaves ? wholePaneLeafCues(sheetBounds) : []
   const leafRakes = leaves ? wholePaneLeafRakes(sheetBounds) : []
   const mudPebbles = mud ? wholePaneMudPebbles(sheetBounds) : []
-  const mudPuddles = mud ? wholePaneMudPuddles(sheetBounds) : []
   const hiddenArt = reveal.art?.filter((obj) => !obj.revealed) ?? []
   const revealedArt = reveal.art?.filter((obj) => obj.revealed) ?? []
   const nightVeilSourcesList = nightVeil ? nightVeilSources(reveal.tiles) : null
@@ -1298,10 +1264,12 @@ export function RevealLayer({ reveal, sheetBounds, displayBounds = sheetBounds, 
             if (!pointInAnyTile(reveal.tiles, drop.cx, drop.cy)) return null
             return <circle key={`fog-drop-${idx}`} cx={drop.cx} cy={drop.cy} r={drop.r} fill={GLASS_DROPLET_FILL} opacity={0.38} />
           })}
+          <CoverPieces kind="glass" bounds={sheetBounds} tiles={tilesWithMargin} />
         </g>
       )}
       {sand && sandPath && (
         <g data-sand-drift="true">
+          <path d={sandPath} fill={PAPER_SHADOW_FILL} stroke={PAPER_SHADOW_FILL} strokeWidth={52} strokeLinejoin="round" fillRule="evenodd" transform="translate(4 9)" />
           <path
             data-sand-silhouette="true"
             d={sandPath}
@@ -1351,10 +1319,12 @@ export function RevealLayer({ reveal, sheetBounds, displayBounds = sheetBounds, 
               />
             ) : null,
           )}
+          <CoverPieces kind="sand" bounds={sheetBounds} tiles={tilesWithMargin} />
         </g>
       )}
       {leaves && leafPath && (
         <g data-leaf-litter="true">
+          <path d={leafPath} fill={PAPER_SHADOW_FILL} stroke={PAPER_SHADOW_FILL} strokeWidth={12} strokeLinejoin="round" fillRule="evenodd" transform="translate(4 9)" />
           {/* One continuous union painted three times: body, a deep wash that
               reads as shadow under a pile, and a lifted rim. The body stroke is
               deliberately thin (sand's is 52) — a fat one would fill in the
@@ -1402,10 +1372,12 @@ export function RevealLayer({ reveal, sheetBounds, displayBounds = sheetBounds, 
               />
             ) : null,
           )}
+          <CoverPieces kind="leaves" bounds={sheetBounds} tiles={tilesWithMargin} />
         </g>
       )}
       {mud && mudPath && (
         <g data-mud-drift="true">
+          <path d={mudPath} fill={PAPER_SHADOW_FILL} stroke={PAPER_SHADOW_FILL} strokeWidth={52} strokeLinejoin="round" fillRule="evenodd" transform="translate(4 9)" />
           {/* Same three-pass layering as sand/leaves: body, a deep wet wash,
               a lighter rim where the mud catches the light — flat fills at
               varying opacity, no gradients (docs/09 §1/§4). */}
@@ -1429,32 +1401,6 @@ export function RevealLayer({ reveal, sheetBounds, displayBounds = sheetBounds, 
             strokeLinejoin="round"
             opacity={0.45}
           />
-          {mudPuddles.map((puddle, idx) =>
-            pointInAnyTile(reveal.tiles, puddle.cx, puddle.cy) ? (
-              <g key={`mud-puddle-${idx}`}>
-                <ellipse
-                  data-mud-puddle="true"
-                  cx={puddle.cx}
-                  cy={puddle.cy}
-                  rx={puddle.rx}
-                  ry={puddle.ry}
-                  fill={MUD_PUDDLE}
-                  opacity={0.6}
-                />
-                <ellipse
-                  data-mud-puddle-highlight="true"
-                  cx={puddle.cx}
-                  cy={puddle.cy}
-                  rx={puddle.rx * 0.82}
-                  ry={puddle.ry * 0.82}
-                  fill="none"
-                  stroke={MUD_PUDDLE_HIGHLIGHT}
-                  strokeWidth={Math.max(1, puddle.ry * 0.22)}
-                  opacity={0.55}
-                />
-              </g>
-            ) : null,
-          )}
           {mudPebbles.map((pebble, idx) =>
             pointInAnyTile(reveal.tiles, pebble.cx, pebble.cy) ? (
               <ellipse
@@ -1470,6 +1416,7 @@ export function RevealLayer({ reveal, sheetBounds, displayBounds = sheetBounds, 
               />
             ) : null,
           )}
+          <CoverPieces kind="mud" bounds={sheetBounds} tiles={tilesWithMargin} />
         </g>
       )}
       {nightVeil ? (

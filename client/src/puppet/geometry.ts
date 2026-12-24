@@ -182,7 +182,7 @@ export function tangentAt(pts: readonly Vec[], i: number): number {
 }
 
 /** A closed cut-paper outline around `pts`, with a rounded tip. */
-export function tubePath(pts: readonly Vec[], widthAt: (s: number) => number): string {
+export function tubePath(pts: readonly Vec[], widthAt: (s: number) => number, roundRoot = false): string {
   const left: Vec[] = []
   const right: Vec[] = []
   pts.forEach((p, i) => {
@@ -197,5 +197,11 @@ export function tubePath(pts: readonly Vec[], widthAt: (s: number) => number): s
   const th = tangentAt(pts, pts.length - 1)
   const tipW = widthAt(1)
   const cap = [-1.1, -0.55, 0, 0.55, 1.1].map((da): Vec => [last[0] + Math.cos(th + da) * tipW, last[1] + Math.sin(th + da) * tipW])
-  return polyline([...left, ...cap, ...right.reverse()], true)
+  const first = pts[0]
+  const rootTh = tangentAt(pts, 0) + Math.PI
+  const rootW = widthAt(0)
+  const rootCap = roundRoot
+    ? [-1.1, -0.55, 0, 0.55, 1.1].map((da): Vec => [first[0] + Math.cos(rootTh + da) * rootW, first[1] + Math.sin(rootTh + da) * rootW])
+    : []
+  return polyline([...left, ...cap, ...right.reverse(), ...rootCap], true)
 }

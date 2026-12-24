@@ -208,7 +208,7 @@ function WrittenPiece({ writing }: { writing: Writing }) {
             key={i}
             d={strokePath(stroke)}
             fill="none"
-            stroke="#2a3442"
+            stroke="#22303a"
             strokeWidth={11}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -227,7 +227,7 @@ function AlbumKeepsake({ writing, line }: { writing?: Writing | null; line?: Tra
       <span className="cv-album-written" data-cv-album-written="letter">
         <svg viewBox={writingViewBox(writing, 16)} aria-hidden="true" data-cv-picture="true">
           {writing.strokes.map((stroke, i) => (
-            <path key={i} d={strokePath(stroke)} fill="none" stroke="#2a3442" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" />
+            <path key={i} d={strokePath(stroke)} fill="none" stroke="#22303a" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" />
           ))}
         </svg>
       </span>
@@ -243,7 +243,7 @@ function AlbumKeepsake({ writing, line }: { writing?: Writing | null; line?: Tra
             key={i}
             d={smoothStrokePath(stroke.map(([x, y]) => [x * k, y * k]))}
             fill="none"
-            stroke="#2a3442"
+            stroke="#22303a"
             strokeWidth={4.5}
             strokeLinecap="round"
             strokeLinejoin="round"
