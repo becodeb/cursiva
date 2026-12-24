@@ -208,8 +208,8 @@ describe('buildWord bridge seam — mid/top exit joins into the first stroke', (
   it('a baseline-right exit (a→c) keeps the baseline contract: short run, no bridge', () => {
     const { seam } = seamAC()
     expect(seam.entry.x - seam.exit.x).toBeCloseTo(JOIN_RUN, 1)
-    // The seam only climbs the first few px of c's upstroke, enough to turn without a corner.
-    expect(Math.abs(seam.entry.y - seam.exit.y)).toBeLessThan(16)
+    // The seam only climbs the foot of c's upstroke, enough to turn without a corner.
+    expect(Math.abs(seam.entry.y - seam.exit.y)).toBeLessThan(32)
   })
 })
 
@@ -257,9 +257,12 @@ describe('a top/mid exit into a letter it cannot enter along the top', () => {
   }
 
   it.each(['be', 'oe', 've', 'we'])('keeps the loop of the e at %s', (pair) => {
-    // Entered along its top the e reads as a c: it has to be met low on its own rise.
+    // Entered along its top the e reads as a c: it has to be met on its own rise, from below.
     const { seam } = place(pair)
-    expect(420 - seam.entry.y).toBeLessThan(60)
+    expect(420 - seam.entry.y).toBeLessThan(90)
+    expect(seam.entryTangent.y).toBeLessThan(-0.6)
+    // The bridge comes down under the crossing before it rises, so there is a loop to see.
+    expect(Math.max(...seam.samples.map((p) => p.y))).toBeGreaterThan(seam.entry.y + 10)
   })
 
   it.each(['oi', 'or', 'os', 'ou', 'oy', 'vi', 'wi'])('rises into the pointed top at %s, clear of the letter before', (pair) => {

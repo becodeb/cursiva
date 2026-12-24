@@ -26,18 +26,19 @@ export const EXIT_BY_CHAR: Readonly<Record<string, ExitKind>> = {
 }
 
 /** Letters whose pen-lift strokes are declared secondary subpaths:
- * i/j dot, t/f cross, x second diagonal. The >15px jump between the main
+ * i/j dot, t/f cross, the q's bar under the line, x second diagonal. The >15px jump between the main
  * body and those subpaths is intentional, so the gap warning is suppressed. */
 export const SECONDARY_STROKE_CHARS: ReadonlySet<string> = new Set([
   'i',
   'j',
   't',
   'f',
+  'q',
   'x',
 ])
 
 /** Letters whose secondary stroke is DEFERRED to the end of an assembled word
- * (the `i`/`j` dot, the `t`/`f` cross — drawn AFTER every word letter and
+ * (the `i`/`j` dot, the `t`/`f` cross, the `q` bar — drawn AFTER every word letter and
  * connector). `x`'s second diagonal is NOT deferred (drawn immediately after
  * its main segment).
  *
@@ -50,7 +51,7 @@ export const SECONDARY_STROKE_CHARS: ReadonlySet<string> = new Set([
  * `effectiveExit` in combinations.test.ts. The day a crossbar IS authored,
  * leaving `f` out of this set would make the crossbar's right end the seam
  * origin — geometrically wrong — so it is declared here ahead of that change. */
-export const DEFERRED_SECONDARY_CHARS: ReadonlySet<string> = new Set(['t', 'i', 'j', 'f'])
+export const DEFERRED_SECONDARY_CHARS: ReadonlySet<string> = new Set(['t', 'i', 'j', 'f', 'q'])
 
 /** Letters whose secondary stroke floats outside the body (the `i` and `j` dots), so the body alone
  * sets the letter's size on the ruled line. A `t` cross or an `x` diagonal sits inside the
