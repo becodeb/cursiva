@@ -263,7 +263,7 @@ describe('buildWord meta and refusals (T2.6, T2.1)', () => {
     expect(isWordEligible(letraA)).toBe(false)
     // design.md Decision 4: f is deferred (forward-looking — inert today
     // because f.svg is single-subpath, no crossbar authored yet).
-    expect(DEFERRED_SECONDARY_CHARS).toEqual(new Set(['t', 'i', 'j', 'f']))
+    expect(DEFERRED_SECONDARY_CHARS).toEqual(new Set(['t', 'i', 'j', 'f', 'q']))
     expect(DEFERRED_SECONDARY_CHARS.has('x')).toBe(false)
     expect(DEFERRED_SECONDARY_CHARS.has('f')).toBe(true)
   })

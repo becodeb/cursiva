@@ -39,7 +39,8 @@ The letters are one family, so redraw a letter with the pieces its neighbours us
 - **Round body** (a c d g o q): the same oval, 100 wide and 120 high.
 - **Arch** (m n h): climbs back up its own stem before it opens. **Pointed top** (i j p r t u w y):
   the rise meets the stem at the tip and comes back down over it.
-- **Tall loop** (b f h k l) and **descender loop** (g j y z to the left, f q to the right).
+- **Tall loop** (b f h k l): the rise crosses the stem near the middle line, so the loop stays
+  above it and leaves the arch of the h and the bowl of the k clear. And **descender loop** (g j y z to the left, f to the right).
 - **High exit** (b o v w): a small dip and out to the right, just under the middle line.
 
 ## The two rules that matter
@@ -67,7 +68,7 @@ The letters are one family, so redraw a letter with the pieces its neighbours us
 | n | media | baseline-right | |
 | o | media | top-right | ends at the top of the body |
 | p | baja | baseline-right | |
-| q | baja | baseline-right | |
+| q | baja | baseline-right | straight stem, back up it and out; the short bar under the line is a separate subpath |
 | r | media | baseline-right | el brazo queda a la altura media pero la salida baja a la línea base |
 | s | media | baseline-right | |
 | t | alta | baseline-right | crossbar is a separate subpath |
@@ -83,7 +84,7 @@ its entry anchor or does not end near its letter's exit corner — so a wrongly
 drawn letter tells you before the app does. `o v w` (top), `b` (mid) and `r`
 (baseline) ended at their table anchors never warn.
 
-## Multi-subpath letters (i, j, t, f, x)
+## Multi-subpath letters (i, j, t, f, q, x)
 
 ALL strokes — body, dot, crossbar, both diagonals — MUST be combined into
 **ONE `<path>` element** using several `M` subcommands. The pipeline reads

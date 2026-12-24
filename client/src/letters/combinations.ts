@@ -40,13 +40,13 @@ import type { AnimationStep, LetterCheckpoint, LetterConfig, Point } from './typ
 /** Shortest horizontal run (px) between a BASELINE exit and the next letter's trimmed
  * start: the next letter's flat baseline lead-in is dropped (its upstroke starts
  * here), so the seam is one short continuous swing, never a retraced overlap. */
-export const JOIN_RUN = 24
+export const JOIN_RUN = 40
 /** Horizontal run (px) of a bridge join from a top/mid exit to the next
  * letter's first stroke. */
 export const BRIDGE_RUN = 30
 /** The same run into a tall loop (l b h k f): its stem comes down well to the left of the
  * rise the bridge meets, and with less room it lands on top of the letter before. */
-const TALL_LOOP_RUN = 84
+const TALL_LOOP_RUN = 78
 /** And it meets that rise higher, so the bridge climbs: a level one reads as the bar of a `t`. */
 const TALL_LOOP_RISE = 66
 const TALL_LOOP_CHARS: ReadonlySet<string> = new Set([...'bfhkl'])
@@ -57,7 +57,7 @@ const BRIDGE_RISE = 30
 /** Lead-in trimmed from the next letter: points within this many px of its
  * entry height count as the flat baseline lead-in. With JOIN_RUN it leaves the seam room
  * to turn from the baseline into the rise without a corner. */
-const LEAD_IN_BAND = 12
+const LEAD_IN_BAND = 28
 /** The hump of the next letter (m n a c ...) is entered this far above the exit, so the
  * bridge keeps rising into it instead of flattening out right before the top. */
 const HUMP_RISE = 8
@@ -66,12 +66,14 @@ const HUMP_RISE = 8
  *  - `e` is a loop inside the x-height: entered along the top it loses the loop (a `c`);
  *  - the rest open on a pointed top, which a flat bridge would run into sideways. */
 const SAG_ENTRY_RISE: Readonly<Record<string, number>> = {
-  e: 40,
+  e: 76,
   ...Object.fromEntries([...'ijprsuwy'].map((char) => [char, 92])),
 }
 /** Where a sagging bridge meets that stroke, px to the right of where the untrimmed exit
  * would have ended, so the letter clears the body it comes from. */
 const SAG_RUN = 22
+/** An `e` is met on the far side of its loop, so its near side needs that much more room. */
+const LOW_LOOP_RUN = 82
 /** Downward slope (unit tangent y) at which a sagging bridge leaves the exit's dip. */
 const SAG_LEAVE_SLOPE = 0.35
 /** A cubic-Bézier connector is sampled into exactly this many uniform `L` steps. */
@@ -82,6 +84,8 @@ const CONNECTOR_BAND = 8
 const CONNECTOR_MIN_ARM = 1
 /** Bézier control arm as a fraction of the seam chord (longer = rounder seam). */
 const CONNECTOR_ARM = 0.45
+/** Share of the way to the corner of the two strokes' lines, when they have one ahead. */
+const CORNER_SHARE = 0.62
 
 /** Round to 2 decimals — the `d`/anchors precision of pathFromPoints. */
 function round2(n: number): number {
@@ -205,6 +209,27 @@ function nearestDistance(points: Point[], p: Point): number {
   return best
 }
 
+/**
+ * How far the connector's two control points sit from its ends. Where the two strokes' own
+ * lines meet ahead of the exit and behind the entry, the curve turns one way only if both
+ * points stay short of that corner, so each goes part of the way to it. Otherwise the seam
+ * has to bend twice, and both take the same share of its length.
+ */
+function connectorArms(p0: Point, t0: Point, p3: Point, t3: Point): [number, number] {
+  const gap = Math.hypot(p3.x - p0.x, p3.y - p0.y)
+  const cross = t0.x * t3.y - t0.y * t3.x
+  if (Math.abs(cross) > 0.1) {
+    const dx = p3.x - p0.x
+    const dy = p3.y - p0.y
+    const ahead = (dx * t3.y - dy * t3.x) / cross
+    const behind = (t0.x * dy - t0.y * dx) / cross
+    if (ahead > gap * 0.15 && behind > gap * 0.15 && ahead < gap * 1.5 && behind < gap * 1.5) {
+      return [ahead * CORNER_SHARE, behind * CORNER_SHARE]
+    }
+  }
+  return [gap * CONNECTOR_ARM, gap * CONNECTOR_ARM]
+}
+
 /** Sample the cubic P0→P3 (controls C1, C2) into `steps` uniform points. */
 function sampleCubic(p0: Point, c1: Point, c2: Point, p3: Point, steps: number): Point[] {
   const out: Point[] = []
@@ -322,7 +347,7 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
       } else if (cfg.character in SAG_ENTRY_RISE) {
         const rise = SAG_ENTRY_RISE[cfg.character]
         trim = Math.max(0, natural.findIndex((p) => p.y <= cfg.anchors.entry.y - rise))
-        dx = (prevReach ?? prevExit.x) + SAG_RUN - natural[trim].x
+        dx = (prevReach ?? prevExit.x) + (cfg.character === 'e' ? LOW_LOOP_RUN : SAG_RUN) - natural[trim].x
       } else {
         const tallLoop = TALL_LOOP_CHARS.has(cfg.character)
         trim = bridgeEntryIndex(natural, prevExit.y, tallLoop ? TALL_LOOP_RISE : BRIDGE_RISE)
@@ -413,9 +438,10 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
           x: main[2].x - main[0].x,
           y: main[2].y - main[0].y,
         })
-        const arm = gap * CONNECTOR_ARM
-        const c1 = { x: p0.x + arm * t0.x, y: p0.y + arm * t0.y }
-        const c2 = { x: placed.x - arm * t3.x, y: placed.y - arm * t3.y }
+        const [arm0, arm3] =
+          exitKindFor(members[i - 1].character) === 'baseline' ? connectorArms(p0, t0, placed, t3) : [gap * CONNECTOR_ARM, gap * CONNECTOR_ARM]
+        const c1 = { x: p0.x + arm0 * t0.x, y: p0.y + arm0 * t0.y }
+        const c2 = { x: placed.x - arm3 * t3.x, y: placed.y - arm3 * t3.y }
         const steps = sampleCubic(p0, c1, c2, placed, CONNECTOR_STEPS)
         segmentOrder.push({ points: steps, ms: 500 })
         seams?.push({

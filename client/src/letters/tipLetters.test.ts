@@ -39,7 +39,7 @@ describe('the real t, i and p (tramo 1)', () => {
   })
 
   it('no checkpoint hangs in the air between the body and its dot or cross', () => {
-    for (const ch of 'tij') {
+    for (const ch of 'tijq') {
       const { checkpoints, segments } = LETTER_REGISTRY[ch].pathDefinition
       const ink = segments!.flatMap((d) => flattenPathD(d).points)
       for (const cp of checkpoints) {
@@ -47,6 +47,16 @@ describe('the real t, i and p (tramo 1)', () => {
       }
       expect(checkpoints.map((cp) => cp.order)).toEqual(checkpoints.map((_, i) => i + 1))
     }
+  })
+
+  it('q goes down and out in one stroke, and its short bar under the line comes after', () => {
+    const { segments } = LETTER_REGISTRY.q.pathDefinition
+    expect(segments).toHaveLength(2)
+    const [body, bar] = segments!.map((d) => flattenPathD(d).points)
+    expect(Math.max(...body.map((p) => p.y))).toBeCloseTo(540, 0)
+    expect(Math.abs(lastPoint(segments![0]).y - 420)).toBeLessThan(1)
+    expect(Math.min(...bar.map((p) => p.y))).toBeGreaterThan(450)
+    expect(buildWord(['q', 'u', 'e']).pathDefinition.segments).toHaveLength(2)
   })
 
   it('p has no pen lift and goes down to the descender line', () => {

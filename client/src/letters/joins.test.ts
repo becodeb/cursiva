@@ -77,3 +77,22 @@ describe('joins', () => {
     expect(seam.entry.x).toBeGreaterThan(seam.exit.x)
   })
 })
+
+describe('a baseline join is a curve, not a corner', () => {
+  it.each(['pa', 'pi', 'ap', 'an', 'at', 'to', 'lu', 'es', 'el', 'ch', 'ki', 'qu', 'mi', 'sa'])('turns gently at %s', (pair) => {
+    const seams: SeamDiagnostic[] = []
+    buildWord(pair.split(''), seams)
+    const pts = [seams[0].exit, ...seams[0].samples]
+    const heading = (a: Point, b: Point): number => (Math.atan2(a.y - b.y, b.x - a.x) * 180) / Math.PI
+    // The most the line turns within any 14px, the width of the ink.
+    let worst = 0
+    for (let i = 1; i < pts.length; i++) {
+      let run = 0
+      for (let j = i + 1; j < pts.length && run < 14; j++) {
+        run += Math.hypot(pts[j].x - pts[j - 1].x, pts[j].y - pts[j - 1].y)
+        worst = Math.max(worst, Math.abs(heading(pts[j - 1], pts[j]) - heading(pts[i - 1], pts[i])))
+      }
+    }
+    expect(worst).toBeLessThan(30)
+  })
+})

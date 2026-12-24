@@ -15,7 +15,7 @@ mkdirSync(outDir, { recursive: true })
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 const CORRIDOR = 46
-const WORDS = ['mano', 'ola', 'luna', 'un', 'no', 'la', 'el', 'le', 'lana', 'beso', 'vaca', 'ave', 'hilo', 'mesa', 'tu', 'ti', 'pan', 'tapa', 'pino', 'pato', 'llama', 'mono', 'oveja', 'nube', 'rosa', 'zorro', 'jugo', 'queso', 'foca', 'taxi', 'yoyo', 'kiwi', 'dedo', 'leche']
+const WORDS = ['mano', 'ola', 'luna', 'un', 'no', 'la', 'el', 'le', 'lana', 'beso', 'vaca', 'ave', 'hilo', 'mesa', 'tu', 'ti', 'pan', 'tapa', 'pino', 'pato', 'llama', 'mono', 'oveja', 'nube', 'rosa', 'zorro', 'jugo', 'queso', 'foca', 'taxi', 'yoyo', 'kiwi', 'dedo', 'leche', 'chapa', 'kilo', 'hoja', 'nene', 'sapo']
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('')
 const RULES = [180, 300, 420, 540]
 
