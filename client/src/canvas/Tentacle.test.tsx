@@ -8,10 +8,10 @@ describe('TentacleDemoArm', () => {
   it('paints the arm under the blue line', () => {
     const html = renderToString(
       <svg>
-        <TentacleDemoArm root={[10, 10]} demos={[{ d: 'M0 0L100 0', strokeWidth: 8, delay: 0, duration: 1 }]} strokeColour="#0284c7" />
+        <TentacleDemoArm root={[10, 10]} demos={[{ d: 'M0 0L100 0', strokeWidth: 8, delay: 0, duration: 1 }]} strokeColour="#2f7d95" />
       </svg>,
     )
     expect(html.indexOf(TENTACLE_PAPER)).toBeGreaterThan(-1)
-    expect(html.indexOf(TENTACLE_PAPER)).toBeLessThan(html.indexOf('#0284c7'))
+    expect(html.indexOf(TENTACLE_PAPER)).toBeLessThan(html.indexOf('#2f7d95'))
   })
 })

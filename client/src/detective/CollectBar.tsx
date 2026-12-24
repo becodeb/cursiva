@@ -26,14 +26,14 @@ import { ArtImg, ArtInSvg } from '../puppet/ArtFigure'
 import { useRef } from 'react'
 import { isPlaceholderArt, type ArtImage } from './assets'
 import { PlaceholderAnimalBadge } from './icons'
+import { PaperSocket } from './PaperSocket'
 import { pistasCountStyle } from './pistasFit'
 
 /** Matches `TrailProgressBar.tsx`'s own `STAR_COLOR`/`SLOT_SIZE`/
  *  `MARK_HEIGHT` literals — not imported (they are module-private there) but
  *  the SAME values, for the same reason: one visual "earned" gold and one
  *  socket size across both bars. */
-const EARNED_COLOR = '#eab308'
-const DRAINED_COLOR = '#838383'
+const EARNED_COLOR = '#e0a92e'
 const SLOT_SIZE = 40
 const MARK_HEIGHT = 18
 
@@ -101,16 +101,7 @@ export default function CollectBar({ collected, art, arts }: CollectBarProps) {
                 aria-hidden="true"
                 focusable="false"
               >
-                <rect
-                  x={1}
-                  y={1}
-                  width={22}
-                  height={22}
-                  rx={5}
-                  fill={filled ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.48)'}
-                  stroke={filled ? EARNED_COLOR : DRAINED_COLOR}
-                  strokeWidth={filled ? 2.6 : 1.5}
-                />
+                <PaperSocket filled={filled} edge={EARNED_COLOR} />
                 {filled &&
                   (placeholder ? (
                     <PlaceholderAnimalBadge x={12 - MARK_HEIGHT / 2} y={12 - MARK_HEIGHT / 2} width={MARK_HEIGHT} height={MARK_HEIGHT} />

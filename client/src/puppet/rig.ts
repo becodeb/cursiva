@@ -13,6 +13,11 @@ import { isBlinking, poseOf, type Actor, type Pose } from './actor'
 export const PAPER_SHADOW_OFFSET = { x: 3, y: 6 } as const
 export const PAPER_SHADOW_TRANSFORM = `translate(${PAPER_SHADOW_OFFSET.x} ${PAPER_SHADOW_OFFSET.y})`
 export const PAPER_SHADOW_FILL = 'rgba(16,28,24,.3)'
+/** The sheet everything is drawn on, and the inside of every paper card. */
+export const SHEET_PAPER = '#fdfcf7'
+/** The wooden board that holds a row of paper cards. */
+export const WOOD_BOARD = '#e9c58c'
+export const WOOD_EDGE = '#c98a4a'
 export const PAPER_INK = '#1a2226'
 /** A card of the interface is cut from the same sheet: a slightly darker cut edge and
  *  the same offset shadow, never a black outline. The edge keeps the width a border

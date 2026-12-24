@@ -179,7 +179,7 @@ html, body, #root { margin: 0; height: 100%; }
    file's own class prefix rather than shared (this file's own header on
    why AdventureIntro/AdventureClosing stay siblings rather than one
    generalized component). */
-.cv-closing-bubble .cv-closing-bubble-text { position: absolute; left: var(--cv-content-left); top: var(--cv-content-top); width: var(--cv-content-width); font-size: var(--cv-caption-font); line-height: ${LINE_HEIGHT}; font-weight: 700; color: #1e293b; text-align: left; margin: 0; }
+.cv-closing-bubble .cv-closing-bubble-text { position: absolute; left: var(--cv-content-left); top: var(--cv-content-top); width: var(--cv-content-width); font-size: var(--cv-caption-font); line-height: ${LINE_HEIGHT}; font-weight: 700; color: #22303a; text-align: left; margin: 0; }
 ${BUBBLE_POP_CSS}
 /* T18 (odd/tasks/prewriting-stage-completion.md) -- see AdventureIntro.tsx's
    own INTRO_CSS header on .cv-intro-bubble for the floated-image content
@@ -200,7 +200,7 @@ ${BUBBLE_POP_CSS}
    overflow-wrap on .cv-caption below any more: this is an app for children
    learning to read, and a word must never break mid-letter. */
 .cv-closing-bubble .cv-captioned--stack > svg { float: none; display: block; margin: 0 auto var(--cv-gap) auto; }
-.cv-closing-bubble .cv-caption { font-size: var(--cv-caption-font); line-height: ${LINE_HEIGHT}; font-weight: 700; color: #1e293b; text-align: left; }
+.cv-closing-bubble .cv-caption { font-size: var(--cv-caption-font); line-height: ${LINE_HEIGHT}; font-weight: 700; color: #22303a; text-align: left; }
 /* The rescue celebration (adventure-flow-and-map-guidance T8, docs/18
    section 4.7 item 1; extracted to RescueCelebration.tsx for promised-animals
    task B, which reuses it on the zoo map's own finale). Absolutely

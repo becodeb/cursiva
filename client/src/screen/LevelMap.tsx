@@ -3,6 +3,8 @@
 // state — locked / available / approved. Locked is DIMMED, never scolding: the
 // unlock rule is two approvals, because one pass can be luck (docs/08 §4).
 import type { CSSProperties } from 'react'
+import { CHROME_INK } from '../puppet/chrome'
+import { PAPER_CARD_SHADOW, PAPER_EDGE, SHEET_PAPER, WOOD_BOARD, WOOD_EDGE } from '../puppet/rig'
 import { LEVELS, PHASE_TITLES, levelsByPhase } from '../levels/catalog'
 import { APPROVALS_TO_UNLOCK } from '../game/types'
 import type { LevelProgressStore } from '../game/LevelProgressStore'
@@ -22,12 +24,13 @@ const CARD: CSSProperties = {
   minHeight: 64,
   minWidth: 168,
   padding: '10px 18px',
-  borderRadius: 16,
-  border: '1px solid #cbd5e1',
-  background: '#ffffff',
-  color: '#1e293b',
+  borderRadius: 18,
+  border: `3px solid ${PAPER_EDGE}`,
+  background: SHEET_PAPER,
+  boxShadow: PAPER_CARD_SHADOW,
+  color: CHROME_INK,
   fontSize: 18,
-  fontWeight: 600,
+  fontWeight: 700,
   textAlign: 'left',
   cursor: 'pointer',
 }
@@ -59,12 +62,14 @@ export default function LevelMap({ store, onPlay, onReset, onToggleTestMode, fin
         maxWidth: 900,
         margin: '0 auto',
         padding: '20px 16px',
-        background: '#faf8f5',
-        color: '#1e293b',
+        background: '#fff4d8',
+        minHeight: '100dvh',
+        boxSizing: 'border-box',
+        color: CHROME_INK,
       }}
     >
-      <h1 style={{ fontSize: 28, fontWeight: 700, margin: '0 0 4px' }}>cursiva</h1>
-      <p style={{ margin: '0 0 18px', fontSize: 18, color: '#64748b' }}>Elegí un camino</p>
+      <h1 style={{ fontSize: 28, fontWeight: 800, margin: '0 0 4px' }}>Cursiva</h1>
+      <p style={{ margin: '0 0 18px', fontSize: 18, color: '#5f5a4c' }}>Elegí un camino</p>
       {finished && (
         <p role="status" style={{ fontSize: 22, fontWeight: 600, margin: '0 0 18px' }}>
           ¡Terminaste todos los niveles!
@@ -93,16 +98,16 @@ export default function LevelMap({ store, onPlay, onReset, onToggleTestMode, fin
                     ...CARD,
                     ...(unlocked
                       ? approved
-                        ? { background: '#f1f5f9', borderColor: '#94a3b8' }
+                        ? { background: WOOD_BOARD, borderColor: WOOD_EDGE }
                         : null
-                      : { opacity: 0.4, cursor: 'default', background: '#f8fafc' }),
+                      : { opacity: 0.4, cursor: 'default', boxShadow: 'none' }),
                   }}
                 >
                   <span style={{ display: 'block' }}>
                     {unlocked && approved ? '\u2713 ' : ''}
                     {level.title}
                   </span>
-                  <span style={{ display: 'block', fontSize: 15, fontWeight: 500, color: '#64748b' }}>
+                  <span style={{ display: 'block', fontSize: 15, fontWeight: 600, color: '#5f5a4c' }}>
                     {!unlocked
                       ? 'bloqueado'
                       : approved
@@ -121,7 +126,7 @@ export default function LevelMap({ store, onPlay, onReset, onToggleTestMode, fin
         <button
           type="button"
           onClick={confirmReset}
-          style={{ ...CARD, minHeight: 48, minWidth: 0, fontSize: 16, fontWeight: 500, color: '#64748b' }}
+          style={{ ...CARD, minHeight: 48, minWidth: 0, fontSize: 16, fontWeight: 600, color: '#5f5a4c' }}
         >
           Reiniciar progreso
         </button>
@@ -134,9 +139,9 @@ export default function LevelMap({ store, onPlay, onReset, onToggleTestMode, fin
             minHeight: 48,
             minWidth: 0,
             fontSize: 16,
-            fontWeight: 500,
-            color: testMode ? '#1e293b' : '#64748b',
-            background: testMode ? '#e2e8f0' : '#ffffff',
+            fontWeight: 600,
+            color: testMode ? CHROME_INK : '#5f5a4c',
+            background: testMode ? WOOD_BOARD : SHEET_PAPER,
           }}
         >
           {testMode ? '\u2713 Modo prueba: todo abierto' : 'Modo prueba: abrir todo'}

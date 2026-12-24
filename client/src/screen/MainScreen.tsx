@@ -10,6 +10,7 @@
 // refreshes after each approval and persists ONLY for single-letter words
 // (multi-letter words never write progress). The Bloom flowers when every
 // `ola` family letter reaches 100.
+import { CHROME_INK } from '../puppet/chrome'
 import { useEffect, useMemo, useState } from 'react'
 import GuidedTrace from '../modes/guidedTrace'
 import FreeTrace from '../modes/freeTrace'
@@ -132,8 +133,8 @@ export default function MainScreen({ store, initialWord }: MainScreenProps) {
   }
 
   return (
-    <main style={{ maxWidth: 860, margin: '0 auto', padding: '24px 16px' }}>
-      <h1>cursiva</h1>
+    <main style={{ maxWidth: 860, margin: '0 auto', padding: '24px 16px', color: CHROME_INK, minHeight: '100dvh', boxSizing: 'border-box', background: '#fff4d8' }}>
+      <h1 style={{ margin: 0, textAlign: 'center' }}>Cursiva</h1>
       <Bloom bloomed={bloomed} />
       <nav aria-label="Letras" style={{ display: 'flex', gap: 12, justifyContent: 'center', margin: '10px 0 16px' }}>
         {letters.map(([key, cfg]) => (
@@ -142,15 +143,8 @@ export default function MainScreen({ store, initialWord }: MainScreenProps) {
             type="button"
             onClick={() => append(key)}
             aria-label={`Letra ${cfg.character}: ${progress[key]}%`}
-            style={{
-              padding: '8px 20px',
-              borderRadius: 999,
-              border: '1px solid #cbd5e1',
-              background: '#fff',
-              fontWeight: 700,
-              fontSize: 20,
-              cursor: 'pointer',
-            }}
+            data-paper-card=""
+            className="cv-paper-btn"
           >
             {cfg.character} · {progress[key]}%
           </button>
@@ -161,30 +155,16 @@ export default function MainScreen({ store, initialWord }: MainScreenProps) {
           type="button"
           onClick={() => setShowCheckpoints((v) => !v)}
           aria-pressed={showCheckpoints}
-          style={{
-            padding: '6px 16px',
-            borderRadius: 999,
-            border: showCheckpoints ? '2px solid #0284c7' : '1px solid #cbd5e1',
-            background: showCheckpoints ? '#e0f2fe' : '#fff',
-            fontWeight: 600,
-            fontSize: 15,
-            cursor: 'pointer',
-          }}
+          data-paper-card=""
+          className="cv-paper-btn"
         >
           Mostrar puntos del trazo
         </button>
         <button
           type="button"
           onClick={() => setFlow((s) => flowWord(s, 'Borrar'))}
-          style={{
-            padding: '6px 16px',
-            borderRadius: 999,
-            border: '1px solid #fca5a5',
-            background: '#fff',
-            fontWeight: 600,
-            fontSize: 15,
-            cursor: 'pointer',
-          }}
+          data-paper-card=""
+          className="cv-paper-btn"
         >
           Borrar
         </button>

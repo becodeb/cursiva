@@ -105,7 +105,7 @@ ${LETTER_STRIP_CSS}
    tall, to fit inside it without ever overflowing the card. This is what
    replaced the earlier JS-computed per-entry pixel size. */
 .cv-notebook-card-art { width: 60%; height: 60%; object-fit: contain; display: block; flex: none; }
-.cv-notebook-card .cv-caption { margin-top: 4%; flex: none; font-size: clamp(10px, 1.6vw, 15px); line-height: 1.15; font-weight: 700; color: #1e293b; text-align: center; }
+.cv-notebook-card .cv-caption { margin-top: 4%; flex: none; font-size: clamp(10px, 1.6vw, 15px); line-height: 1.15; font-weight: 700; color: #22303a; text-align: center; }
 button.cv-notebook-card { cursor: pointer; font: inherit; }
 /* A page of the album: the animal, and beside it what this child wrote for its family. */
 .cv-album-card { position: relative; flex-direction: row; gap: 3%; padding: 3%; }

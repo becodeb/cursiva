@@ -55,6 +55,8 @@ import { armRootOf, bodyArmRoot, bodyArmWidth, clientRectToUnits, type BodyBox }
 import { ScenePicture } from '../puppet/scene/Scene'
 import type { CutScene } from '../puppet/scene/engine'
 import { devCheckpointState, type DevCheckpointState } from './devCheckpointState'
+import { SHEET_PAPER } from '../puppet/rig'
+import { DirectionDart, GoalDiamond, StartDot } from './routeMarkers'
 import { DevCheckpointOverlay } from './devCheckpointOverlay'
 import type { LetterCheckpoint } from '../letters/types'
 import type { Taper } from '../levels/types'
@@ -71,7 +73,7 @@ const BASELINE_Y = 420
 const ROOTS_GUIDE_Y = 540 // descender guide: bottom of the roots zone
 /** The paper itself. Also the colour the maze corridor is painted in — the
  * channel IS exposed sheet, so it must be exactly this value. */
-export const SHEET_PAPER = '#fdfcf7'
+export { SHEET_PAPER }
 
 /** How much of the container's own CSS-pixel edges the chrome (back/sound
  *  button row, the actions row) claims — `fitContentWithInsets`'s own
@@ -305,11 +307,11 @@ export function fitCameraContentWithInsets(
 
 /** The animated demo stroke's shipped colour — chalk-blue, readable over
  * paper. Extracted from the inline literal so `backdrop?.channel`'s own
- * contrast rule (design.md §3.2) can name it: `#0284c7` clears the paper by
+ * contrast rule (design.md §3.2) can name it: `#2f7d95` clears the paper by
  * a wide margin but fails the mountain stone channel's luma law by nearly
  * everything (gap 1), so a channelled backdrop swaps this for
  * `SHEET_PAPER` instead — chalk on rock reads, blue-on-blue-grey would not. */
-export const DEMO_STROKE = '#0284c7'
+export const DEMO_STROKE = '#2f7d95'
 
 /** Maze wall fill. A soft warm grey against the bone paper — docs/01 principle
  * 1 keeps the palette muted, so the walls read as SOLID without ever reading as
@@ -333,7 +335,7 @@ export const DEMO_STROKE = '#0284c7'
  * caps and joins. A tapered corridor is the same thing repeated per piece. This
  * is not a workaround for one engine — it removes the dependency on the feature,
  * which is why it is right whatever the child's browser turns out to be. */
-const MAZE_WALL = '#e2e8f0'
+const MAZE_WALL = '#e9dfc8'
 
 /** The maze wall repainted as a PLACE (`docs/09_GUIA_DE_ESTILO_VISUAL.md` §7:
  * "el 'afuera' del corredor no tiene identidad: es un relleno gris. Con esta
@@ -358,7 +360,7 @@ export const GROUND_FIELD = '#c9d7bd'
 const CORRIDOR_EARTH = '#d9c3ae'
 
 /** Corridor colour when it is a soft channel rather than a wall. */
-const CORRIDOR_FILL = '#cbd5e1'
+const CORRIDOR_FILL = '#e3d7bb'
 /** Settled and live ink. */
 export const INK_COLOR = '#1e293b'
 /** The live ink while the fingertip is outside the corridor: the same line
@@ -391,20 +393,6 @@ export interface TraceMarker {
   x: number
   y: number
 }
-
-/** Where the route ENDS (docs/03 section 7: the child is told where to start,
- * which way to go, and — since the goal marker — where they are heading).
- *
- * Deliberately NOT a second `TraceMarker`-shaped dot. A child who confuses the
- * two would trace the whole level backwards and fail the direction pillar for a
- * reason that is ours, not theirs, so the goal differs in SHAPE (nested hollow
- * diamonds vs. a solid disc) as well as in colour — the shape alone still
- * separates them for a colour-blind child, which colour alone would not. */
-const GOAL_OUTER_R = 34
-const GOAL_INNER_R = 16
-/** Muted ochre. Warm, clearly not the green start dot, and nothing saturated
- * (docs/01 principle 1). */
-const GOAL_COLOR = '#b45309'
 
 /** Local tangent hint: which way to go, in degrees. */
 export interface TraceDirectionArrow extends TraceMarker {
@@ -2135,7 +2123,7 @@ export default function TraceCanvas({
               key={`centre-${idx}`}
               d={cd}
               fill="none"
-              stroke="#94a3b8"
+              stroke="#b9a67c"
               strokeWidth={2}
               strokeDasharray="10 10"
               opacity={0.5}
@@ -2147,10 +2135,10 @@ export default function TraceCanvas({
         // The three-zone pauta. Fases 1-2 pass `surface='blank'` and get none
         // of it: a maze has no sky, no grass and no roots (docs/01 principle 1).
         <g>
-          <line x1={0} y1={SKY_GUIDE_Y} x2={viewBoxWidth} y2={SKY_GUIDE_Y} stroke="#94a3b8" strokeWidth={2} strokeDasharray="12 8" />
-          <line x1={0} y1={MIDDLE_GUIDE_Y} x2={viewBoxWidth} y2={MIDDLE_GUIDE_Y} stroke="#0ea5e9" strokeWidth={2.5} strokeDasharray="14 6" opacity={0.55} />
-          <line x1={0} y1={BASELINE_Y} x2={viewBoxWidth} y2={BASELINE_Y} stroke="#64748b" strokeWidth={3} strokeDasharray="18 8" />
-          <line x1={0} y1={ROOTS_GUIDE_Y} x2={viewBoxWidth} y2={ROOTS_GUIDE_Y} stroke="#64748b" strokeWidth={2.5} strokeDasharray="18 8" opacity={0.7} />
+          <line x1={0} y1={SKY_GUIDE_Y} x2={viewBoxWidth} y2={SKY_GUIDE_Y} stroke="#b9a67c" strokeWidth={2} strokeDasharray="12 8" />
+          <line x1={0} y1={MIDDLE_GUIDE_Y} x2={viewBoxWidth} y2={MIDDLE_GUIDE_Y} stroke="#3e9a7f" strokeWidth={2.5} strokeDasharray="14 6" opacity={0.55} />
+          <line x1={0} y1={BASELINE_Y} x2={viewBoxWidth} y2={BASELINE_Y} stroke="#8a744c" strokeWidth={3} strokeDasharray="18 8" />
+          <line x1={0} y1={ROOTS_GUIDE_Y} x2={viewBoxWidth} y2={ROOTS_GUIDE_Y} stroke="#8a744c" strokeWidth={2.5} strokeDasharray="18 8" opacity={0.7} />
         </g>
       )}
       {guideD && !inkHidden && (
@@ -2278,25 +2266,8 @@ export default function TraceCanvas({
         // when the route ends near where it starts the two nest instead of
         // occluding. Drawn before the start marker so green always wins the
         // centre.
-        <g
-          pointerEvents="none"
-          transform={`translate(${endMarker.x} ${endMarker.y})`}
-          opacity={0.85}
-        >
-          <polygon
-            points={`0,-${GOAL_OUTER_R} ${GOAL_OUTER_R},0 0,${GOAL_OUTER_R} -${GOAL_OUTER_R},0`}
-            fill="none"
-            stroke={inkOnly ? INK_COLOR : GOAL_COLOR}
-            strokeWidth={5}
-            strokeLinejoin="round"
-          />
-          <polygon
-            points={`0,-${GOAL_INNER_R} ${GOAL_INNER_R},0 0,${GOAL_INNER_R} -${GOAL_INNER_R},0`}
-            fill="none"
-            stroke={inkOnly ? INK_COLOR : GOAL_COLOR}
-            strokeWidth={4}
-            strokeLinejoin="round"
-          />
+        <g pointerEvents="none">
+          <GoalDiamond x={endMarker.x} y={endMarker.y} ink={inkOnly ? INK_COLOR : undefined} />
         </g>
       )}
       {routeMarkers && (
@@ -2305,36 +2276,8 @@ export default function TraceCanvas({
         <g pointerEvents="none">
           {routeMarkers.map(({ start, end }, idx) => (
             <g key={`route-marker-${idx}`}>
-              <g transform={`translate(${end.x} ${end.y})`} opacity={0.85}>
-                <polygon
-                  points={`0,-${GOAL_OUTER_R} ${GOAL_OUTER_R},0 0,${GOAL_OUTER_R} -${GOAL_OUTER_R},0`}
-                  fill="none"
-                  stroke={inkOnly ? INK_COLOR : GOAL_COLOR}
-                  strokeWidth={5}
-                  strokeLinejoin="round"
-                />
-                <polygon
-                  points={`0,-${GOAL_INNER_R} ${GOAL_INNER_R},0 0,${GOAL_INNER_R} -${GOAL_INNER_R},0`}
-                  fill="none"
-                  stroke={inkOnly ? INK_COLOR : GOAL_COLOR}
-                  strokeWidth={4}
-                  strokeLinejoin="round"
-                />
-              </g>
-              {start && (
-                <g>
-                  <circle
-                    cx={start.x}
-                    cy={start.y}
-                    r={22}
-                    fill={inkOnly ? 'none' : '#22c55e'}
-                    stroke={inkOnly ? INK_COLOR : 'none'}
-                    strokeWidth={inkOnly ? 3 : 0}
-                    opacity={0.9}
-                  />
-                  <circle cx={start.x} cy={start.y} r={5} fill="#ffffff" />
-                </g>
-              )}
+              <GoalDiamond x={end.x} y={end.y} ink={inkOnly ? INK_COLOR : undefined} />
+              {start && <StartDot x={start.x} y={start.y} ink={inkOnly ? INK_COLOR : undefined} />}
             </g>
           ))}
         </g>
@@ -2373,16 +2316,7 @@ export default function TraceCanvas({
       {startMarker && (!startArt || startDotBesideArt) && (
         // "Empezá desde el punto verde" (docs/03 §7).
         <g pointerEvents="none" className={idleNudgeActive ? 'cv-idle-nudge-start' : undefined}>
-          <circle
-            cx={startMarker.x}
-            cy={startMarker.y}
-            r={22}
-            fill={inkOnly && !startDotBesideArt ? 'none' : '#22c55e'}
-            stroke={inkOnly && !startDotBesideArt ? INK_COLOR : 'none'}
-            strokeWidth={inkOnly && !startDotBesideArt ? 3 : 0}
-            opacity={0.9}
-          />
-          <circle cx={startMarker.x} cy={startMarker.y} r={5} fill="#ffffff" />
+          <StartDot x={startMarker.x} y={startMarker.y} ink={inkOnly && !startDotBesideArt ? INK_COLOR : undefined} />
         </g>
       )}
       {demo && !inkHidden && armMayShow({ dark: !!reveal }) && (
@@ -2415,21 +2349,7 @@ export default function TraceCanvas({
         />
       )}
       {directionArrow && (
-        // A NOTCHED DART, not a plain triangle. The previous `0,-12 26,0 0,12`
-        // was 26 long and 24 wide — near-equilateral, so at the ~23 CSS px it
-        // renders at, no vertex read as "the point" and the eye simply picked
-        // the topmost one: the hint pointed wherever the tangent happened to
-        // tilt it. The swept-back barbs and the concave tail make the tip the
-        // only sharp vertex, so the direction is unambiguous at any angle.
-        // Rest orientation is +x, which is what `rotate(angle)` expects
-        // (see `screen/directionArrow.ts`).
-        <polygon
-          points="26,0 -14,-16 -5,0 -14,16"
-          fill={inkOnly ? INK_COLOR : "#22c55e"}
-          opacity={0.8}
-          transform={`translate(${directionArrow.x} ${directionArrow.y}) rotate(${directionArrow.angle})`}
-          pointerEvents="none"
-        />
+        <DirectionDart x={directionArrow.x} y={directionArrow.y} angle={directionArrow.angle} ink={inkOnly ? INK_COLOR : undefined} />
       )}
       {settledDs.length > 0 && !inkHidden && showSettledInk && (
         // Settled ink of the strokes already released in this attempt.

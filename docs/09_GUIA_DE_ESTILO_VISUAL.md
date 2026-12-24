@@ -31,6 +31,20 @@ Público: **chicos de 5 a 7 años que todavía no leen.** Nada de texto solo; to
   una sola por pantalla, ninguna mientras se traza. Al tocar, la pieza baja sobre su propia
   sombra y rebota al soltar (sin movimiento con movimiento reducido). Un control mide 64 px en
   tableta; en un teléfono apaisado el papel baja a 52 px y la zona de toque sigue en 64.
+- **La madera sostiene, el papel se gana.** Lo que agrupa cosas es una tabla de madera
+  (`WOOD_BOARD`, `WOOD_EDGE` en `puppet/rig.ts`): la barra de avance, el estante de tarjetas
+  de los chicos, el ropero. Un lugar vacío es un hueco en la madera; cuando el chico lo gana
+  aparece una tarjeta de papel levantada (`detective/PaperSocket.tsx`).
+- **Las marcas del camino también son papel** (`canvas/routeMarkers.tsx`): el punto verde
+  donde se empieza, la flecha y el rombo de la meta, planos y con su sombra. El punto sigue
+  siendo verde porque la voz lo nombra. La forma distingue inicio de meta, no solo el color.
+- **Ninguna pantalla es un fondo liso.** Las que son solo interfaz tienen su lugar
+  (`puppet/scene/rooms.ts`): la entrada del zoológico detrás de los perfiles y el vestidor
+  detrás del ropero.
+- **Un botón con palabras es solo para adultos** y lleva la clase `cv-paper-btn`
+  (`puppet/PaperButton.tsx`), con `--go` para la acción principal y `--clay` para borrar.
+- **El ícono de la app es el Pulpito del juego.** Se dibuja desde el títere con
+  `scripts/art/app_icons.cjs`; si cambia el personaje, se vuelve a correr.
 - **Lo que se lee va oscuro sobre claro.** `CHROME_INK` pasa 7:1 sobre un botón y sobre el
   globo (`puppet/chrome.test.ts`).
 

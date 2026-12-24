@@ -163,7 +163,7 @@ describe('the start octopus at OCTOPUS_SIZE never hides what lies under him', ()
     const html = renderToString(
       <LevelPlay level={getLevel('duck-trail1')} record={EMPTY_RECORD} onAttempt={() => undefined} onNext={() => undefined} onBack={() => undefined} />,
     )
-    expect(html).toContain('fill="#22c55e"')
+    expect(html).toContain('fill="#3f9e5f"')
   })
 
   it('when he holds the glass he stands exactly on his spot, never clamped off it at the sheet’s edge', () => {

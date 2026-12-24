@@ -26,7 +26,7 @@ import { CLUE_ART } from './assets'
 import { DETECTIVE_CASES, clueKindsOf } from './cases'
 
 /** Shipped accents this palette must stay clear of (`TraceCanvas.tsx:149,177,194`). */
-const GOAL_COLOR = '#b45309'
+const GOAL_COLOR = '#b85c3a'
 const HAZARD_COLOR = '#7e6a9e'
 const CARRIER_COLOR = '#5f8a86'
 

@@ -125,7 +125,7 @@ ${BUBBLE_POP_CSS}
 .cv-prologue-bubble .cv-captioned, .cv-prologue-bubble .cv-prologue-bubble-text { position: absolute; left: var(--cv-content-left); top: var(--cv-content-top); width: var(--cv-content-width); text-align: left; font-size: var(--cv-caption-font); line-height: ${LINE_HEIGHT}; }
 .cv-prologue-bubble .cv-captioned > svg { float: left; width: var(--cv-image-w); height: var(--cv-image-h); margin-right: var(--cv-gap); margin-bottom: ${FLOAT_BOTTOM_MARGIN_FRAC * 100}cqw; }
 .cv-prologue-bubble .cv-captioned--stack > svg { float: none; display: block; margin: 0 auto var(--cv-gap) auto; }
-.cv-prologue-bubble .cv-caption { font-size: var(--cv-caption-font); line-height: ${LINE_HEIGHT}; font-weight: 700; color: #1e293b; text-align: left; }
+.cv-prologue-bubble .cv-caption { font-size: var(--cv-caption-font); line-height: ${LINE_HEIGHT}; font-weight: 700; color: #22303a; text-align: left; }
 /* The "hear it again" button and the "go to the map" skip pill: both
    SIBLINGS of .cv-prologue-frame inside .cv-prologue, pinned to the SCREEN's
    own top corners — AdventureIntro.tsx's own .cv-intro-speak/.cv-intro-tool
@@ -151,7 +151,7 @@ ${BUBBLE_POP_CSS}
    14px label), never wide enough to need wrapping at any viewport this
    game ships. */
 .cv-prologue-skip .cv-captioned { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px; }
-.cv-prologue-skip .cv-caption { font-size: 14px; font-weight: 700; color: #1e293b; white-space: nowrap; }
+.cv-prologue-skip .cv-caption { font-size: 17px; font-weight: 700; color: #22303a; white-space: nowrap; }
 /* docs/25 P2-5 (tanda 1, item 1.3): the start tap. A browser will not speak
    before the page has seen a gesture, so on a first visit plate 0's line was
    silent. While audio is still locked, the WHOLE screen is one button (any

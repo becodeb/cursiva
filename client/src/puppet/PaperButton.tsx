@@ -4,7 +4,7 @@
 // so nothing here runs on the ticker and a control stays perfectly still until pressed
 // (`docs/01` §5).
 import type { CSSProperties } from 'react'
-import { PAPER_SHADOW_FILL } from './rig'
+import { PAPER_CARD_SHADOW, PAPER_EDGE, PAPER_SHADOW_FILL } from './rig'
 import { SceneLayers } from './scene/Scene'
 import { SCENE_SHADOW_TRANSFORM, type CutScene } from './scene/engine'
 
@@ -25,6 +25,13 @@ button[disabled]:active .cv-paper-face { transform: none; }
 button[data-paper-card]:not([disabled]):active { transform: translate(3px, 5px); box-shadow: none; transition: transform 50ms ease-out, box-shadow 50ms ease-out; }
 [data-paper-tap] { position: relative; }
 @media (max-height: 520px) { [data-paper-tap]::after { content: ""; position: absolute; inset: -6px; } }
+/* A control that has to be a word: only where an adult reads. A child's controls are objects. */
+.cv-paper-btn { box-sizing: border-box; min-height: 48px; padding: 8px 18px; border: 3px solid ${PAPER_EDGE}; border-radius: 16px; background: #fff4d8; box-shadow: ${PAPER_CARD_SHADOW}; color: #22303a; font-size: 17px; font-weight: 800; line-height: 1.2; cursor: pointer; }
+.cv-paper-btn[disabled] { opacity: 0.5; cursor: default; }
+.cv-paper-btn[aria-pressed="true"] { background: #ffe39a; border-color: #f2b632; }
+.cv-paper-btn--go { background: #f6c23a; border-color: #e58a24; }
+.cv-paper-btn--clay { color: #98432a; }
+.cv-paper-btn--clay-full { background: #a94e32; border-color: #843a23; color: #fffdf6; }
 /* One way to see where the keyboard is, on any colour of any place. */
 button:focus-visible { outline: 4px solid #22303a; outline-offset: 3px; box-shadow: 0 0 0 3px #fff4d8; border-radius: 14px; }
 /* The primary action on a screen you cross by tapping anywhere: always the same spot. */
@@ -70,6 +77,9 @@ function lift(scene: CutScene): CutScene {
   }
   return cut
 }
+
+/** `style` for a face whose size comes from a class instead of from the button around it. */
+export const SIZED_BY_CLASS: CSSProperties = { width: undefined, height: undefined }
 
 /** A cut with its ground shadow apart from everything that moves. The shadow is one group
  *  at the engine's own alpha, so overlapping pieces do not darken where they meet. */

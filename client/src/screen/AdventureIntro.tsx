@@ -143,7 +143,7 @@ ${BUBBLE_POP_CSS}
    breaking a word mid-letter -- this is an app for children learning to
    read. */
 .cv-intro-bubble .cv-captioned--stack > svg { float: none; display: block; margin: 0 auto var(--cv-gap) auto; }
-.cv-intro-bubble .cv-caption { font-size: var(--cv-caption-font); line-height: ${LINE_HEIGHT}; font-weight: 700; color: #1e293b; text-align: left; }
+.cv-intro-bubble .cv-caption { font-size: var(--cv-caption-font); line-height: ${LINE_HEIGHT}; font-weight: 700; color: #22303a; text-align: left; }
 /* T7: the "hear it again" button. T18: no longer pinned to the corner
    stage (docs/19 §4.2's "arriba están los botones") — a sibling of
    .cv-intro-frame inside .cv-intro, pinned to the SCREEN's own top
@@ -169,7 +169,7 @@ ${BUBBLE_POP_CSS}
    label's first glyph. An explicit row with a real gap never lets that
    happen, at any viewport. */
 .cv-intro-tool .cv-captioned { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 6px; }
-.cv-intro-tool .cv-caption { font-size: 14px; font-weight: 700; color: #1e293b; white-space: nowrap; }
+.cv-intro-tool .cv-caption { font-size: 17px; font-weight: 700; color: #22303a; white-space: nowrap; }
 `
 
 export interface AdventureIntroProps {

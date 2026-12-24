@@ -180,7 +180,9 @@ import {
 import { ArtImg, PlaceResidents, standingFigure, TRACE_PAPER } from '../puppet/ArtFigure'
 import { residentsOf } from '../zoo/residents'
 import { sceneFor } from '../puppet/scene/Scene'
-import { PAPER_CARD_SHADOW, PAPER_EDGE } from '../puppet/rig'
+import { PAPER_CARD_SHADOW, PAPER_EDGE, WOOD_BOARD, WOOD_EDGE } from '../puppet/rig'
+import { CHROME_INK, PAPER_ICONS } from '../puppet/chrome'
+import { PaperFace, SIZED_BY_CLASS } from '../puppet/PaperButton'
 import type { PuppetHandle } from '../puppet/Puppet'
 import CaptionedArt from '../detective/CaptionedArt'
 import TrailProgressBar, { ANIMAL_MAX_WIDTH } from '../detective/TrailProgressBar'
@@ -1189,7 +1191,7 @@ html, body, #root { margin: 0; padding: 0; }
  * on THIS row (not on the viewport, not relative to the back button) needs a
  * positioned ancestor no bigger than the row itself. */
 .cv-head { position: relative; flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.cv-title { margin: 0; font-size: 24px; font-weight: 700; color: #1e293b; text-align: right; }
+.cv-title { margin: 0; font-size: 24px; font-weight: 700; color: ${CHROME_INK}; text-align: right; }
 /* T7 (docs/18 D1/D24/D26): the "hear it again" button for the level's own
  * hint lives at the RIGHT END of .cv-head — the back button occupies the
  * left, the enclosure sign or the adventure bar (when either exists) is
@@ -1213,7 +1215,7 @@ html, body, #root { margin: 0; padding: 0; }
  * one backtick inside a comment here ends the string (the exact trap
  * PROLOGUE_CSS/INTRO_CSS/ZOO_CSS already carry this same warning for). */
 .cv-head-right { flex: 0 0 auto; display: flex; align-items: center; gap: 10px; }
-.cv-hint { flex: 0 0 auto; margin: 0; font-size: 28px; line-height: 1.3; color: #1e293b; }
+.cv-hint { flex: 0 0 auto; margin: 0; font-size: 28px; line-height: 1.3; color: ${CHROME_INK}; }
 /* T7 rework #2: was flex:1 1 auto (a flex-column sibling of .cv-sheet,
  * taking its place when the sheet was flex:1 1 auto too). Now a floating
  * card in its own right, same as .cv-top/.cv-foot — inset:0 so it can
@@ -1223,9 +1225,9 @@ html, body, #root { margin: 0; padding: 0; }
  * wide enough to clear .cv-top/.cv-foot's own tallest rendered height at
  * any breakpoint, so the card is never itself hidden under the back
  * button or the actions row. */
-.cv-portrait-guidance { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 90px 18px; border: 2px dashed #94a3b8; border-radius: 20px; background: rgba(255,255,255,0.72); color: #1e293b; font-size: 24px; line-height: 1.3; text-align: center; font-weight: 700; }
+.cv-portrait-guidance { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 90px 18px; border: 3px solid ${PAPER_EDGE}; box-shadow: ${PAPER_CARD_SHADOW}; border-radius: 20px; background: ${SHEET_PAPER}; color: ${CHROME_INK}; font-size: 24px; line-height: 1.3; text-align: center; font-weight: 700; }
 .cv-portrait-guidance strong { display: block; font-size: 30px; margin-bottom: 8px; }
-.cv-portrait-guidance span { display: block; color: #475569; font-size: 18px; font-weight: 600; }
+.cv-portrait-guidance span { display: block; color: #5f5a4c; font-size: 18px; font-weight: 600; }
 /* T7 rework #2: was position:relative;flex:1 1 auto (a flex column sibling
  * sharing space with the header/footer rows). Now fixed to the WHOLE
  * viewport — no padding, no flex sizing, nothing held back for chrome —
@@ -1327,9 +1329,9 @@ html, body, #root { margin: 0; padding: 0; }
   align-items: center;
   gap: 10px;
   padding: 5px 12px;
-  border-radius: 999px;
-  background: ${SHEET_PAPER};
-  border: 3px solid ${PAPER_EDGE};
+  border-radius: 20px;
+  background: ${WOOD_BOARD};
+  border: 3px solid ${WOOD_EDGE};
   box-shadow: ${PAPER_CARD_SHADOW};
   pointer-events: none;
   /* (V3, docs/25 section 5.4: "Barra de dolphin4 con ~16 casilleros,
@@ -1372,7 +1374,7 @@ html, body, #root { margin: 0; padding: 0; }
   content: "";
   position: absolute;
   inset: -4px;
-  border: 2.5px solid rgba(37, 99, 235, 0.75);
+  border: 4px solid ${SHEET_PAPER};
   border-radius: 16px;
   animation: pistas-current-pulse 1.6s ease-in-out infinite;
 }
@@ -1403,16 +1405,15 @@ html, body, #root { margin: 0; padding: 0; }
  * natural size already sits under this cap, so nothing here changes for it
  * -- object-fit is a no-op once content already fits its box. */
 .pistas-animal svg, .pistas-animal img { display: block; max-width: ${ANIMAL_MAX_WIDTH}px; object-fit: contain; }
-.pistas-slot { display: block; border-radius: 13px; background: rgba(255,255,255,0.42); }
+.pistas-slot { display: block; }
 .pistas-slot-shell-filed .pistas-slot {
   animation: pistas-store-pop 760ms cubic-bezier(.2,.9,.25,1.2) both;
-  box-shadow: 0 5px 9px rgba(63,111,143,.22);
 }
 .pistas-slot-shell-filed::after {
   content: "";
   position: absolute;
   inset: -7px;
-  border: 3px solid rgba(250, 204, 21, 0.82);
+  border: 3px solid #f6c23a;
   border-radius: 18px;
   opacity: 0;
   animation: pistas-slot-spark 900ms ease-out both;
@@ -1452,9 +1453,12 @@ html, body, #root { margin: 0; padding: 0; }
     animation: none;
   }
   .pistas-flight { display: none; }
-  .pistas-slot-shell-filed::after { opacity: 1; transform: none; border-color: rgba(250, 204, 21, 0.72); }
+  .pistas-slot-shell-filed::after { opacity: 1; transform: none; border-color: #f6c23a; }
 }
-.cv-result { flex: 0 0 auto; min-height: 96px; display: flex; flex-direction: column; justify-content: center; color: #1e293b; }
+.cv-row-dot { box-sizing: border-box; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; font-size: 20px; line-height: 1; font-weight: 800; background: #f3dfb6; border: 2px solid #d3a05f; color: #a87a3e; }
+.cv-row-dot--current { background: ${SHEET_PAPER}; border: 3px solid ${WOOD_EDGE}; color: ${CHROME_INK}; box-shadow: 2px 3px 0 rgba(16,28,24,.3); }
+.cv-row-dot--done { background: #3e9a7f; border: 3px solid #2f7a64; color: ${SHEET_PAPER}; box-shadow: 2px 3px 0 rgba(16,28,24,.3); }
+.cv-result { flex: 0 0 auto; min-height: 96px; display: flex; flex-direction: column; justify-content: center; color: ${CHROME_INK}; }
 .cv-pillars { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
 /* Each readout is a small paper card: warm edge, offset paper shadow, a drawn star (never a font glyph). */
 .cv-pillar { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px 6px 12px; border-radius: 14px; border: 3px solid ${PAPER_EDGE}; background: ${SHEET_PAPER}; box-shadow: 2px 4px 0 rgba(16,28,24,.3); font-size: 22px; font-weight: 800; line-height: 1.1; }
@@ -1495,7 +1499,7 @@ html, body, #root { margin: 0; padding: 0; }
   background: ${SHEET_PAPER};
   border: 3px solid ${PAPER_EDGE};
   box-shadow: ${PAPER_CARD_SHADOW};
-  color: #1e293b;
+  color: ${CHROME_INK};
   font-size: 22px;
   font-weight: 800;
   line-height: 1.25;
@@ -1520,9 +1524,9 @@ html, body, #root { margin: 0; padding: 0; }
 .cv-result-check { flex: none; width: 34px; height: 34px; display: block; }
 .cv-result-pill-icon .cv-result-check { width: 54px; height: 54px; }
 .cv-actions { flex: 0 0 auto; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-.cv-btn { min-height: 64px; padding: 0 28px; border-radius: 18px; border: 3px solid ${PAPER_EDGE}; box-shadow: ${PAPER_CARD_SHADOW}; background: ${SHEET_PAPER}; color: #1e293b; font-size: 20px; font-weight: 600; cursor: pointer; }
+.cv-btn { min-height: 64px; padding: 0 28px; border-radius: 18px; border: 3px solid ${PAPER_EDGE}; box-shadow: ${PAPER_CARD_SHADOW}; background: ${SHEET_PAPER}; color: ${CHROME_INK}; font-size: 20px; font-weight: 600; cursor: pointer; }
 .cv-btn-back { min-height: 56px; padding: 0 18px; }
-.cv-btn-ok { background: #dcfce7; border-color: #16a34a; }
+.cv-btn-ok { background: ${WOOD_BOARD}; border-color: ${WOOD_EDGE}; }
 .cv-btn-off { opacity: 0.45; cursor: default; }
 /* T50 (docs/23 D36): an icon-only button whose face is the author's own
  * round button art (detective/icons.tsx ButtonArt) drops the pill chrome —
@@ -1564,14 +1568,13 @@ html, body, #root { margin: 0; padding: 0; }
  * restated for animation rather than sound). */
 .cv-next-ready {
   transform: scale(1.15);
-  background: #22c55e;
-  border-color: #16a34a;
-  color: #ffffff;
+  background: #f6c23a;
+  border-color: #e58a24;
   animation: cv-next-pulse 1.4s ease-in-out infinite;
 }
 @keyframes cv-next-pulse {
-  0%, 100% { transform: scale(1.15); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5); }
-  50% { transform: scale(1.22); box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+  0%, 100% { transform: scale(1.15); }
+  50% { transform: scale(1.22); }
 }
 @media (prefers-reduced-motion: reduce) {
   .cv-next-ready { animation: none; }
@@ -2183,16 +2186,9 @@ export function isOffPath(routeCount: number, distance: number, corridorWidth: n
   return routeCount > 0 && distance > corridorWidth / 2
 }
 
-/** The success mark, drawn in code in the paper-cutout style (a green disc with a paper-white tick, no font
- *  glyph, no `url(#...)`). Decorative: the pill that holds it carries the spoken words. */
+/** The success mark. Decorative: the pill that holds it carries the spoken words. */
 function PaperCheck() {
-  return (
-    <svg className="cv-result-check" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
-      <circle cx="22" cy="22" r="20" fill="#2f8a6e" />
-      <circle cx="22" cy="22" r="20" fill="none" stroke="#256f58" strokeWidth="3" />
-      <path d="M12.5 23.5 L19.5 30.5 L32 14.5" fill="none" stroke={SHEET_PAPER} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
+  return <PaperFace scene={PAPER_ICONS.check} className="cv-result-check" style={SIZED_BY_CLASS} />
 }
 
 /** A pillar's star: gold paper when it is earned, a pale cut-out when it is not. */
@@ -2226,7 +2222,7 @@ function Pillar({
   return (
     // Sizing lives in `.cv-pillar` so a short viewport can shrink the readouts
     // and lay the three of them out on a single row (docs/04 §3.3).
-    <span className="cv-pillar" style={{ color: muted ? '#94a3b8' : '#1e293b' }}>
+    <span className="cv-pillar" style={{ color: muted ? '#8a8270' : CHROME_INK }}>
       <PaperStar on={filled && !muted} />
       {label} {value}
     </span>
@@ -2250,7 +2246,7 @@ function RowDots({ row, char }: { row: NotebookRowState; char: string }) {
     <div
       aria-hidden="true"
       data-cv-row-dots=""
-      style={{ position: 'absolute', left: '50%', top: 66, transform: 'translateX(-50%)', display: 'flex', gap: 10, pointerEvents: 'none' }}
+      style={{ position: 'absolute', left: '50%', top: 66, transform: 'translateX(-50%)', display: 'flex', gap: 8, pointerEvents: 'none' }}
     >
       {Array.from({ length: row.slots }, (_, i) => {
         const done = i < row.slot
@@ -2259,17 +2255,7 @@ function RowDots({ row, char }: { row: NotebookRowState; char: string }) {
           <span
             key={i}
             data-cv-row-dot={done ? 'done' : current ? 'current' : 'todo'}
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: 999,
-              display: 'grid',
-              placeItems: 'center',
-              font: '700 18px system-ui, sans-serif',
-              background: done ? '#2f8f83' : '#fffdf5',
-              color: done ? '#fffdf5' : '#8a97a6',
-              border: `3px ${current || done ? 'solid' : 'dashed'} ${done || current ? '#2f8f83' : '#a9b6c4'}`,
-            }}
+            className={`cv-row-dot${done ? ' cv-row-dot--done' : current ? ' cv-row-dot--current' : ''}`}
           >
             {char}
           </span>
@@ -5477,7 +5463,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
             <p
               className="cv-coach"
               role={restarted ? 'status' : undefined}
-              style={{ color: '#64748b' }}
+              style={{ color: '#5f5a4c' }}
             >
               {restarted ? RESTART_MESSAGE : standingHintFor(level, guideLevel, phase === 'demo')}
             </p>

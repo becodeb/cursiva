@@ -2,6 +2,7 @@
 // "PISTAS Rail Chrome"). Node environment, no DOM: every assertion runs on
 // the `renderToString` HTML string, following the pattern
 // `canvas/TraceCanvas.test.tsx` already uses for this repo.
+import { SOCKET_HOLLOW } from './PaperSocket'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import TraceCanvas from '../canvas/TraceCanvas'
@@ -173,7 +174,7 @@ describe('PistasRail slots', () => {
     )
     // Sockets, not marks: an unfiled PADDING slot renders an empty socket
     // with no art in it, so counting art would undercount the chrome.
-    const slotCount = (html: string) => (html.match(/<rect[^>]*rx="5"/g) ?? []).length
+    const slotCount = (html: string) => (html.match(/class="pistas-slot"/g) ?? []).length
     expect(slotCount(zero)).toBe(4)
     expect(slotCount(one)).toBe(4)
     expect(slotCount(four)).toBe(4)
@@ -199,10 +200,9 @@ describe('PistasRail slots', () => {
     expect(html).toContain(`data-art="${CLUE_ART.droplet.art.earned.href}"`)
   })
 
-  it('a drained slot shows the SAME clue art in its drained state, in a grey socket', () => {
+  it('a drained slot shows the SAME clue art in its drained state, in an empty hollow of the wood', () => {
     const html = renderToString(<PistasRail slots={[drainedSlot]} lampOn={false} />)
-    expect(html).toContain('fill="rgba(255,255,255,0.48)"')
-    expect(html).toContain(`stroke="${CLUE_DRAINED}"`)
+    expect(html).toContain(`fill="${SOCKET_HOLLOW}"`)
     // `drainedSlot` is the CORN trail, so this also pins that a slot shows
     // its own trail's art rather than a shared generic placeholder.
     expect(html).toContain(`data-art="${CLUE_ART.corn.art.drained.href}"`)

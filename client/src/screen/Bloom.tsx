@@ -19,7 +19,7 @@ export default function Bloom({ bloomed, family = 'ola' }: BloomProps) {
   const [replay, setReplay] = useState(0)
   if (!bloomed) {
     return (
-      <p role="status" style={{ textAlign: 'center', color: '#64748b', margin: '4px 0 0', fontSize: 15 }}>
+      <p role="status" style={{ textAlign: 'center', color: '#5f5a4c', margin: '4px 0 0', fontSize: 15 }}>
         Familia {family}: completá todas las letras para verla florecer
       </p>
     )
@@ -42,8 +42,8 @@ export default function Bloom({ bloomed, family = 'ola' }: BloomProps) {
               cy={-30}
               rx={21}
               ry={38}
-              fill="#fbbf24"
-              stroke="#d97706"
+              fill="#f0a3b4"
+              stroke="#d9788e"
               strokeWidth={2}
               initial={{ opacity: 0, scale: 0 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -54,13 +54,13 @@ export default function Bloom({ bloomed, family = 'ola' }: BloomProps) {
         ))}
         <motion.circle
           r={13}
-          fill="#b45309"
+          fill="#f6c23a"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.15 + PETALS.length * 0.08 }}
         />
       </svg>
-      <span style={{ display: 'block', color: '#b45309', fontWeight: 700 }}>¡La familia {family} floreció!</span>
+      <span style={{ display: 'block', color: '#22303a', fontWeight: 700 }}>¡La familia {family} floreció!</span>
     </motion.button>
   )
 }

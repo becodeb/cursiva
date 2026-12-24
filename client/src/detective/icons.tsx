@@ -7,8 +7,8 @@
 import type { CSSProperties } from 'react'
 import { SHEET_PAPER } from '../canvas/TraceCanvas'
 import { ArtImg } from '../puppet/ArtFigure'
-import { PAPER_ICONS } from '../puppet/chrome'
-import { PaperFace } from '../puppet/PaperButton'
+import { CHROME_INK, HAND, PAPER_ICONS } from '../puppet/chrome'
+import { PaperFace, SIZED_BY_CLASS } from '../puppet/PaperButton'
 import { paperPropFor } from '../puppet/props'
 import { PAPER_SHADOW_FILL } from '../puppet/rig'
 import { UI_BUTTON_ART, type ArtImage } from './assets'
@@ -20,7 +20,7 @@ import { UI_BUTTON_ART, type ArtImage } from './assets'
  */
 /** The shipped ink (`TraceCanvas.tsx`'s `INK_COLOR`): the same hand that draws the
  * child's own trace and the `PistasRail` word. */
-const ICON_INK = '#1e293b'
+const ICON_INK = CHROME_INK
 
 /** A control's whole face, in paper (`puppet/chrome.ts`): the wrapping `<button>`
  * drops its own chrome and keeps its `aria-label` and its tap size. Sized by its
@@ -73,20 +73,7 @@ export function CloseIcon() {
  *  its caller's own CSS, next to the lupa picture at the top of the page,
  *  never at this file's fixed 26px control-icon size. */
 export function NotebookPadIcon() {
-  return (
-    <svg viewBox="0 0 40 40" aria-hidden="true" focusable="false">
-      <rect x="9" y="5" width="25" height="32" rx="3" fill={PAPER_SHADOW_FILL} />
-      <rect x="8" y="3" width="25" height="32" rx="3" fill="#3e9a7f" />
-      <rect x="12" y="6" width="19" height="26" rx="1.5" fill={SHEET_PAPER} />
-      <circle cx="8" cy="10" r="1.8" fill={ICON_INK} />
-      <circle cx="8" cy="17" r="1.8" fill={ICON_INK} />
-      <circle cx="8" cy="24" r="1.8" fill={ICON_INK} />
-      <circle cx="8" cy="31" r="1.8" fill={ICON_INK} />
-      <line x1="14" y1="13" x2="28" y2="13" stroke={ICON_INK} strokeWidth={2} strokeLinecap="round" />
-      <line x1="14" y1="20" x2="28" y2="20" stroke={ICON_INK} strokeWidth={2} strokeLinecap="round" />
-      <line x1="14" y1="27" x2="24" y2="27" stroke={ICON_INK} strokeWidth={2} strokeLinecap="round" />
-    </svg>
-  )
+  return <PaperFace scene={PAPER_ICONS.pad} style={SIZED_BY_CLASS} />
 }
 
 /** Stands in for a missing animal whose OWN colour art is a placeholder
@@ -220,23 +207,5 @@ export const POINTING_HAND_VIEWBOX = { w: 64, h: 84 } as const
  */
 export function PointingHandIcon({ height, picture = false }: { height: number; picture?: boolean }) {
   const { w, h } = POINTING_HAND_VIEWBOX
-  return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      width={(height * w) / h}
-      height={height}
-      aria-hidden="true"
-      focusable="false"
-      {...(picture ? { 'data-cv-picture': 'true' } : {})}
-    >
-      <g fill="#f8d9b2" stroke="#b9875a" strokeWidth="2.5" strokeLinejoin="round">
-        <rect x="14" y="2" width="38" height="12" rx="4" fill="#3e9a7f" stroke="#2d7a63" />
-        <rect x="8" y="10" width="48" height="38" rx="15" />
-        <rect x="44" y="26" width="13" height="22" rx="6.5" />
-        <rect x="33" y="30" width="13" height="22" rx="6.5" />
-        <rect x="22" y="32" width="13" height="20" rx="6.5" />
-        <rect x="8" y="34" width="16" height="46" rx="8" />
-      </g>
-    </svg>
-  )
+  return <PaperFace scene={HAND} picture={picture} style={{ width: (height * w) / h, height }} />
 }

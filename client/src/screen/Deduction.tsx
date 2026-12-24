@@ -585,7 +585,7 @@ ${BUBBLE_POP_CSS}
 /* A strip of tape holding the photo up: flat, translucent paper. */
 .cv-evidence-tape { position: absolute; left: 32%; top: -7px; width: 36%; height: 14px; border-radius: 3px; background: rgba(255, 252, 240, 0.75); border: 2px solid rgba(180, 150, 100, 0.5); }
 /* The prompt pill: a pointing hand + a few words, centred over the cards. */
-.cv-deduction-prompt { position: absolute; margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.35em; border-radius: 999px; box-shadow: ${PAPER_CARD_SHADOW}; border: 3px solid #e4c55f; background: #ffe58a; color: #1e293b; font-weight: 800; white-space: nowrap; line-height: 1; }
+.cv-deduction-prompt { position: absolute; margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.35em; border-radius: 999px; box-shadow: ${PAPER_CARD_SHADOW}; border: 3px solid #e4c55f; background: #ffe58a; color: #22303a; font-weight: 800; white-space: nowrap; line-height: 1; }
 .cv-deduction-prompt > svg { flex: none; }
 /* Once the case is closed there is nothing left to tap: the pill goes (its
  * place is kept, so nothing moves). */
@@ -619,7 +619,7 @@ ${BUBBLE_POP_CSS}
  * the DOM ("Pato"), uppercase by paint: several screen readers spell a
  * genuinely all-caps short word letter by letter. One line, never broken
  * (the layout sizes the font from the picture). */
-.cv-caption { font-size: var(--cv-caption-font); line-height: 1.2; font-weight: 800; color: #1e293b; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
+.cv-caption { font-size: var(--cv-caption-font); line-height: 1.2; font-weight: 800; color: #22303a; text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; }
 /* [T21] The correct pick's own reveal pop. */
 @keyframes cv-reveal-pop {
   0% { transform: scale(0.85); }
@@ -680,7 +680,7 @@ ${BUBBLE_POP_CSS}
 .cv-deduction-bubble--mirror-x .cv-bubble-pop > svg { transform: scaleX(-1); }
 /* TEXT ONLY inside the bubble (deductionHint's own header): the content box
  * is the measured-safe rectangle DEDUCTION_BUBBLE_CONTENT describes. */
-.cv-deduction-bubble-text { position: absolute; left: var(--cv-content-left); top: var(--cv-content-top); width: var(--cv-content-width); margin: 0; font-size: var(--cv-caption-font); line-height: ${LINE_HEIGHT}; font-weight: 700; color: #1e293b; text-align: left; }
+.cv-deduction-bubble-text { position: absolute; left: var(--cv-content-left); top: var(--cv-content-top); width: var(--cv-content-width); margin: 0; font-size: var(--cv-caption-font); line-height: ${LINE_HEIGHT}; font-weight: 700; color: #22303a; text-align: left; }
 `
 
 export interface DeductionViewProps {
