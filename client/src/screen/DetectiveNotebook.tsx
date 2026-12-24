@@ -42,12 +42,19 @@ import { strokePath, writingViewBox } from './NotebookKeepsake'
 import NotebookPaper, { NotebookFrame, NotebookRule } from './NotebookPaper'
 import LetterStrip, { LETTER_STRIP_CSS } from './LetterStrip'
 import { learnedLetters } from '../zoo/letterStrip'
+import { pagesDone } from '../zoo/practicePath'
+import { stickerFor } from '../zoo/stickers'
+import StickerCard, { STICKER_CSS } from './StickerCard'
 
 /** An animal not found yet: its shape and nothing else, dark enough to wonder about. */
 const SILHOUETTE = '#4a5560'
 const WHO_LINE = '¿Dónde estará?'
 
 const NOTEBOOK_CSS = `
+${STICKER_CSS}
+/* The figuritas, one for each finished page, the newest first. */
+.cv-notebook-stickers { position: relative; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 2.4dvh 2.2%; padding: 1.4dvh 1% 2dvh; }
+.cv-notebook-sticker { flex: none; height: clamp(76px, 17dvh, 140px); padding: 0; border: none; background: none; cursor: pointer; }
 ${LETTER_STRIP_CSS}
 .cv-notebook-letters { position: relative; flex: none; padding: 0 0 1dvh; }
 /* position: fixed (not absolute): the map's own stage is a letterboxed 5:3
@@ -62,7 +69,7 @@ ${LETTER_STRIP_CSS}
    underneath. The padding keeps every card on the page, clear of the rings. */
 .cv-notebook-header, .cv-notebook-tools, .cv-notebook-grid { position: relative; }
 .cv-notebook-header { flex: none; display: flex; align-items: center; gap: 14px; padding: 0 0 1.4dvh; }
-.cv-notebook-header-right { min-width: var(--cv-tap-size, 64px); justify-content: flex-end; display: flex; align-items: center; gap: 8px; min-height: var(--cv-tap-size, 64px); }
+.cv-notebook-header-right { margin-left: auto; min-width: var(--cv-tap-size, 64px); justify-content: flex-end; display: flex; align-items: center; gap: 8px; min-height: var(--cv-tap-size, 64px); }
 .cv-notebook-tab { flex: none; width: var(--cv-tap-size, 64px); height: var(--cv-tap-size, 64px); box-sizing: border-box; border: none; background: transparent; padding: 0; cursor: pointer; }
 /* What the child wrote: their own strokes on the rule, nothing else on the page. */
 .cv-notebook-writing { position: relative; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 1.5dvh 2%; padding: 0 0 1dvh; }
@@ -315,7 +322,8 @@ export default function DetectiveNotebook({ records, onClose, highlightId, writi
     const row = ADVENTURES.find((a) => a.animal === id)
     return (row && familyLines[row.id]) ?? null
   }
-  const [page, setPage] = useState<'animals' | 'writing'>('animals')
+  const [page, setPage] = useState<'animals' | 'writing' | 'stickers'>('animals')
+  const stickers = Array.from({ length: pagesDone(records) }, (_, i) => stickerFor(i + 1)).reverse()
   const animals = notebookEntries(records)
   const earnedIds = new Set(earnedItems(records).map((item) => item.id))
 
@@ -364,7 +372,22 @@ export default function DetectiveNotebook({ records, onClose, highlightId, writi
         </button>
         {page === 'animals' && tools}
         <div className="cv-notebook-header-right">
-          {written.length > 0 && (
+          {stickers.length > 0 && page !== 'stickers' && (
+            <button
+              type="button"
+              className="cv-notebook-tab"
+              data-paper-tap=""
+              data-cv-notebook-tab="stickers"
+              aria-label="Mis figuritas"
+              onClick={() => {
+                playSfx('notebook')
+                setPage('stickers')
+              }}
+            >
+              <StickerCard sticker={stickers[0]} />
+            </button>
+          )}
+          {(written.length > 0 || page === 'stickers') && (
             <button
               type="button"
               className="cv-notebook-tab"
@@ -385,6 +408,24 @@ export default function DetectiveNotebook({ records, onClose, highlightId, writi
         <div className="cv-notebook-writing" data-cv-notebook-writing="">
           {written.map((writing) => (
             <WrittenPiece key={writing.key} writing={writing} />
+          ))}
+        </div>
+      )}
+      {page === 'stickers' && (
+        <div className="cv-notebook-stickers" data-cv-notebook-stickers="">
+          {stickers.map((sticker, i) => (
+            <button
+              key={stickers.length - i}
+              type="button"
+              className="cv-notebook-sticker"
+              aria-label={sticker.name}
+              onClick={() => {
+                playSfx('tap')
+                if (canAutoSpeak()) speak(sticker.name)
+              }}
+            >
+              <StickerCard sticker={sticker} tilt={((i * 7) % 9) - 4} />
+            </button>
           ))}
         </div>
       )}

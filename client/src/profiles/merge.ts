@@ -44,7 +44,7 @@ export interface Snapshot {
   readonly notebookOpened: boolean
   /** The animal and colour the child picked, so every device shows the same face. Fixed at creation. */
   readonly face: { readonly animal: string; readonly colour: string } | null
-  /** The local day the notebook page was last settled (`zoo/dailyPage.ts`). Absent when never stamped. */
+  /** From when the notebook had one page a day; kept so an older device still merges. */
   readonly lastDay?: string
 }
 

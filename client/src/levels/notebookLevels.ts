@@ -15,17 +15,29 @@ const FEEDBACK: LevelFeedback = { tone: true, haptics: true, rail: false }
 
 /** Wide enough for a fingertip at the zoom a letter is shown at. */
 const LETTER_CORRIDOR = 46
-const WORD_CORRIDOR = 60
+export const WORD_CORRIDOR = 60
 const BRIDGE_CORRIDOR = 56
 /** Far under a wobbly stroke's 75 to 80 (`game/letterScore.test.ts`): this pillar
  *  is there to stop a zigzag and a stroke made of stops, not a small hand. */
 const LETTER_MIN_FLUENCY = 35
-const LETTER_MIN_ACCURACY = 60
-const FREEHAND_MIN_ACCURACY = 50
+export const LETTER_MIN_ACCURACY = 60
+export const FREEHAND_MIN_ACCURACY = 50
+
+/** What every level written on the notebook's line shares. */
+export const BASE_LEVEL = {
+  phase: 5,
+  kind: 'path',
+  surface: 'ruled',
+  maze: false,
+  resetOnContact: false,
+  carrier: false,
+  feedback: FEEDBACK,
+  showGuide: true,
+} as const
 
 /** A letter or a word with a dot or a cross is the joined stroke and then one stroke for
  *  each pen lift, always in that order. The lifts are free; any more cost fluency. */
-function letterRules(minAccuracy: number, strokeCount = 1): LevelRules {
+export function letterRules(minAccuracy: number, strokeCount = 1): LevelRules {
   return {
     mustBeContinuous: strokeCount === 1,
     enforceOrder: true,
@@ -42,7 +54,7 @@ function strokesOf(char: string): string[] {
 }
 
 /** A window on the sheet: down to the baseline, up to whatever the writing reaches. */
-function bandFor(paths: readonly string[]): { y: number; height: number; width: number } {
+export function bandFor(paths: readonly string[]): { y: number; height: number; width: number } {
   const points = paths.flatMap((d) => flattenPathD(d).points)
   const xs = points.map((p) => p.x)
   const top = Math.min(...points.map((p) => p.y))
@@ -75,14 +87,14 @@ const SLOT_GAP = 150
 const ROW_MARGIN = 90
 
 /** The page for a row of `ROW_REPEAT` slots, each wide enough for a letter of `letterWidth`. */
-export function rowLayout(letterWidth: number): { width: number; slotWidth: number } {
+export function rowLayout(letterWidth: number, repeat = ROW_REPEAT): { width: number; slotWidth: number } {
   const slotWidth = Math.ceil(letterWidth + SLOT_GAP)
-  return { width: Math.max(640, slotWidth * ROW_REPEAT + ROW_MARGIN), slotWidth }
+  return { width: Math.max(640, slotWidth * repeat + ROW_MARGIN), slotWidth }
 }
 
 /** How far slot `index` (0-based) sits from the middle of the line. */
-export function slotShift(index: number, slotWidth: number): number {
-  return (index - (ROW_REPEAT - 1) / 2) * slotWidth
+export function slotShift(index: number, slotWidth: number, repeat = ROW_REPEAT): number {
+  return (index - (repeat - 1) / 2) * slotWidth
 }
 
 function letterView(char: string, shift = 0): LevelView {
@@ -101,8 +113,8 @@ interface LetterRow {
   /** The bridge whose gesture it starts with, the family that taught it, and how much of the
    *  child's line there is one gesture of this letter. */
   readonly from: readonly [bridgeLevelId: string, family: string, fraction: number]
-  /** Ends a sitting: back to the map, the rest waits there. Who cheers for it. */
-  readonly sittingEnd?: ArtImage
+  /** Who cheers when it is first written. */
+  readonly friend: ArtImage
 }
 
 const PUENTES = ['duck-puente', 'duck', 2 / 3] as const
@@ -114,39 +126,39 @@ const PICO = ['tip-puente', 'tip', 1 / 3] as const
 /** In the order a child reaches them: `zoo/journey.ts` follows the story, and
  *  the duck comes first (`docs/25` 4.6's pairs, each after its own family). */
 const LETTERS: readonly LetterRow[] = [
-  { char: 'm', named: 'la eme', anchor: 'mono', from: ['duck-puente', 'duck', 1], sittingEnd: ZOO_ANIMAL_ART.pato, description: 'Subo y bajo, tres puentes, sin levantar el dedo. ¡Mirá!' },
-  { char: 'n', named: 'la ene', anchor: 'nube', from: PUENTES, description: 'Subo y bajo, dos puentes, sin levantar el dedo. ¡Mirá!' },
-  { char: 'u', named: 'la u', anchor: 'uva', from: GUIRNALDA, sittingEnd: ZOO_ANIMAL_ART.pez, description: 'Subo, bajo con una pancita, subo y bajo. ¡Mirá!' },
-  { char: 'o', named: 'la o', anchor: 'oso', from: VUELTA, sittingEnd: ZOO_ANIMAL_ART.tortuga, description: 'Subo, doy la vuelta para atrás y termino arriba, en la banderita.' },
-  { char: 'a', named: 'la a', anchor: 'abeja', from: VUELTA, description: 'Subo, doy la vuelta para atrás, cierro arriba y bajo.' },
-  { char: 'l', named: 'la ele', anchor: 'luna', from: RULO, sittingEnd: ZOO_ANIMAL_ART.mono, description: 'Subo bien alto, doy la vuelta y bajo derecho a la raya.' },
-  { char: 'e', named: 'la e', anchor: 'erizo', from: RULO, sittingEnd: ZOO_ANIMAL_ART.mono, description: 'Subo un poquito, doy una vuelta chiquita y bajo a la raya.' },
+  { char: 'm', named: 'la eme', anchor: 'mono', from: ['duck-puente', 'duck', 1], friend: ZOO_ANIMAL_ART.pato, description: 'Subo y bajo, tres puentes, sin levantar el dedo. ¡Mirá!' },
+  { char: 'n', named: 'la ene', anchor: 'nube', from: PUENTES, friend: ZOO_ANIMAL_ART.pato, description: 'Subo y bajo, dos puentes, sin levantar el dedo. ¡Mirá!' },
+  { char: 'u', named: 'la u', anchor: 'uva', from: GUIRNALDA, friend: ZOO_ANIMAL_ART.pez, description: 'Subo, bajo con una pancita, subo y bajo. ¡Mirá!' },
+  { char: 'o', named: 'la o', anchor: 'oso', from: VUELTA, friend: ZOO_ANIMAL_ART.tortuga, description: 'Subo, doy la vuelta para atrás y termino arriba, en la banderita.' },
+  { char: 'a', named: 'la a', anchor: 'abeja', from: VUELTA, friend: ZOO_ANIMAL_ART.tortuga, description: 'Subo, doy la vuelta para atrás, cierro arriba y bajo.' },
+  { char: 'l', named: 'la ele', anchor: 'luna', from: RULO, friend: ZOO_ANIMAL_ART.mono, description: 'Subo bien alto, doy la vuelta y bajo derecho a la raya.' },
+  { char: 'e', named: 'la e', anchor: 'erizo', from: RULO, friend: ZOO_ANIMAL_ART.mono, description: 'Subo un poquito, doy una vuelta chiquita y bajo a la raya.' },
   // Part 2 (`docs/30`): a box of new letters before each new sign. Tramo 1.
-  { char: 't', named: 'la te', anchor: 'tortuga', from: PICO, sittingEnd: ZOO_ANIMAL_ART.pato, description: 'Subo, bajo derecho a la raya y salgo. Después, la rayita. ¡Mirá!' },
-  { char: 'i', named: 'la i', anchor: 'isla', from: PICO, description: 'Subo a la punta, bajo y salgo. Después, el puntito. ¡Mirá!' },
-  { char: 'p', named: 'la pe', anchor: 'pato', from: PICO, sittingEnd: ZOO_ANIMAL_ART.pato, description: 'Subo, bajo hasta el fondo, subo y doy la vuelta. ¡Mirá!' },
+  { char: 't', named: 'la te', anchor: 'tortuga', from: PICO, friend: ZOO_ANIMAL_ART.pato, description: 'Subo, bajo derecho a la raya y salgo. Después, la rayita. ¡Mirá!' },
+  { char: 'i', named: 'la i', anchor: 'isla', from: PICO, friend: ZOO_ANIMAL_ART.pato, description: 'Subo a la punta, bajo y salgo. Después, el puntito. ¡Mirá!' },
+  { char: 'p', named: 'la pe', anchor: 'pato', from: PICO, friend: ZOO_ANIMAL_ART.pato, description: 'Subo, bajo hasta el fondo, subo y doy la vuelta. ¡Mirá!' },
   // Tramo 2: d and g open with the turn of the a.
-  { char: 'd', named: 'la de', anchor: 'dedo', from: VUELTA, sittingEnd: ZOO_ANIMAL_ART.tortuga, description: 'Como la a, pero subo bien alto y bajo a la raya. ¡Mirá!' },
-  { char: 'g', named: 'la ge', anchor: 'gato', from: VUELTA, description: 'Como la a, pero bajo hasta el fondo y hago un rulo. ¡Mirá!' },
-  { char: 'r', named: 'la erre', anchor: 'rana', from: PICO, description: 'Subo a la punta, hago un hombrito y bajo a la raya. ¡Mirá!' },
+  { char: 'd', named: 'la de', anchor: 'dedo', from: VUELTA, friend: ZOO_ANIMAL_ART.tortuga, description: 'Como la a, pero subo bien alto y bajo a la raya. ¡Mirá!' },
+  { char: 'g', named: 'la ge', anchor: 'gato', from: VUELTA, friend: ZOO_ANIMAL_ART.tortuga, description: 'Como la a, pero bajo hasta el fondo y hago un rulo. ¡Mirá!' },
+  { char: 'r', named: 'la erre', anchor: 'rana', from: PICO, friend: ZOO_ANIMAL_ART.vibora, description: 'Subo a la punta, hago un hombrito y bajo a la raya. ¡Mirá!' },
   // Tramo 3.
-  { char: 'c', named: 'la ce', anchor: 'casa', from: VUELTA, sittingEnd: ZOO_ANIMAL_ART.delfin, description: 'Subo, doy media vuelta para atrás y salgo por la raya. ¡Mirá!' },
-  { char: 's', named: 'la ese', anchor: 'sol', from: PICO, description: 'Subo a la punta, bajo con una pancita y salgo por la raya.' },
-  { char: 'f', named: 'la efe', anchor: 'foca', from: RULO, description: 'Un rulo alto, bajo hasta el fondo y otro rulo abajo. ¡Mirá!' },
+  { char: 'c', named: 'la ce', anchor: 'casa', from: VUELTA, friend: ZOO_ANIMAL_ART.delfin, description: 'Subo, doy media vuelta para atrás y salgo por la raya. ¡Mirá!' },
+  { char: 's', named: 'la ese', anchor: 'sol', from: PICO, friend: ZOO_ANIMAL_ART.delfin, description: 'Subo a la punta, bajo con una pancita y salgo por la raya.' },
+  { char: 'f', named: 'la efe', anchor: 'foca', from: RULO, friend: ZOO_ANIMAL_ART.delfin, description: 'Un rulo alto, bajo hasta el fondo y otro rulo abajo. ¡Mirá!' },
   // Tramo 4. In Argentina the two are "ve corta" and "be larga": the sound is the same.
-  { char: 'v', named: 'la ve corta', anchor: 'vaca', from: PUENTES, sittingEnd: ZOO_ANIMAL_ART.abeja, description: 'Un puente, subo otra vez y termino arriba, en la banderita.' },
-  { char: 'b', named: 'la be larga', anchor: 'burro', from: RULO, description: 'Un rulo alto, bajo, subo un poco y termino en la banderita.' },
-  { char: 'j', named: 'la jota', anchor: 'jirafa', from: PICO, description: 'Subo, bajo al fondo y hago un rulo. Después, el puntito.' },
+  { char: 'v', named: 'la ve corta', anchor: 'vaca', from: PUENTES, friend: ZOO_ANIMAL_ART.abeja, description: 'Un puente, subo otra vez y termino arriba, en la banderita.' },
+  { char: 'b', named: 'la be larga', anchor: 'burro', from: RULO, friend: ZOO_ANIMAL_ART.abeja, description: 'Un rulo alto, bajo, subo un poco y termino en la banderita.' },
+  { char: 'j', named: 'la jota', anchor: 'jirafa', from: PICO, friend: ZOO_ANIMAL_ART.oveja, description: 'Subo, bajo al fondo y hago un rulo. Después, el puntito.' },
   // Tramo 5. The ñ comes last: it is the n, which by now is an old friend, with its hat.
-  { char: 'h', named: 'la hache', anchor: 'hoja', from: RULO, sittingEnd: ZOO_ANIMAL_ART.erizo, description: 'Un rulo alto, bajo derecho a la raya y hago un puente. ¡Mirá!' },
-  { char: 'y', named: 'la i griega', anchor: 'yoyó', from: GUIRNALDA, description: 'Como la u, pero bajo hasta el fondo y hago un rulo. ¡Mirá!' },
-  { char: 'z', named: 'la zeta', anchor: 'zapato', from: RULO, description: 'Subo, doy la vuelta, y abajo hago un rulo hasta el fondo.' },
-  { char: 'ñ', named: 'la eñe', anchor: 'ñandú', from: PUENTES, description: 'Como la ene, y al final su sombrerito. ¡Mirá!' },
+  { char: 'h', named: 'la hache', anchor: 'hoja', from: RULO, friend: ZOO_ANIMAL_ART.erizo, description: 'Un rulo alto, bajo derecho a la raya y hago un puente. ¡Mirá!' },
+  { char: 'y', named: 'la i griega', anchor: 'yoyó', from: GUIRNALDA, friend: ZOO_ANIMAL_ART.erizo, description: 'Como la u, pero bajo hasta el fondo y hago un rulo. ¡Mirá!' },
+  { char: 'z', named: 'la zeta', anchor: 'zapato', from: RULO, friend: ZOO_ANIMAL_ART.erizo, description: 'Subo, doy la vuelta, y abajo hago un rulo hasta el fondo.' },
+  { char: 'ñ', named: 'la eñe', anchor: 'ñandú', from: PUENTES, friend: ZOO_ANIMAL_ART.erizo, description: 'Como la ene, y al final su sombrerito. ¡Mirá!' },
   // Tramo 6: the four rare ones.
-  { char: 'q', named: 'la cu', anchor: 'queso', from: VUELTA, sittingEnd: ZOO_ANIMAL_ART.mono, description: 'Como la a, pero bajo al fondo y vuelvo. Después, la rayita.' },
-  { char: 'k', named: 'la ka', anchor: 'koala', from: RULO, description: 'Un rulo alto, bajo, hago un nudito y salgo por la raya. ¡Mirá!' },
-  { char: 'x', named: 'la equis', anchor: 'taxi', from: PICO, description: 'Una línea que sube. Después, otra que baja y la cruza. ¡Mirá!' },
-  { char: 'w', named: 'la doble ve', anchor: 'kiwi', from: GUIRNALDA, description: 'Como la u, subo otra vez y termino arriba, en la banderita.' },
+  { char: 'q', named: 'la cu', anchor: 'queso', from: VUELTA, friend: ZOO_ANIMAL_ART.mono, description: 'Como la a, pero bajo al fondo y vuelvo. Después, la rayita.' },
+  { char: 'k', named: 'la ka', anchor: 'koala', from: RULO, friend: ZOO_ANIMAL_ART.mono, description: 'Un rulo alto, bajo, hago un nudito y salgo por la raya. ¡Mirá!' },
+  { char: 'x', named: 'la equis', anchor: 'taxi', from: PICO, friend: ZOO_ANIMAL_ART.mono, description: 'Una línea que sube. Después, otra que baja y la cruza. ¡Mirá!' },
+  { char: 'w', named: 'la doble ve', anchor: 'kiwi', from: GUIRNALDA, friend: ZOO_ANIMAL_ART.mono, description: 'Como la u, subo otra vez y termino arriba, en la banderita.' },
 ]
 
 /** What a letter is called when it is said aloud on its own (`screen/LetterStrip.tsx`). */
@@ -230,7 +242,9 @@ function letterLevels(row: LetterRow): LevelConfig[] {
       guideBand: 'minimal',
       demoSeconds: 5,
       keepWriting: char,
-      notebook: { step: 'copy', text: char, freehand: true, modelDx: layout.modelDx },
+      // The first meeting with a letter ends here, with the model still beside it. Writing it
+      // from memory waits for the notebook pages, many turns later (`zoo/practicePath.ts`).
+      notebook: { step: 'copy', text: char, freehand: true, modelDx: layout.modelDx, sittingEnd: { named, animal: row.friend } },
     },
     {
       ...base,
@@ -242,23 +256,20 @@ function letterLevels(row: LetterRow): LevelConfig[] {
       guideBand: 'none',
       demoSeconds: 5,
       keepWriting: char,
-      notebook: { step: 'memory', text: char, freehand: true, ...(row.sittingEnd ? { sittingEnd: { named, animal: row.sittingEnd } } : null) },
+      notebook: { step: 'memory', text: char, freehand: true },
     },
   ]
 }
 
-/** Calco, copia, memoria: the routine again, without its dotted step. */
-function secondLetterIds(char: string): readonly string[] {
-  const [trace, , copy, memory] = letterLevelIds(char)
-  return [trace, copy, memory]
+/** The first meeting with a letter: over the line, over the dots, beside the model. */
+function meetingIds(char: string): readonly string[] {
+  return letterLevelIds(char).slice(0, 3)
 }
 
 interface WordRow {
   readonly id: string
   readonly word: string
   readonly animal: ArtImage
-  /** The word ends a sitting: its keepsake goes back to the map. */
-  readonly sittingEnd?: true
 }
 
 /** Each built only from letters practised before it (`docs/30` lists them by tramo). */
@@ -271,30 +282,30 @@ export const WORDS: readonly WordRow[] = [
   { id: 'palabra-ola', word: 'ola', animal: ZOO_ANIMAL_ART.mono },
   { id: 'palabra-luna', word: 'luna', animal: ZOO_ANIMAL_ART.mono },
   { id: 'palabra-tu', word: 'tu', animal: ZOO_ANIMAL_ART.pato },
-  { id: 'palabra-ti', word: 'ti', animal: ZOO_ANIMAL_ART.pato, sittingEnd: true },
+  { id: 'palabra-ti', word: 'ti', animal: ZOO_ANIMAL_ART.pato },
   { id: 'palabra-pan', word: 'pan', animal: ZOO_ANIMAL_ART.pato },
   { id: 'palabra-tapa', word: 'tapa', animal: ZOO_ANIMAL_ART.tortuga },
   { id: 'palabra-pino', word: 'pino', animal: ZOO_ANIMAL_ART.mono },
   { id: 'palabra-dedo', word: 'dedo', animal: ZOO_ANIMAL_ART.tortuga },
-  { id: 'palabra-gato', word: 'gato', animal: ZOO_ANIMAL_ART.tortuga, sittingEnd: true },
+  { id: 'palabra-gato', word: 'gato', animal: ZOO_ANIMAL_ART.tortuga },
   { id: 'palabra-rana', word: 'rana', animal: ZOO_ANIMAL_ART.tortuga },
-  { id: 'palabra-loro', word: 'loro', animal: ZOO_ANIMAL_ART.tortuga, sittingEnd: true },
+  { id: 'palabra-loro', word: 'loro', animal: ZOO_ANIMAL_ART.tortuga },
   { id: 'palabra-papa', word: 'papá', animal: ZOO_ANIMAL_ART.tortuga },
   { id: 'palabra-mama', word: 'mamá', animal: ZOO_ANIMAL_ART.tortuga },
   { id: 'palabra-casa', word: 'casa', animal: ZOO_ANIMAL_ART.delfin },
-  { id: 'palabra-sol', word: 'sol', animal: ZOO_ANIMAL_ART.delfin, sittingEnd: true },
+  { id: 'palabra-sol', word: 'sol', animal: ZOO_ANIMAL_ART.delfin },
   { id: 'palabra-foca', word: 'foca', animal: ZOO_ANIMAL_ART.delfin },
   { id: 'palabra-vaca', word: 'vaca', animal: ZOO_ANIMAL_ART.abeja },
-  { id: 'palabra-bebe', word: 'bebé', animal: ZOO_ANIMAL_ART.abeja, sittingEnd: true },
+  { id: 'palabra-bebe', word: 'bebé', animal: ZOO_ANIMAL_ART.abeja },
   { id: 'palabra-ojo', word: 'ojo', animal: ZOO_ANIMAL_ART.abeja },
   { id: 'palabra-yo', word: 'yo', animal: ZOO_ANIMAL_ART.erizo },
-  { id: 'palabra-hola', word: 'hola', animal: ZOO_ANIMAL_ART.erizo, sittingEnd: true },
+  { id: 'palabra-hola', word: 'hola', animal: ZOO_ANIMAL_ART.erizo },
   { id: 'palabra-taza', word: 'taza', animal: ZOO_ANIMAL_ART.erizo },
   { id: 'palabra-zapato', word: 'zapato', animal: ZOO_ANIMAL_ART.erizo },
   { id: 'palabra-ninio', word: 'niño', animal: ZOO_ANIMAL_ART.erizo },
   { id: 'palabra-queso', word: 'queso', animal: ZOO_ANIMAL_ART.mono },
-  { id: 'palabra-koala', word: 'koala', animal: ZOO_ANIMAL_ART.mono, sittingEnd: true },
-  { id: 'palabra-taxi', word: 'taxi', animal: ZOO_ANIMAL_ART.mono, sittingEnd: true },
+  { id: 'palabra-koala', word: 'koala', animal: ZOO_ANIMAL_ART.mono },
+  { id: 'palabra-taxi', word: 'taxi', animal: ZOO_ANIMAL_ART.mono },
   { id: 'palabra-kiwi', word: 'kiwi', animal: ZOO_ANIMAL_ART.mono },
 ]
 
@@ -370,7 +381,7 @@ function signLevel(row: SignRow): LevelConfig {
   }
 }
 
-function wordLevel({ id, word, animal, sittingEnd }: WordRow): LevelConfig {
+function wordLevel({ id, word, animal }: WordRow): LevelConfig {
   const config = buildWord(word.split(''))
   // The joined stroke, then the dots and crosses its letters leave for last.
   const paths = config.pathDefinition.segments ?? [config.pathDefinition.d]
@@ -396,7 +407,7 @@ function wordLevel({ id, word, animal, sittingEnd }: WordRow): LevelConfig {
     view: { width: 640, y, height },
     guideBand: 'full',
     keepWriting: word,
-    notebook: { step: 'word', text: word, animal, ...(sittingEnd ? { sittingEnd: { named: word, animal } } : null) },
+    notebook: { step: 'word', text: word, animal },
   }
 }
 
@@ -475,76 +486,71 @@ export const WORD_LEVELS: readonly LevelConfig[] = [...PLAIN_WORD_LEVELS, ...SIG
 /** The levels of each chapter, in play order. Here rather than in `zoo/`, because
  *  both the sectors and the adventures read it and adventures imports sectors. */
 export const CHAPTER_LEVEL_IDS = {
-  mn: ['duck-puente', ...letterLevelIds('m'), ...secondLetterIds('n')],
-  u: ['fish-puente', ...letterLevelIds('u'), 'palabra-un'],
-  oa: ['turtle-puente', ...letterLevelIds('o'), ...secondLetterIds('a'), 'palabra-no', 'palabra-mano'],
-  le: ['monkey-puente', ...letterLevelIds('l'), ...secondLetterIds('e'), 'palabra-la', 'palabra-el', 'palabra-ola', 'palabra-luna'],
-  // Part 2, tramo 1: five levels a sitting, as the others (`sittingEnd` on te, ti and pe).
+  mn: ['duck-puente', ...meetingIds('m'), ...meetingIds('n')],
+  u: ['fish-puente', ...meetingIds('u'), 'palabra-un'],
+  oa: ['turtle-puente', ...meetingIds('o'), ...meetingIds('a'), 'palabra-no', 'palabra-mano'],
+  le: ['monkey-puente', ...meetingIds('l'), ...meetingIds('e'), 'palabra-la', 'palabra-el', 'palabra-ola', 'palabra-luna'],
+  // Part 2, tramo 1.
   tip: [
     'tip-puente',
-    ...letterLevelIds('t'),
-    ...secondLetterIds('i'),
+    ...meetingIds('t'),
+    ...meetingIds('i'),
     'palabra-tu',
     'palabra-ti',
-    ...letterLevelIds('p'),
+    ...meetingIds('p'),
     'palabra-pan',
     'palabra-tapa',
     'palabra-pino',
   ],
   // The rest of the alphabet. No bridge level: the gestures are all known by now, and each
-  // letter opens on the one it starts with (`from`). Each chapter ends on a dictation of a
-  // word from an earlier sitting.
+  // letter opens on the one it starts with (`from`).
   dgr: [
-    ...letterLevelIds('d'),
-    ...secondLetterIds('g'),
+    ...meetingIds('d'),
+    ...meetingIds('g'),
     'palabra-dedo',
     'palabra-gato',
-    ...secondLetterIds('r'),
+    ...meetingIds('r'),
     'palabra-rana',
     'palabra-loro',
     'palabra-papa',
     'palabra-mama',
-    'dictado-gato',
   ],
   csf: [
-    ...letterLevelIds('c'),
-    ...secondLetterIds('s'),
+    ...meetingIds('c'),
+    ...meetingIds('s'),
     'palabra-casa',
     'palabra-sol',
-    ...secondLetterIds('f'),
+    ...meetingIds('f'),
     'palabra-foca',
-    'dictado-sol',
   ],
   vbj: [
-    ...letterLevelIds('v'),
-    ...secondLetterIds('b'),
+    ...meetingIds('v'),
+    ...meetingIds('b'),
     'palabra-vaca',
     'palabra-bebe',
-    ...secondLetterIds('j'),
+    ...meetingIds('j'),
     'palabra-ojo',
-    'dictado-vaca',
   ],
   hyz: [
-    ...letterLevelIds('h'),
-    ...secondLetterIds('y'),
+    ...meetingIds('h'),
+    ...meetingIds('y'),
     'palabra-yo',
     'palabra-hola',
-    ...secondLetterIds('z'),
+    ...meetingIds('z'),
     'palabra-taza',
     'palabra-zapato',
   ],
   // The ñ has a box of its own: one sitting, and the only letter of the alphabet that is ours.
-  enie: [...secondLetterIds('ñ'), 'palabra-ninio', 'dictado-hola'],
+  enie: [...meetingIds('ñ'), 'palabra-ninio'],
   qkxw: [
-    ...letterLevelIds('q'),
-    ...secondLetterIds('k'),
+    ...meetingIds('q'),
+    ...meetingIds('k'),
     'palabra-queso',
     'palabra-koala',
-    ...secondLetterIds('x'),
+    ...meetingIds('x'),
     'palabra-taxi',
-    ...secondLetterIds('w'),
+    ...meetingIds('w'),
     'palabra-kiwi',
-    'dictado-koala',
   ],
 } as const
 
@@ -562,9 +568,3 @@ export const SIGN_LEVEL_IDS = {
   pez: ['cartel-pez'],
   zoo: ['cartel-zoo'],
 } as const
-
-/** A second letter's dotted step is left out of the story: the child already knows the
- *  routine, and tracing then copying is what the evidence asks for (`docs/25` C8). The
- *  levels stay in the catalog, because a level id is never deleted: a child who filed
- *  one keeps it, and a dev link still opens it. */
-export const RESTING_LEVEL_IDS: readonly string[] = [...'naeigrsfbjyzñkxw'].map((char) => letterLevelIds(char)[1])

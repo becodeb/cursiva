@@ -2,9 +2,10 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { EMPTY_RECORD, type LevelRecord } from '../game/types'
 import { type Records } from './sectors'
-import { hasProgress, takeWelcomeBack, forgetWelcomed, markWelcomed, welcomeBackLine, WELCOME_BACK_FINISHED } from './welcomeBack'
+import { hasProgress, takeWelcomeBack, forgetWelcomed, markWelcomed, welcomeBackLine } from './welcomeBack'
 import { JOURNEY, nextJourneyStep } from './journey'
 import { adventureFor } from './adventures'
+import { STORY_PAGES, pageLine } from './practicePath'
 
 function filed(...ids: readonly string[]): Records {
   const out: Record<string, LevelRecord> = {}
@@ -58,9 +59,10 @@ describe('welcome back', () => {
     for (const line of lines) expect(line.length).toBeLessThanOrEqual(45)
   })
 
-  it('a finished story gets the closing greeting instead of a destination', () => {
+  it('a finished story still has a page of the notebook to offer', () => {
     let records: Records = {}
     for (const entry of JOURNEY) records = { ...records, ...filed(...(adventureFor(entry)?.levelIds ?? [entry])) }
-    if (nextJourneyStep(records) === null) expect(welcomeBackLine(records)).toBe(WELCOME_BACK_FINISHED)
+    expect(nextJourneyStep(records)).toBeNull()
+    expect(welcomeBackLine(records)).toBe(`¡Hola de nuevo! ${pageLine(STORY_PAGES + 1)}`)
   })
 })

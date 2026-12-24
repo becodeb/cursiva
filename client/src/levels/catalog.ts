@@ -19,6 +19,7 @@
 // export itself stays in `detective/assets.ts`, still registered in
 // `artManifest.test.ts`'s `REGISTERED` table — it ships no orphaned file,
 // it simply has no consumer left in this catalog.
+import { practiceLevel } from './practice'
 import {
   DUCKLING_ART,
   FLOWER_ART,
@@ -3324,9 +3325,9 @@ export const LEVELS: readonly LevelConfig[] = [
  */
 export const DEGRADED_LEVEL_IDS: readonly string[] = degraded
 
-/** Look up a level by id. Throws — an unknown id is a programming error. */
+/** Look up a level by id, the catalog's or one of the notebook pages'. Throws — an unknown id is a programming error. */
 export function getLevel(id: string): LevelConfig {
-  const level = LEVELS.find((l) => l.id === id)
+  const level = LEVELS.find((l) => l.id === id) ?? practiceLevel(id)
   if (!level) throw new Error(`Nivel no encontrado: ${id}`)
   return level
 }

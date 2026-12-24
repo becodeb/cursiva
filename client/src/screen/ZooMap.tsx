@@ -13,7 +13,7 @@
 import { ell } from '../puppet/geometry'
 import { PAPER_CARD_SHADOW, PAPER_EDGE, PAPER_SHADOW_FILL } from '../puppet/rig'
 import { SCENE_CSS, SceneLayers, sceneFor } from '../puppet/scene/Scene'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { flushSync } from 'react-dom'
 import CaptionedArt from '../detective/CaptionedArt'
 import { fitContentWithInsets, SHEET_PAPER } from '../canvas/TraceCanvas'
@@ -59,7 +59,7 @@ import {
   viewBoxRectToScreenRect,
   type Rect as FlightRect,
 } from '../zoo/rescueFlight'
-import { isDevMode, isPageDebug, isSectorDebug } from '../canvas/devMode'
+import { isDevMode, isSectorDebug } from '../canvas/devMode'
 import { earnedItems } from '../zoo/backpack'
 import MapSigns from './MapSigns'
 import { isSignStop, mapSigns, signMapLine, takeNewlyWritten } from '../zoo/signs'
@@ -108,7 +108,7 @@ import VoiceToggle from '../voice/VoiceToggle'
 import { AnimalFace, ColourSwatchStyle } from '../profiles/ProfileUi'
 import type { ProfileAnimal, ProfileColourId } from '../profiles/animals'
 import { logEvent } from '../telemetry'
-import { PAGE_LINE, localDay, pageForToday, saveLastDay } from '../zoo/dailyPage'
+import { pageDue as dueNow, pageLine, storyJustFinished, type NotebookPage } from '../zoo/practicePath'
 
 /** The one line of a family's own, to keep on the map and to walk along. */
 function lineFor(id: ZooAnimalId, lines: Partial<Record<string, TracedLine>>): TracedLine | null {
@@ -772,8 +772,8 @@ export interface ZooMapProps {
    *  directly — `App` hands it straight to the game shell without
    *  re-deriving anything, the same shape `HomeScreen`'s `onEnter` used. */
   onEnter: (levelId: string) => void
-  /** The notebook page of the day was tapped: its level ids, in play order. Without it the map never offers a page. */
-  onPage?: (levelIds: readonly string[]) => void
+  /** The notebook page that comes next was tapped. Without it the map never offers a page. */
+  onPage?: (page: NotebookPage) => void
   /** Override for `isSectorDebug(window.location.search)` — undefined in
    *  every real caller, which falls through to the window read below.
    *  Exists ONLY so `ZooMap.test.tsx` can exercise the debug overlay without
@@ -843,18 +843,11 @@ export default function ZooMap({ records, onEnter, onPage, debug, child, onChang
   // own registry-order fallback. `spotlightSector` is `null` exactly when
   // there is nothing left to guide the child toward — every sector the
   // ladder reaches is fully filed.
-  // The page of the day comes first, once per day: read BEFORE the day is stamped below, and
-  // while it is due Pulpito is the one target (the sector spotlight steps aside).
-  const [page] = useState<readonly string[] | null>(() => {
-    if (typeof window === 'undefined' || !onPage) return null
-    const force = isDevMode() && isPageDebug(window.location.search)
-    return pageForToday(records, activeStorageOrNull(), new Date(), { force })
-  })
+  // Between one new letter and the next come some pages of the notebook (`zoo/practicePath.ts`).
+  // While one is next, Pulpito is the one target and the sector spotlight steps aside.
+  const offersPages = onPage !== undefined
+  const page = useMemo(() => (offersPages ? dueNow(records) : null), [records, offersPages])
   const pageDue = page !== null
-  useEffect(() => {
-    // No page today (or none to offer): the day is stamped, so tomorrow can have one.
-    if (!pageDue) saveLastDay(activeStorageOrNull(), localDay(new Date()))
-  }, [pageDue])
   const journeyStep = nextJourneyStep(records)
   const spotlightSector = pageDue ? null : (journeyStep?.sector ?? null)
   // When the journey is done, the bubble falls back to `recentlyDiscovered`
@@ -875,7 +868,7 @@ export default function ZooMap({ records, onEnter, onPage, debug, child, onChang
   // `null`, so a future state where `discovered` resolves to something ELSE
   // while some adventure is still unfiled (`everyAdventureFiled`'s own
   // caveat) can never show the finale early.
-  const finale = !pageDue && spotlightSector === null && everyAdventureFiled(records)
+  const finale = (!pageDue || storyJustFinished(records)) && journeyStep === null && everyAdventureFiled(records)
   const stars = totalStars(records)
   // T8 item 3: "just earned a star" is a comparison against what the child
   // was shown LAST time the map was up (`zoo/stars.ts`'s own header on why
@@ -951,8 +944,8 @@ export default function ZooMap({ records, onEnter, onPage, debug, child, onChang
   const [pointing, setPointing] = useState(false)
   const bubbleContent = gift
     ? { art: WEARABLE_ART[gift.id], label: gift.giftLine }
-    : pageDue
-    ? { art: ZOO_OCTOPUS_PRINT_ART, label: PAGE_LINE }
+    : page && !finale
+    ? { art: ZOO_OCTOPUS_PRINT_ART, label: welcome ?? pageLine(page.number) }
     : pointing && spotlightSector
     ? { art: ZOO_OCTOPUS_PRINT_ART, label: POINT_TO_NEXT_LINE }
     : welcome
@@ -995,7 +988,7 @@ export default function ZooMap({ records, onEnter, onPage, debug, child, onChang
   // `'finale'` is a key no real `ZooSector.id` can ever collide with, the
   // same reason `bubbleSector?.id ?? null` (the pre-finale expression) never
   // collided with a real id either.
-  const bubbleKey = gift ? `gift-${gift.id}` : pageDue ? 'page' : finale ? 'finale' : (bubbleSector?.id ?? null)
+  const bubbleKey = gift ? `gift-${gift.id}` : finale ? 'finale' : pageDue ? 'page' : (bubbleSector?.id ?? null)
   const [bubbleVisible, setBubbleVisible] = useState(true)
 
   const [reopenNonce, setReopenNonce] = useState(0)
@@ -1446,7 +1439,7 @@ export default function ZooMap({ records, onEnter, onPage, debug, child, onChang
             </>
           )}
 
-          {/* The page of the day: the same dim layer, ring and arrow, around Pulpito. */}
+          {/* The notebook page: the same dim layer, ring and arrow, around Pulpito. */}
           {pageDue && (
             <>
               <path
@@ -1580,7 +1573,7 @@ export default function ZooMap({ records, onEnter, onPage, debug, child, onChang
             />
           ))}
 
-          {/* The page of the day: Pulpito and the arrow above him are the one way on. It sits last so no
+          {/* The notebook page: Pulpito and the arrow above him are the one way on. It sits last so no
               sector or animal hit-rect can take the tap. */}
           {pageDue && page && onPage && (
             <g
@@ -1590,13 +1583,13 @@ export default function ZooMap({ records, onEnter, onPage, debug, child, onChang
               data-page-target="true"
               className="cv-zoo-sector-control"
               onClick={() => {
-                logEvent('map-tap', { page: true, levelIds: page })
+                logEvent('map-tap', { page: true, levelIds: page.levelIds })
                 onPage(page)
               }}
               onKeyDown={(event) => {
                 if (event.key !== 'Enter' && event.key !== ' ') return
                 event.preventDefault()
-                logEvent('map-tap', { page: true, levelIds: page })
+                logEvent('map-tap', { page: true, levelIds: page.levelIds })
                 onPage(page)
               }}
             >

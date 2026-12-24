@@ -25,6 +25,7 @@ import { EMPTY_RECORD } from './game/types'
 import type { LevelRecord } from './game/types'
 import ScreenTransition from './screen/ScreenTransition'
 import { peekPendingDeparture } from './zoo/rescueFlight'
+import type { NotebookPage } from './zoo/practicePath'
 import ProfileGate, { bypassesPicker } from './profiles/ProfileGate'
 import { enterWithKey, startProfileSync } from './profiles/syncRuntime'
 import { onRemoteApplied } from './profiles/syncEvents'
@@ -46,7 +47,7 @@ const MainScreen = lazy(() => import('./screen/MainScreen'))
  * happens BEFORE the map, which the game shell never owns. */
 type Shell =
   | { at: 'map' }
-  | { at: 'game'; initial?: GameView; page?: readonly string[] }
+  | { at: 'game'; initial?: GameView; page?: NotebookPage }
   | { at: 'workbench' }
   | { at: 'prologue'; from?: number }
 
@@ -247,10 +248,10 @@ export function GameApp({ atMap = false }: GameAppProps = {}) {
             // straight to play for every other one.
             setShell({ at: 'game', initial: resolveEnterAction(levelId, records) })
           }}
-          // The notebook page of the day: its levels in a row, no narrative entry.
-          onPage={(levelIds) => {
+          // A page of the notebook: its levels in a row, no narrative entry.
+          onPage={(page) => {
             setTrip((n) => n + 1)
-            setShell({ at: 'game', initial: { view: 'play', levelId: levelIds[0] }, page: levelIds })
+            setShell({ at: 'game', initial: { view: 'play', levelId: page.levelIds[page.start] }, page })
           }}
         />
         {isDevMode() && (

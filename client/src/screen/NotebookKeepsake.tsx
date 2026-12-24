@@ -40,7 +40,7 @@ export function keepsakeLine(word: string, onSign = false): string {
 
 /** The end of a sitting says it is one: the map keeps the next letter for later. */
 export function sittingEndLine(named: string): string {
-  return `¡Ya sabés escribir ${named}! Ahora volvemos al mapa.`
+  return `¡Escribiste ${named}! Ya son amigos. La vamos a practicar juntos, de a poquito.`
 }
 
 /** What is said over the keepsake: a word that ends a sitting still says the word it wrote. */

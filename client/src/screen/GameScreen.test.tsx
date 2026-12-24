@@ -990,11 +990,13 @@ describe('keepsWritingPage: when the writing gets a page of its own', () => {
   it('keeps a word, a dictation and the end of a sitting, and not one more letter step', () => {
     expect(keepsWritingPage(notebook('palabra-mano'), false)).toBe(true)
     expect(keepsWritingPage(notebook('dictado-mano'), false)).toBe(true)
-    expect(keepsWritingPage(notebook('m-memoria'), false)).toBe(true)
-    expect(keepsWritingPage(notebook('m-copia'), false)).toBe(false)
+    expect(keepsWritingPage(notebook('m-copia'), false)).toBe(true)
+    expect(keepsWritingPage(notebook('m-punteado'), false)).toBe(false)
   })
 
-  it('does not stop the page of the day at a letter that ends a sitting in the story', () => {
-    expect(keepsWritingPage(notebook('m-memoria'), true)).toBe(false)
+  it('does not stop a notebook page at a letter that ends a sitting in the story, nor at its own lines', () => {
+    expect(keepsWritingPage(notebook('m-copia'), true)).toBe(false)
+    expect(keepsWritingPage(notebook('cuaderno-copia-ma'), true)).toBe(false)
+    expect(keepsWritingPage(notebook('palabra-un'), true)).toBe(true)
   })
 })

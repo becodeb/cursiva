@@ -5,6 +5,7 @@
 // memory, because a map visit remounts the screen and the greeting must not repeat.
 import { isFiled, type Records, type SectorId } from './sectors'
 import { nextJourneyStep } from './journey'
+import { pageDue, pageLine } from './practicePath'
 
 /** Where each sector is, said the way a child says it ("vamos al Bosque"). */
 const DESTINATION: Record<SectorId, string> = {
@@ -17,7 +18,7 @@ const DESTINATION: Record<SectorId, string> = {
   sendero: 'al Sendero',
 }
 
-/** Greeting for the finished story: nothing is left to point at. */
+/** Greeting for the moment nothing is left to point at (every sector still ahead is closed). */
 export const WELCOME_BACK_FINISHED = '¡Hola de nuevo! ¿Jugamos otra vez?'
 
 /** Whether the child has filed anything at all: the line between a first visit and a return. */
@@ -25,8 +26,10 @@ export function hasProgress(records: Records): boolean {
   return Object.keys(records).some((id) => isFiled(records, id))
 }
 
-/** The spoken and written greeting: short, voseo, and the next stop of the story. */
+/** The spoken and written greeting: short, voseo, and what comes next: a page or a stop. */
 export function welcomeBackLine(records: Records): string {
+  const page = pageDue(records)
+  if (page) return `¡Hola de nuevo! ${pageLine(page.number)}`
   const step = nextJourneyStep(records)
   if (!step) return WELCOME_BACK_FINISHED
   return `¡Hola de nuevo! Hoy vamos ${DESTINATION[step.sector.id]}.`
