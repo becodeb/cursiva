@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
+import { pickEncoding } from './static.mjs'
 import { createApp } from './app.mjs'
 
 let root, staticDir, dataDir, server, base
@@ -81,6 +82,33 @@ describe('static files', () => {
     })
     assert.equal(raw.encoding, 'gzip')
     assert.match(gunzipSync(raw.body).toString(), /<title>cursiva/)
+  })
+  it('prefers brotli, and respects a client that refuses an encoding', () => {
+    assert.equal(pickEncoding('gzip, deflate, br'), 'br')
+    assert.equal(pickEncoding('gzip;q=1.0, br;q=0'), 'gzip')
+    assert.equal(pickEncoding('identity'), null)
+    assert.equal(pickEncoding(undefined), null)
+  })
+  it('answers brotli that decodes to the same page', async () => {
+    const res = await fetch(base + '/index.html', { headers: { 'accept-encoding': 'br' } })
+    assert.equal(res.headers.get('content-encoding'), 'br')
+    assert.match(await res.text(), /<title>cursiva/)
+  })
+  it('answers 304 to a browser that already holds the current file', async () => {
+    const first = await fetch(base + '/index.html')
+    const etag = first.headers.get('etag')
+    const modified = first.headers.get('last-modified')
+    await first.text()
+    const status = async (headers) => {
+      const res = await fetch(base + '/index.html', { headers, cache: 'no-store' })
+      const text = await res.text()
+      if (res.status === 304) assert.equal(text, '')
+      return res.status
+    }
+    assert.equal(await status({ 'if-none-match': etag }), 304)
+    assert.equal(await status({ 'if-modified-since': modified }), 304)
+    assert.equal(await status({ 'if-none-match': 'W/"old"', 'if-modified-since': modified }), 200)
+    assert.equal(await status({ 'if-modified-since': 'Thu, 01 Jan 2015 00:00:00 GMT' }), 200)
   })
   it('does not escape the static root', async () => {
     const { get } = await import('node:http')

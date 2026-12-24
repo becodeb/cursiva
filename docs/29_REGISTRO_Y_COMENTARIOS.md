@@ -22,6 +22,7 @@ anónimo, o `null`), `teacher` (si el modo docente estaba activo) y `data` con e
 | `deduction-pick` | el chico elige un animal | `caseId`, `picked`, `correct` |
 | `map-tap` | toca un sector del mapa | `sector`, `isNextStop`, `opens` |
 | `level-complete` | un intento aprobado | `levelId`, `approvals`, `attempts` |
+| `error` | algo se rompió: una pantalla, un script o una promesa sin atender (cada error distinto una vez, hasta 10 por sesión) | `source` (`render`, `window`, `promise`), `message`, `stack`, y dónde estaba: `screen`, `levelId`, `caseId` |
 | `comment` | comentario de la docente | ver abajo |
 
 Los puntos de un trazo van en el sistema de coordenadas del nivel (alto 600, ancho `viewBox.w`).
