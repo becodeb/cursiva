@@ -8,7 +8,7 @@ import {
   ZOO_MAP_ART,
 } from '../../detective/assets'
 import { PAPER_SHADOW_FILL } from '../rig'
-import { clearScene, cutScene, SCENE_SHADOW_TRANSFORM, type CutScene, type SceneRect } from './engine'
+import { clearScene, cutScene, sceneShadowTransform, type CutScene, type SceneRect } from './engine'
 import { ZOO_MAP_SCENE } from './zooMap'
 import { SCENES, type SceneName } from './scenes'
 
@@ -84,7 +84,7 @@ export const SceneLayers = memo(function SceneLayers({ scene, still }: SceneLaye
         return (
           <g key={i} className={moving ? `cv-scene-${layer.motion}` : undefined} style={style}>
             {!layer.flat && (
-              <g transform={SCENE_SHADOW_TRANSFORM} fill={PAPER_SHADOW_FILL}>
+              <g transform={sceneShadowTransform(scene.shadow)} fill={PAPER_SHADOW_FILL}>
                 {layer.pieces.map((piece, j) => (
                   <path key={j} d={piece.d} />
                 ))}

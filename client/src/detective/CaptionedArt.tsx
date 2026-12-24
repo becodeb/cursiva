@@ -74,7 +74,7 @@ export default function CaptionedArt({ art, label, size, className, cropHeight, 
         // The ground a trace lies on is wider than the trace's own box.
         style={ground ? { overflow: 'visible' } : undefined}
       >
-        <ArtInSvg art={art} box={{ x: -width / 2, y: -size / 2, width, height: size }} ground={ground} />
+        <ArtInSvg art={art} box={{ x: -width / 2, y: -size / 2, width, height: size }} ground={ground} fit />
       </svg>
       <span className="cv-caption">{label}</span>
     </span>

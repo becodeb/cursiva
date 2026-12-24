@@ -406,6 +406,7 @@ export default function AdventureIntro({ adventure, records = NO_RECORDS, onStar
                 art={icon}
                 label={adventure.intro}
                 size={76}
+                ground
                 className={content.layout === 'stack' ? 'cv-captioned--stack' : undefined}
               />
             </span>

@@ -85,8 +85,8 @@ const CUTS: Readonly<Record<CoverKind, readonly Cut[]>> = {
 const GRID: Readonly<Record<CoverKind, readonly [cols: number, rows: number]>> = {
   sand: [5, 4],
   mud: [5, 4],
-  leaves: [6, 4],
-  glass: [4, 3],
+  leaves: [8, 6],
+  glass: [5, 4],
 }
 
 /** A steady pseudo-random number in [0, 1): the same pane always looks the same. */

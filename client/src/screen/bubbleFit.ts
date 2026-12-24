@@ -165,7 +165,7 @@ export const IMAGE_MAX_HEIGHT_FRAC = 0.92
  *  fine in the float layout. Capping the image at well under half the
  *  content box's height guarantees the stacked caption always keeps the
  *  majority of it, regardless of how tall the source art is. */
-export const IMAGE_STACK_MAX_HEIGHT_FRAC = 0.3
+export const IMAGE_STACK_MAX_HEIGHT_FRAC = 0.36
 
 /** Gap between the image and the caption, percent of the bubble's width —
  *  matches the pre-T18 CSS's `gap: 4cqw` (of the frame; restated here as a
