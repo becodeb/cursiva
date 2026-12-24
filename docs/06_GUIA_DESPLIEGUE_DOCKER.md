@@ -19,7 +19,8 @@ El juego sigue funcionando sin servidor: el progreso vive en `localStorage` de c
 ## 2. Archivos
 
 - `Dockerfile` — build multi-stage. Las imágenes base son multi-arch porque el host de despliegue es ARM64.
-- `server/` — el servidor Node sin dependencias: fallback SPA, assets con hash cacheados un año, `index.html`, `sw.js` y `manifest.webmanifest` sin caché, gzip, y `/api/progress/:llave` y `/api/health`. Reemplaza al nginx anterior (escucha en el mismo puerto 80). Tests: `npm run test:server`.
+- `server/` — el servidor Node sin dependencias: fallback SPA, assets con hash cacheados un año, `index.html`, `sw.js` y `manifest.webmanifest` sin caché, brotli o gzip, respuestas 304, y `/api/progress/:llave` y `/api/health`. Reemplaza al nginx anterior (escucha en el mismo puerto 80). Tests: `npm run test:server`.
+- `client/public/sw.js` — el service worker. El build le escribe adentro la versión (`client/scripts/precacheManifest.mjs`): sin ese cambio de bytes el navegador no lo vuelve a instalar y las tabletas se quedan con los archivos viejos. Al actualizar, copia de la caché anterior lo que no cambió y baja solo lo nuevo.
 - `docker-compose.yml` — un servicio, con el volumen `cursiva-data` montado en `/data` (las copias del progreso) y un healthcheck sobre `/api/health`, sin puertos publicados en el host: el despliegue real corre
   en Coolify, que enruta a través de su propia red/proxy (Traefik) sin necesidad de mapear puertos.
 - `.dockerignore` — deja afuera `node_modules`, `dist`, `.git`, `docs` y `openspec`.

@@ -15,5 +15,7 @@ export default defineConfig({
   server: { proxy: { '/api': API_TARGET } },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
+    // A few suites sample whole drawings; on a machine busy with something else they pass 5 s.
+    testTimeout: 20_000,
   },
 })

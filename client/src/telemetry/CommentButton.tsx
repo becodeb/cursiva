@@ -71,7 +71,6 @@ export default function CommentButton({ teacher }: CommentButtonProps) {
           className="cv-paper-btn"
           style={BUTTON}
           onClick={() => setOpen(true)}
-          aria-label="Dejar un comentario"
         >
           Comentar
         </button>
