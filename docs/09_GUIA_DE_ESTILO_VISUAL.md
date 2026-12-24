@@ -46,7 +46,8 @@ Público: **chicos de 5 a 7 años que todavía no leen.** Nada de texto solo; to
 - **Un camino son dos papeles** (`canvas/TraceCanvas.tsx`, `channelRim`): la tira y, debajo,
   otra un poco más ancha y más clara. El ancho que se puntúa no cambia.
 - **La oscuridad tiene borde** (`canvas/NightEdge.tsx`): copas, pasto y estrellas en los
-  márgenes, nunca donde hay algo escondido.
+  márgenes, nunca donde hay algo escondido. Al encontrar todo, la luz termina de abrirse y
+  quedan estrellas de papel (`canvas/NightStars.tsx`), sin discos de luz encima.
 - **Cada palabra tiene su dibujo** (`puppet/words.ts`, `WORD_PICTURE_ART`): un objeto por
   palabra, en la hoja de 200 unidades, y se tiene que reconocer a 36 px.
 - **Nada se corta.** Una marca sola en un globo se achica hasta entrar (`markSizeIn`), y un
