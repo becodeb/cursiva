@@ -1,10 +1,8 @@
-// ink.ts contract tests (trace-canvas "Ink Rendering"): the render is now a
-// CENTERLINE polyline (M…L…, no Z, no polygon fill), so a doubled-back stroke
-// cannot self-intersect-fill and leave "unfill" holes. Geometry asserted
-// independently (string shape, no mutation), not via a fill region.
+// ink.ts contract tests (trace-canvas "Ink Rendering"): an open centreline (no Z, no polygon
+// fill), so a doubled-back stroke cannot leave "unfill" holes.
 import { describe, expect, it } from 'vitest'
 import type { Point } from '../letters/types'
-import { inkPath, inkPolicyAllowsLive, inkPolicyAllowsSettled, resolveInkPolicy, traceInk } from './ink'
+import { createInkCurve, inkCurve, inkPolicyAllowsLive, inkPolicyAllowsSettled, resolveInkPolicy } from './ink'
 
 // A gentle S-curve — enough bends to prove the centerline carries the points.
 const arc: Point[] = [
@@ -17,57 +15,49 @@ const arc: Point[] = [
   { x: 700, y: 300 },
 ]
 
-describe('traceInk', () => {
-  it('returns the captured centerline in order and never mutates the input', () => {
-    const input = arc.map((p) => ({ ...p }))
-    const snapshot = input.map((p) => ({ ...p }))
-    const withPressure = input.map((p, i) => ({ ...p, pressure: 0.3 + i * 0.1 }))
-    const out = traceInk(withPressure)
-    traceInk(input)
-    expect(out).toEqual(arc.map((p) => [p.x, p.y] as [number, number]))
-    expect(input).toEqual(snapshot) // untouched
-    expect(withPressure.map(({ x, y }) => ({ x, y }))).toEqual(snapshot)
+describe('inkCurve', () => {
+  it('is empty with no points and only a start with one', () => {
+    expect(inkCurve([])).toBe('')
+    expect(inkCurve([{ x: 500, y: 320 }])).toBe('M500 320')
   })
 
-  it('handles a single point (tap) without crashing', () => {
-    expect(traceInk([{ x: 500, y: 320 }])).toEqual([[500, 320]])
+  it('joins two points with a straight line', () => {
+    expect(inkCurve([{ x: 10.123, y: 20.456 }, { x: 30, y: 40 }])).toBe('M10.12 20.46 L30 40')
   })
 
-  it('handles 2 points without crashing', () => {
-    expect(traceInk([{ x: 100, y: 400 }, { x: 900, y: 400 }]).length).toBe(2)
-  })
-})
-
-describe('inkPath', () => {
-  it('returns an empty d for an empty centerline', () => {
-    expect(inkPath([])).toBe('')
+  it('starts and ends exactly on the finger, and curves through the midpoints between', () => {
+    expect(inkCurve([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 10, y: 10 }])).toBe('M0 0 L5 0 Q10 0 10 5 L10 10')
   })
 
-  it('builds an M…L open polyline WITHOUT Z (centerline stroke, no fill holes)', () => {
-    const d = inkPath([[10.123, 20.456], [30, 40], [50.987, 60.001]])
-    expect(d).toBe('M10.12 20.46 L30 40 L50.99 60')
+  it('never closes the line, not even when it doubles back over itself (no fill holes)', () => {
+    const doubled = [100, 300, 500, 300, 100].map((x) => ({ x, y: 300 }))
+    const d = inkCurve(doubled)
     expect(d).not.toContain('Z')
-    expect(d.startsWith('M')).toBe(true)
+    expect(d.match(/Q/g)?.length).toBe(3)
   })
 
-  it('a doubled-back centerline stays a single open polyline (no Z → no holes)', () => {
-    // Trace forward then back over itself (the case that produced "unfill" holes
-    // with the old filled polygon).
-    const doubled: Point[] = [
-      { x: 100, y: 300 },
-      { x: 300, y: 300 },
-      { x: 500, y: 300 },
-      { x: 300, y: 300 },
-      { x: 100, y: 300 },
-    ]
-    const d = inkPath(traceInk(doubled))
-    expect(d.startsWith('M')).toBe(true)
-    expect(d).not.toContain('Z') // an open stroke cannot self-intersect-fill
-    // Every vertex is preserved (no polygon expansion).
-    expect(d.match(/L/g)?.length).toBe(4)
+  it('never mutates the captured points', () => {
+    const input = arc.map((p) => ({ ...p }))
+    inkCurve(input)
+    expect(input).toEqual(arc)
+  })
+
+  it('grown one point at a time it writes the same line as all at once', () => {
+    const grow = createInkCurve()
+    const live: Point[] = []
+    for (let i = 0; i < arc.length; i++) {
+      live.push(arc[i])
+      expect(grow(live)).toBe(inkCurve(arc.slice(0, i + 1)))
+    }
+  })
+
+  it('starts over when it is handed another stroke', () => {
+    const grow = createInkCurve()
+    grow(arc)
+    const next = [{ x: 1, y: 1 }, { x: 2, y: 2 }]
+    expect(grow(next)).toBe('M1 1 L2 2')
   })
 })
-
 
 describe('ink render policy', () => {
   it('uses exactly the three shipped policy values', () => {

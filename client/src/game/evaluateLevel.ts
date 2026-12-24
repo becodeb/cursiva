@@ -23,7 +23,7 @@ import { revealScore } from '../levels/revealGrid'
 import { spineScore } from '../levels/spines'
 import { waypointScore } from '../levels/waypoints'
 import type { LevelTarget } from '../levels/types'
-import { MAX_SQUATNESS, alignFreehand, dropStrayInk, squatness } from './freehand'
+import { MAX_SQUATNESS, alignFreehand, dropStrayInk, fullDots, squatness } from './freehand'
 import type { LevelAttempt } from './types'
 
 /** Total arc length of a point list — the sum of consecutive chord distances. */
@@ -208,8 +208,9 @@ export function evaluateLevel(
   const penLifts = target.routes.length - 1
   const written = freehand && penLifts === 0 ? dropStrayInk(strokes) : strokes
   const model = penLifts > 0 ? target.routes.map((route) => route.polyline) : target.polyline
-  const judged = freehand ? alignFreehand(written, model) : strokes
-  const tooFlat = freehand && squatness(written, model) > MAX_SQUATNESS
+  const shaped = freehand && penLifts > 0 ? fullDots(written, target.routes.map((r) => r.polyline)) : written
+  const judged = freehand ? alignFreehand(shaped, model) : strokes
+  const tooFlat = freehand && squatness(shaped, model) > MAX_SQUATNESS
   const judgedAll: Point[] = judged.flat()
 
   // ── Pilar 1: precisión — ¿se mantuvo dentro del camino? ────────────────────

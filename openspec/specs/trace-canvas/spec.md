@@ -77,15 +77,27 @@ The canvas SHALL capture `pointerdown`, `pointermove`, `pointerup`, and `pointer
 - WHEN p is converted
 - THEN the result MUST equal p transformed by the inverse screen CTM (within float epsilon) and fall inside `0..1000` × `0..600`
 
-### Requirement: Primary Pointer Only
+### Requirement: One Writing Pointer
 
-The canvas SHALL track exactly one active stroke. A second `pointerdown` while a stroke is active MUST be ignored (multi-pointer deferred beyond this slice). `pointercancel` MUST discard the active stroke and its ink.
+The canvas SHALL track exactly one active stroke. A pen MUST take the sheet from a touch, and touches MUST be ignored for 2 seconds after the pen was last seen. Between two touches, the one that moves is the one writing: a second touch MUST be ignored while the first one is drawing, and MUST take the stroke over when the first one rests (within 10 screen pixels of where it landed) and the second one moves or stays after it lifts. `pointercancel`, or losing the capture with no `pointerup`, MUST discard the active stroke and its ink and leave the canvas ready for the next touch.
 
 #### Scenario: Second finger ignored
 
-- GIVEN an active stroke from pointer 1
+- GIVEN a stroke being drawn by pointer 1
 - WHEN pointer 2 fires `pointerdown`/`pointermove`
 - THEN its points MUST NOT be appended to the stroke
+
+#### Scenario: Resting hand
+
+- GIVEN a hand resting still on the sheet
+- WHEN a finger lands and moves
+- THEN the finger's points MUST be the stroke, and the hand's MUST NOT
+
+#### Scenario: Palm and pen
+
+- GIVEN a palm on the sheet
+- WHEN a pen touches it
+- THEN the stroke MUST be the pen's alone
 
 #### Scenario: pointercancel clears
 
@@ -95,13 +107,13 @@ The canvas SHALL track exactly one active stroke. A second `pointerdown` while a
 
 ### Requirement: Ink Rendering
 
-Captured points MUST be rendered as fluid ink computed with perfect-freehand `getStroke`. Rendering is display-only and MUST NOT mutate captured data.
+Captured points, including the samples the browser bundles into one event, MUST be rendered as one open centreline that starts and ends on the first and last point and curves between the rest. Rendering is display-only and MUST NOT mutate captured data.
 
-#### Scenario: Stroke polygon generated
+#### Scenario: Open curve generated
 
 - GIVEN a captured stroke of at least 3 points
 - WHEN ink is computed
-- THEN a closed polygon outlining the input centerline MUST be produced
+- THEN an open curved path through the stroke MUST be produced, with no closing command
 
 ### Requirement: Arc-Length Resampling
 

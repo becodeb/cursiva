@@ -105,7 +105,8 @@ import { createTraceTone, type TraceTone } from '../canvas/traceTone'
 import { pulseOnLeaving } from '../canvas/haptics'
 import { railFade, railPull } from '../canvas/rail'
 import { multiCorridorTick, routeTrackStart, type RouteTrack } from './corridorTrack'
-import { releaseOutcome } from './levelCompletion'
+import { isDot } from '../game/freehand'
+import { judgeUnfinishedLetter, releaseOutcome } from './levelCompletion'
 import {
   emptySnakeColourState,
   wakingPulseIndex,
@@ -3703,7 +3704,12 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       // accuracy a measurement of the rail instead of the child (see `rail.ts`).
       const releasedReveal = releasedRevealState(level.reveal, snapshot, target.viewBoxWidth, revealStateRef.current)
       if (releasedReveal) setRevealState(releasedReveal)
-      const evaluated = evaluateLevel(snapshot, target, pointerType)
+      // The body of an `i` or a `t` is not the attempt yet: the dot or the cross is still to
+      // come. Judging it as one failed every such letter and cleared the body as the child
+      // went for the dot.
+      const unfinished = judgeUnfinishedLetter(snapshot, target, pointerType)
+      if (unfinished?.awaiting) return
+      const evaluated = unfinished?.attempt ?? evaluateLevel(snapshot, target, pointerType)
       // T39: the release decision lives in `screen/levelCompletion.ts`
       // (`releaseOutcome`, which states the root cause in full): a level
       // whose "done" is COUNTED in parts — spines, snake colour, collect
@@ -3888,14 +3894,17 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   // level, the authored `waypoints.start` for a routeless one that declares
   // it — the carrier-visibility repair, general (design.md §2.2). Byte-
   // identical to `target.polyline[0]` for every level that predates this.
-  const startMarker = target.start
+  // A letter waiting for its dot or its cross: which stroke comes next. The orange paw moves
+  // to where that one starts, wherever the page still shows a start at all.
+  const nextStroke = level.letters.length > 0 && !attempt && strokes.length > 0 && strokes.length < target.routes.length ? strokes.length : undefined
+  const startMarker = nextStroke === undefined || level.notebook?.freehand ? target.start : target.routes[nextStroke].polyline[0]
   // Where the start octopus's FEET actually land, on an art-corridor level:
   // beside the first piece's drawn body, not on the route's own point (which
   // sits on the body's centreline — `TraceStandingArt.at`'s own doc, N3).
   // Every other level keeps `undefined`, so `startArt` falls back to
   // `startMarker` exactly as it always has.
   const startArtAt = useMemo(() => octopusFeetOverride(target, !!segmentDef), [target, segmentDef])
-  const directionArrow = useMemo(() => directionArrowOf(target), [target])
+  const directionArrow = useMemo(() => (nextStroke === undefined ? directionArrowOf(target) : undefined), [target, nextStroke])
 
   // T33 (`odd/tasks/prewriting-stage-completion.md`, "help a stuck child"):
   // the idle nudge's own derived values — every one of them a pure function
@@ -4995,6 +5004,9 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
         // ends it, from the touch's own stroke-start path.
         enabled
         multiStroke
+        // Dotting an `i` is a tap for many hands: with its body on the page, a tap is the
+        // dot and not a stray touch.
+        tapMakesDot={nextStroke !== undefined && isDot(target.routes[nextStroke].polyline)}
         // Guide withdrawal (docs/03 §3). The corridor survives the full and
         // dotted bands; from `minimal` on there is nothing but the start point
         // and the arrow, and at `none` not even those — which is how phase 5

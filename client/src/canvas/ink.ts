@@ -1,27 +1,12 @@
-// Ink rendering (trace-canvas "Ink Rendering", T3.3): CENTERLINE polyline.
-// The captured `Point[]` is emitted as an open `M…L…` stroke — RENDER-ONLY,
-// never mutated (spec "Rendering is display-only…").
+// Ink rendering (trace-canvas "Ink Rendering", T3.3): an OPEN centreline, never
+// mutated and never scored (spec "Rendering is display-only…").
 //
-// Why a centerline stroke instead of the previous perfect-freehand polygon:
+// Why a centreline stroke instead of the previous perfect-freehand polygon:
 // a thick filled polygon self-intersects where the stroke doubles back on
 // itself, and the fill rule leaves visible "unfill" holes at those crossings.
 // A stroke (fill="none") has no interior to fill, so a doubled-back trace
-// stays solid with no holes. See ink.test.ts for the centerline contract.
+// stays solid with no holes. See ink.test.ts for the centreline contract.
 import type { Point } from '../letters/types'
-
-export interface InkOptions {
-  /** Stroke diameter in viewBox units (default 12). */
-  size?: number
-  /** Taper toward the ends (0 = none, 1 = full). */
-  thinning?: number
-  /** Outline smoothing (0–1) and streamline (point reduction) strength (0–1). */
-  smoothing?: number
-  streamline?: number
-}
-
-/** A centerline vertex, as carried straight from the captured points. */
-export type InkPoint = [number, number]
-
 
 export type InkRenderPolicy = 'settled' | 'live-only' | 'none'
 
@@ -55,21 +40,47 @@ export function inkPolicyAllowsSettled(policy: InkRenderPolicy): boolean {
   return policy === 'settled'
 }
 
-/**
- * Return the captured points as a centerline polyline (render-only). The
- * points are copied out as `[x, y]` tuples but NEVER mutated: downstream
- * evaluation (e.g. release scoring) reuses the untouched `Point[]`. `options`
- * is accepted for signature compatibility but the centerline render ignores it.
- */
-export function traceInk(points: readonly Point[], _options: InkOptions = {}): InkPoint[] {
-  return points.map((p) => [p.x, p.y] as InkPoint)
-}
-
 const round2 = (n: number): number => Math.round(n * 100) / 100
 
-/** SVG `d` for a centerline polyline: `M` first vertex, `L` the rest. NO `Z` —
- * an open stroke cannot self-intersect-fill, so doubled-back ink stays solid. */
-export function inkPath(polyline: readonly InkPoint[]): string {
-  if (polyline.length === 0) return ''
-  return polyline.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${round2(x)} ${round2(y)}`).join(' ')
+const midpoint = (a: Point, b: Point): Point => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+const at = (p: Point): string => `${round2(p.x)} ${round2(p.y)}`
+
+/**
+ * The child's line as a pen leaves it: captured points joined by curves instead of straight
+ * chords, so a fast loop on a slow tablet is round and not a polygon. Each captured point is
+ * the control point of a quadratic between the midpoints of its two chords; the line starts
+ * and ends exactly on the first and last point, so it never trails behind the finger.
+ *
+ * Returns a builder that remembers what it already wrote: a frame costs the points that
+ * arrived since the last one, not the whole stroke. Pass the same array while it grows; a
+ * different array starts a new line. RENDER ONLY, like everything in this file.
+ */
+export function createInkCurve(): (points: readonly Point[]) => string {
+  let source: readonly Point[] | null = null
+  let written = 0 // points already folded into `head`
+  let head = ''
+  return (points) => {
+    if (points !== source || points.length < written) {
+      source = points
+      written = 0
+      head = ''
+    }
+    if (points.length === 0) return ''
+    if (written === 0) {
+      head = `M${at(points[0])}`
+      written = 1
+    }
+    // A point is settled once the one after it is known.
+    for (; written < points.length - 1; written++) {
+      const p = points[written]
+      const mid = at(midpoint(p, points[written + 1]))
+      head += written === 1 ? ` L${at(midpoint(points[0], p))} Q${at(p)} ${mid}` : ` Q${at(p)} ${mid}`
+    }
+    return points.length === 1 ? head : `${head} L${at(points[points.length - 1])}`
+  }
+}
+
+/** The whole line at once, for a stroke that is already finished. */
+export function inkCurve(points: readonly Point[]): string {
+  return createInkCurve()(points)
 }

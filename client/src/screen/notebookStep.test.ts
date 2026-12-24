@@ -194,6 +194,6 @@ describe('compare after memory', () => {
 
   it('writes ink as one path, a move per stroke', () => {
     const d = inkPathD([[{ x: 1, y: 2 }, { x: 3, y: 4 }], [], [{ x: 5, y: 6 }]])
-    expect(d).toBe('M1.0 2.0L3.0 4.0M5.0 6.0')
+    expect(d).toBe('M1 2 L3 4M5 6')
   })
 })
