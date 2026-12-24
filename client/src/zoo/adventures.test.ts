@@ -56,7 +56,7 @@ describe('ADVENTURES', () => {
   // "Adventure Identifiers Regroup the Entrance Into Four Enclosures").
   it("declares fifteen rows: duck/sheep/llama, the entrance's four enclosures (peces/tortugas/monos/sendero), the night sector, the arena's snake and turtles, the forest's bee and monkeys, the pond's fish and dolphin, and the night sector's second adventure — the hedgehog (design.md §5, §6.1; free-trail-waypoints design.md §9; this change's §8; radial-spines design.md §8.2; add-caretaker-prologue design.md D7; promised-animals P2-P4 add `fish`/`turtles`/`monkeys`)", () => {
     // [`docs/25` 4.6] Four chapters of letters since then, one after each family, part 2's three signs and the box of letters.
-    expect(ADVENTURES).toHaveLength(23)
+    expect(ADVENTURES).toHaveLength(37)
     expect(ADVENTURES.map((a) => a.id)).toEqual([
       'duck',
       'sheep',
@@ -91,6 +91,21 @@ describe('ADVENTURES', () => {
       // Tramo 1: the box of letters by the pond, then the duck's sign.
       'letters-tip',
       'signs-pato',
+      // Tramos 2 to 6: the rest of the alphabet and its signs.
+      'letters-dgr',
+      'signs-tortuga',
+      'letters-csf',
+      'signs-delfin',
+      'letters-vbj',
+      'signs-oveja',
+      'signs-abeja',
+      'signs-vibora',
+      'letters-hyz',
+      'signs-erizo',
+      'signs-pez',
+      'letters-enie',
+      'letters-qkxw',
+      'signs-zoo',
     ])
 
     const duck = ADVENTURES[0]

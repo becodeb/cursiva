@@ -731,9 +731,14 @@ describe('buildLevelTarget — pushBand containment on wave crests (design.md §
   // Walks every catalog level through buildLevelTarget: ~3.5 s of work on the
   // dev host, which overruns vitest's 5 s default whenever the box is loaded.
   // A slow pass is not a failure; give it room.
-  it('keeps every catalog level with a corridor inside its own band, folded or not', { timeout: 30_000 }, () => {
+  it('keeps every catalog level with a corridor inside its own band, folded or not', { timeout: 60_000 }, () => {
+    // A word and its dictation are the same line: measured once.
+    const measured = new Set<string>()
     for (const level of LEVELS) {
       if (level.kind !== 'path' || level.paths.length === 0) continue
+      const line = JSON.stringify([level.paths, level.corridorWidth, level.taper, level.view])
+      if (measured.has(line)) continue
+      measured.add(line)
       const target = buildLevelTarget(level)
       if (target.ideal.length === 0) continue
       const band = nominalBand(level)

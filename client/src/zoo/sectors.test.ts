@@ -231,6 +231,9 @@ describe('Registry↔Catalog Structural Consistency', () => {
       // Part 2, tramo 1: the box of letters, then the duck's sign.
       ...CHAPTER_LEVEL_IDS.tip,
       'cartel-pato',
+      // Tramo 3, and the sign it allows.
+      ...CHAPTER_LEVEL_IDS.csf,
+      'cartel-delfin',
     ])
   })
 
@@ -247,6 +250,7 @@ describe('Registry↔Catalog Structural Consistency', () => {
       'llama-peak3',
       'llama-peak4',
       'cartel-llama',
+      'cartel-oveja',
     ])
   })
 
@@ -258,7 +262,11 @@ describe('Registry↔Catalog Structural Consistency', () => {
   // id per stop instead of two. The dropped twins never appear here again;
   // see the dedicated dropped-ids test below.)
   it("entrada's levels are one per enclosure, in the narrative play order peces/tortugas/monos/sendero, then the monkey's sign (part 2) — and entrada is never fogged (zoo-map spec)", () => {
-    expect(entrada.adventureIds).toEqual(['glass1', 'sand1', 'glass3', 'sand3', 'cartel-mono'])
+    expect(entrada.adventureIds).toEqual([
+      ...['glass1', 'sand1', 'glass3', 'sand3', 'cartel-mono', 'cartel-tortuga', 'cartel-pez'],
+      ...CHAPTER_LEVEL_IDS.qkxw,
+      'cartel-zoo',
+    ])
     for (const records of [{}, filed('sand3'), filed('glass1', 'sand1', 'glass3', 'sand3')]) {
       expect(entrada.unlockedWhen(records)).toBe(true)
     }
@@ -285,8 +293,11 @@ describe('Registry↔Catalog Structural Consistency', () => {
       order.push(next!)
       records = { ...records, ...filed(next!) }
     }
-    expect(order).toEqual(['glass1', 'sand1', 'glass3', 'sand3', 'cartel-mono'])
-    expect(order.map((id) => adventureFor(id)?.id)).toEqual(['peces', 'tortugas', 'monos', 'sendero', 'signs-mono'])
+    expect(order).toEqual(entrada.adventureIds)
+    expect(order.slice(0, 4)).toEqual(['glass1', 'sand1', 'glass3', 'sand3'])
+    expect([...new Set(order.map((id) => adventureFor(id)?.id))]).toEqual([
+      ...['peces', 'tortugas', 'monos', 'sendero', 'signs-mono', 'signs-tortuga', 'signs-pez', 'letters-qkxw', 'signs-zoo'],
+    ])
   })
 
   it('nocturna stays fogged until llama-peak4 is filed (zoo-map spec)', () => {
@@ -304,6 +315,9 @@ describe('Registry↔Catalog Structural Consistency', () => {
       'hedgehog2',
       'hedgehog3',
       'hedgehog4',
+      ...CHAPTER_LEVEL_IDS.hyz,
+      'cartel-erizo',
+      ...CHAPTER_LEVEL_IDS.enie,
     ])
     expect(nocturna.unlockedWhen({})).toBe(false)
     expect(nocturna.unlockedWhen(filed('sheep-hill4'))).toBe(false)
@@ -319,6 +333,8 @@ describe('Registry↔Catalog Structural Consistency', () => {
       'bee1', 'bee2', 'bee3', 'bee4',
       'monkey1', 'monkey2', 'monkey-lianas', 'monkey3', 'monkey4',
       ...CHAPTER_LEVEL_IDS.le,
+      ...CHAPTER_LEVEL_IDS.vbj,
+      'cartel-abeja',
     ])
     for (const records of [{}, filed('sand4', 'night4', 'llama-peak4')]) {
       expect(bosque.unlockedWhen(records)).toBe(false)
@@ -342,6 +358,8 @@ describe('Registry↔Catalog Structural Consistency', () => {
       'snake1', 'snake2', 'snake3', 'snake4',
       'turtle-huellas', 'turtle1', 'turtle2', 'turtle3', 'turtle4',
       ...CHAPTER_LEVEL_IDS.oa,
+      ...CHAPTER_LEVEL_IDS.dgr,
+      'cartel-vibora',
     ])
     expect(arena.unlockedWhen({})).toBe(false)
     expect(arena.unlockedWhen(filed('llama-peak4'))).toBe(false)

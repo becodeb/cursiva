@@ -90,6 +90,21 @@ describe('JOURNEY (guard: every ADVENTURES row start and every no-row block star
       // Tramo 1: the box of letters by the pond, then the duck's sign.
       'tip-puente',
       'cartel-pato',
+      // Tramos 2 to 6, each followed by the signs its letters allow; the gate comes last.
+      'd-calco',
+      'cartel-tortuga',
+      'c-calco',
+      'cartel-delfin',
+      'v-calco',
+      'cartel-oveja',
+      'cartel-abeja',
+      'cartel-vibora',
+      'h-calco',
+      'cartel-erizo',
+      'cartel-pez',
+      'enie-calco',
+      'q-calco',
+      'cartel-zoo',
     ])
   })
 })

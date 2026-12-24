@@ -25,7 +25,7 @@
 // d end. The stored `d` remains a SINGLE-M polyline, never split by M, so
 // guided/free trace and evaluate consume the word unchanged. Error strings
 // in Spanish, house style.
-import { DEFERRED_SECONDARY_CHARS, exitKindFor, type ExitKind } from './anchors'
+import { DEFERRED_SECONDARY_CHARS, baseCharOf, exitKindFor, type ExitKind } from './anchors'
 import { LETTER_REGISTRY } from './registry'
 import {
   flattenPathD,
@@ -199,14 +199,23 @@ export function sagExitIndex(points: Point[]): number {
   return i
 }
 
-/** Distance from `p` to the nearest vertex of `points`. */
-function nearestDistance(points: Point[], p: Point): number {
-  let best = Infinity
-  for (const q of points) {
-    const d = Math.hypot(q.x - p.x, q.y - p.y)
-    if (d < best) best = d
+/** A test for "some vertex of `points` is within `reach` of p". The points asked about follow
+ *  the same line, so each search starts at the vertex that answered the one before: every word
+ *  of the notebook is joined while the app loads, and a full scan per point took seconds. */
+function reachTest(points: Point[], reach: number): (p: Point) => boolean {
+  let last = 0
+  return (p) => {
+    for (let k = 0; k < points.length; k++) {
+      const i = (last + k) % points.length
+      const dx = points[i].x - p.x
+      const dy = points[i].y - p.y
+      if (dx * dx + dy * dy <= reach * reach) {
+        last = i
+        return true
+      }
+    }
+    return false
   }
-  return best
 }
 
 /**
@@ -315,6 +324,7 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
   const segmentOrder: Segment[] = []
   const parts: MemberParts[] = []
   const ideal: Array<readonly [number, number]> = []
+  const liftsBefore: number[] = [] // segments that start after a pen lift inside the word
   const deferredTails: Point[][] = [] // t/i/j tails, appended LAST in word order
   let prevExit: Point | null = null // previous member's effective exit
   let prevReach: number | null = null // x its untrimmed exit reached
@@ -322,6 +332,7 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
 
   for (let i = 0; i < members.length; i++) {
     const cfg = members[i]
+    const base = baseCharOf(cfg.character)
     const isDeferred = DEFERRED_SECONDARY_CHARS.has(cfg.character)
 
     // Placement depends on the PREVIOUS member's exit kind. Both kinds DROP the
@@ -344,12 +355,12 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
         // A slow rise (e, l) needs the whole run it was drawn with; a quick one, JOIN_RUN.
         const run = Math.max(JOIN_RUN, natural[trim].x - natural[0].x)
         dx = prevExit.x + run - natural[trim].x
-      } else if (cfg.character in SAG_ENTRY_RISE) {
-        const rise = SAG_ENTRY_RISE[cfg.character]
+      } else if (base in SAG_ENTRY_RISE) {
+        const rise = SAG_ENTRY_RISE[base]
         trim = Math.max(0, natural.findIndex((p) => p.y <= cfg.anchors.entry.y - rise))
-        dx = (prevReach ?? prevExit.x) + (cfg.character === 'e' ? LOW_LOOP_RUN : SAG_RUN) - natural[trim].x
+        dx = (prevReach ?? prevExit.x) + (base === 'e' ? LOW_LOOP_RUN : SAG_RUN) - natural[trim].x
       } else {
-        const tallLoop = TALL_LOOP_CHARS.has(cfg.character)
+        const tallLoop = TALL_LOOP_CHARS.has(base)
         trim = bridgeEntryIndex(natural, prevExit.y, tallLoop ? TALL_LOOP_RISE : BRIDGE_RISE)
         const run = tallLoop ? TALL_LOOP_RUN : BRIDGE_RUN
         dx = prevExit.x + run - natural[trim].x
@@ -373,7 +384,7 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
     const sags =
       next !== undefined &&
       exitKindFor(cfg.character) !== 'baseline' &&
-      next.character in SAG_ENTRY_RISE
+      baseCharOf(next.character) in SAG_ENTRY_RISE
     // ... and the rise of a high exit that a sagging bridge replaces.
     const mainEnd = sags ? sagExitIndex(split.main) + 1 : split.main.length
     const main = split.main.slice(trim, mainEnd)
@@ -414,11 +425,12 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
     // Translate the member's ideal cloud (the full stroke incl. secondaries —
     // the scoring target is the whole letter).
     const kept = [...main, ...tail]
+    const reachable = reachTest(kept, CONNECTOR_BAND + 1)
     const memberIdeal: Array<readonly [number, number]> = cfg.pathDefinition.ideal
       .map(([x, y]) => [round1(x + dx), round1(y + dy)] as const)
       // Ideal points of the dropped lead-in would be unreachable ink.
       .filter(
-        ([x, y]) => (trim === 0 && !sags) || nearestDistance(kept, { x, y }) <= CONNECTOR_BAND + 1,
+        ([x, y]) => (trim === 0 && !sags) || reachable({ x, y }),
       )
     ideal.push(...memberIdeal)
 
@@ -474,6 +486,8 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
     // Immediate segment: main (+ tail unless deferred).
     segmentOrder.push({ points: main, ms: 2600 })
     if (tail.length > 0 && !isDeferred) {
+      // The pen lifts inside the word (the second diagonal of an x), and the word goes on from there.
+      liftsBefore.push(segmentOrder.length)
       segmentOrder.push({ points: tail, ms: 600 })
     } else if (tail.length > 0) {
       deferredTails.push(tail)
@@ -486,9 +500,13 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
     prevChunk = tail.length > 0 && !isDeferred ? [...main, ...tail] : main
   }
 
-  // Everything up to here is the word's one joined stroke; what follows are the pen lifts.
-  const bodyPoints: Point[] = []
-  for (const seg of segmentOrder) for (const p of seg.points) bodyPoints.push(p)
+  // Everything up to here is the word's joined stroke (two, when an x lifts the pen on the
+  // way); what follows are the dots and crosses left for last.
+  const bodies: Point[][] = [[]]
+  segmentOrder.forEach((seg, index) => {
+    if (liftsBefore.includes(index)) bodies.push([])
+    bodies[bodies.length - 1].push(...seg.points)
+  })
 
   // Deferred secondaries (t/i/j), in word order, AFTER every letter+connector.
   for (const tail of deferredTails) {
@@ -561,10 +579,10 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
       checkpoints,
       // A word with a dot or a cross is the joined stroke plus one stroke per pen lift,
       // in writing order (the same shape a single `t` or `i` carries). Absent otherwise.
-      ...(deferredTails.length > 0
+      ...(deferredTails.length > 0 || bodies.length > 1
         ? {
-            mainEndArc: round2(polylineLength(bodyPoints)),
-            segments: [pathFromPoints(bodyPoints), ...deferredTails.map((tail) => pathFromPoints(tail))],
+            mainEndArc: round2(polylineLength(bodies[0])),
+            segments: [...bodies.map((body) => pathFromPoints(body)), ...deferredTails.map((tail) => pathFromPoints(tail))],
           }
         : {}),
     },

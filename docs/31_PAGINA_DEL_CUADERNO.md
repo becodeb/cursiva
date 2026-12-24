@@ -16,11 +16,20 @@ nada (los niveles se guardan como siempre, porque son los mismos).
 
 Una letra "aprendida" es la que tiene archivada su `-memoria`.
 
-1. **La letra más floja:** la aprendida cuya `-memoria` tiene la menor `bestAccuracy` (empata: más
-   fallos seguidos, más intentos, la más vieja en el orden de enseñanza). Se juega su `-copia`.
-2. **Una palabra de dos letras** ya archivada (`palabra-un`, `-no`, `-la`, `-el`) cuyas letras están
-   todas aprendidas; la de menor `bestAccuracy`.
-3. **Una palabra más larga** (`palabra-mano`, `-ola`, `-luna`), igual.
+Cada parte elige lo que más práctica pide: la menor suma de `bestAccuracy` y 8 puntos por cada vez
+que se hizo bien (en cualquiera de sus niveles). Sin esa cuenta volvería siempre lo mismo, porque
+`bestAccuracy` nunca baja; así una letra difícil vuelve unos días y después deja lugar a otra.
+
+1. **Una letra** aprendida (empata: más fallos seguidos, más intentos, la más vieja en el orden de
+   enseñanza). Se juega su `-copia`, o su `-memoria` si ya la sabe.
+2. **Una palabra de dos letras** archivada cuyas letras están todas aprendidas. Se juega
+   `palabra-<x>`, o `dictado-<x>` si ya la sabe.
+3. **Una palabra más larga**, igual.
+
+"Ya la sabe" es haber llegado a 75 de `bestAccuracy` (`READY_FOR_MEMORY`): recordar sin modelo es lo
+que fija la letra, y con menos que eso conviene volver a mirarla.
+
+Un nivel que en la historia corta la sesión (`sittingEnd`) no la corta en la página.
 
 Lo que no se puede ofrecer se salta. No hay página si hay menos de dos letras aprendidas, si hoy ya
 se ofreció, ni en el primer día del chico (no hay sello: no hay nada de ayer).

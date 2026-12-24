@@ -222,7 +222,7 @@ describe('coachMessage', () => {
 
   it('always returns something, even for an unclassified failure', () => {
     expect(coachMessage(attempt({ approved: false, failedPillar: null }))).toBe(
-      'Probá una vez más, tranquilo.',
+      'Probá una vez más, con calma.',
     )
   })
 })

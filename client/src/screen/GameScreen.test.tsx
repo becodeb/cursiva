@@ -36,6 +36,7 @@
 // twice for the same case (`caseSolvedId`, the dedicated `describe` block
 // below). Every OTHER level keeps exactly the D2-era behaviour this file's
 // own header used to describe unconditionally.
+import { getLevel } from '../levels/catalog'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderToString } from 'react-dom/server'
 
@@ -75,6 +76,7 @@ import GameScreen, {
   shouldUseViewTransition,
   SKIP_ATTEMPT,
   type GameView,
+  keepsWritingPage,
 } from './GameScreen'
 import { nextLevelId } from '../levels/catalog'
 import { EMPTY_RECORD, DETECTIVE_TRAIL_IDS, DUCK_TRAIL_IDS, type LevelRecord } from '../game/types'
@@ -979,5 +981,20 @@ describe('shouldUseViewTransition (prewriting-stage-completion T31 follow-up)', 
 
   it('false for a no-op "change" to the exact same view', () => {
     expect(shouldUseViewTransition(night2, night2, true, false)).toBe(false)
+  })
+})
+
+describe('keepsWritingPage: when the writing gets a page of its own', () => {
+  const notebook = (id: string) => getLevel(id).notebook!
+
+  it('keeps a word, a dictation and the end of a sitting, and not one more letter step', () => {
+    expect(keepsWritingPage(notebook('palabra-mano'), false)).toBe(true)
+    expect(keepsWritingPage(notebook('dictado-mano'), false)).toBe(true)
+    expect(keepsWritingPage(notebook('m-memoria'), false)).toBe(true)
+    expect(keepsWritingPage(notebook('m-copia'), false)).toBe(false)
+  })
+
+  it('does not stop the page of the day at a letter that ends a sitting in the story', () => {
+    expect(keepsWritingPage(notebook('m-memoria'), true)).toBe(false)
   })
 })

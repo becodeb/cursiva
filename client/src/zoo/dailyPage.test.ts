@@ -1,11 +1,11 @@
 // The notebook page of the day (`zoo/dailyPage.ts`). Node environment, no DOM.
 import { describe, expect, it } from 'vitest'
 import { EMPTY_RECORD, type LevelRecord } from '../game/types'
-import { LETTER_LEVELS, WORDS } from '../levels/notebookLevels'
+import { DICTATION_LEVELS, LETTER_LEVELS, WORDS, letterLevelIds } from '../levels/notebookLevels'
 import { getLevel } from '../levels/catalog'
 import { PER_CHILD_KEYS, type StorageLike } from '../profiles/storage'
 import { type Records } from './sectors'
-import { dailyPage, learnedLetterChars, loadLastDay, localDay, pageForToday, saveLastDay } from './dailyPage'
+import { dailyPage, learnedLetterChars, loadLastDay, localDay, pageForToday, READY_FOR_MEMORY, saveLastDay } from './dailyPage'
 
 const TODAY = '2026-12-17'
 const YESTERDAY = '2026-12-16'
@@ -63,16 +63,16 @@ describe('dailyPage', () => {
   it('part b: a learned two-letter word whose letters are all learned, the weaker one first', () => {
     const letters = learned({ m: 90, n: 90, u: 90, o: 90 })
     const records: Records = { ...letters, 'palabra-un': rec(95), 'palabra-no': rec(60) }
-    expect(dailyPage(records, TODAY, YESTERDAY)).toEqual(['m-copia', 'palabra-no'])
+    expect(dailyPage(records, TODAY, YESTERDAY)).toEqual(['m-memoria', 'palabra-no'])
     const only = dailyPage({ ...letters, 'palabra-un': rec(70) }, TODAY, YESTERDAY)
-    expect(only).toEqual(['m-copia', 'palabra-un'])
+    expect(only).toEqual(['m-memoria', 'palabra-un'])
   })
 
   it('part b skips a word with a letter not learned yet, and a word not filed', () => {
     // `la` needs l and a: the child has m, n, u only.
     const letters = learned({ m: 90, n: 90, u: 90 })
-    expect(dailyPage({ ...letters, 'palabra-la': rec(40) }, TODAY, YESTERDAY)).toEqual(['m-copia'])
-    expect(dailyPage({ ...letters, 'palabra-un': { ...EMPTY_RECORD, attempts: 4 } }, TODAY, YESTERDAY)).toEqual(['m-copia'])
+    expect(dailyPage({ ...letters, 'palabra-la': rec(40) }, TODAY, YESTERDAY)).toEqual(['m-memoria'])
+    expect(dailyPage({ ...letters, 'palabra-un': { ...EMPTY_RECORD, attempts: 4 } }, TODAY, YESTERDAY)).toEqual(['m-memoria'])
   })
 
   it('part c: a learned longer word, three levels in the full page', () => {
@@ -84,14 +84,14 @@ describe('dailyPage', () => {
       'palabra-ola': rec(60),
       'palabra-luna': rec(75),
     }
-    expect(dailyPage(records, TODAY, YESTERDAY)).toEqual(['m-copia', 'palabra-un', 'palabra-ola'])
+    expect(dailyPage(records, TODAY, YESTERDAY)).toEqual(['m-memoria', 'dictado-un', 'palabra-ola'])
   })
 
   it('every id it can return is an existing level, for every combination of what is learned', () => {
-    const known = new Set([...LETTER_LEVELS.map((l) => l.id), ...WORDS.map((w) => w.id)])
+    const known = new Set([...LETTER_LEVELS.map((l) => l.id), ...WORDS.map((w) => w.id), ...DICTATION_LEVELS.map((l) => l.id)])
     const chars = LETTER_LEVELS.filter((l) => l.id.endsWith('-memoria')).map((l) => l.letters![0])
     const records: Record<string, LevelRecord> = {}
-    for (const char of chars) records[`${char}-memoria`] = rec(70)
+    for (const char of chars) records[letterLevelIds(char)[3]] = rec(70)
     for (const row of WORDS) records[row.id] = rec(70)
     const page = dailyPage(records, TODAY, YESTERDAY)
     expect(page).not.toBeNull()
@@ -108,6 +108,40 @@ describe('dailyPage', () => {
     expect(dailyPage(records, TODAY, TODAY, { force: true })).toEqual(['m-copia'])
     expect(dailyPage(records, TODAY, '', { force: true })).toEqual(['m-copia'])
     expect(dailyPage(learned({ m: 60 }), TODAY, TODAY, { force: true })).toBeNull()
+  })
+})
+
+describe('the page over many days', () => {
+  it('does not bring back the same letter every day: each one done gives its place to the next', () => {
+    // `bestAccuracy` never drops, so without counting the practice `n` would come back forever.
+    let records = learned({ m: 80, n: 78, u: 82, o: 79 })
+    const seen: string[] = []
+    for (let day = 0; day < 8; day++) {
+      const [id] = dailyPage(records, TODAY, YESTERDAY)!
+      seen.push(id)
+      records = { ...records, [id]: { ...records[id]!, approvals: records[id]!.approvals + 1 } }
+    }
+    expect(seen[0]).toBe('n-memoria')
+    expect(new Set(seen).size).toBe(4)
+  })
+
+  it('still insists on a letter that went much worse than the others', () => {
+    let records = learned({ m: 95, n: 58 })
+    for (let day = 0; day < 3; day++) {
+      const [id] = dailyPage(records, TODAY, YESTERDAY)!
+      expect(id).toBe('n-copia')
+      records = { ...records, 'n-copia': rec(80, { approvals: day + 1 }) }
+    }
+  })
+
+  it('asks for a known word from memory, and shows the model again while it is shaky', () => {
+    const letters = learned({ m: 95, a: 95, n: 95, o: 95 })
+    expect(dailyPage({ ...letters, 'palabra-mano': rec(READY_FOR_MEMORY) }, TODAY, YESTERDAY)).toContain('dictado-mano')
+    expect(dailyPage({ ...letters, 'palabra-mano': rec(READY_FOR_MEMORY - 1) }, TODAY, YESTERDAY)).toContain('palabra-mano')
+  })
+
+  it('offers a word with an accent once its plain letters are learned', () => {
+    expect(dailyPage(learned({ p: 95, a: 95 }, { 'palabra-papa': rec(60) }), TODAY, YESTERDAY)).toContain('palabra-papa')
   })
 })
 

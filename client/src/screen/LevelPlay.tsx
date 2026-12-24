@@ -194,6 +194,7 @@ import { PISTAS_BAR_CHROME_PX, PISTAS_BUDGET_VW_FRAC, PISTAS_MIN_SLOT } from '..
 import { useNarration } from '../voice/useNarration'
 import { canAutoSpeak, isSpeaking, speak } from '../voice/narrator'
 import { recordApprovedStroke, type RawPoint } from '../zoo/tracedLine'
+import { WORD_ART } from '../detective/wordArt'
 import { recordWriting } from '../zoo/notebookWriting'
 import { transformPathD } from '../letters/svgLetter'
 import { exitKindFor } from '../letters/anchors'
@@ -207,6 +208,7 @@ import {
   MODEL_INK,
   notebookHelpFor,
   notebookBandFor,
+  writingEnd,
   REJECTED_ACT,
   SHORT_NOTEBOOK_PX,
   REJECTED_ACT_SECONDS,
@@ -1122,8 +1124,11 @@ export function seedCameraFor(
  */
 export const LAYOUT_CSS = `
 .cv-nb-octopus { position: absolute; right: 3.5%; bottom: 2%; height: min(30dvh, 200px); aspect-ratio: 1 / 1; pointer-events: none; z-index: 0; }
+/* What the word means: small, over the writing lines, where no letter goes down or up. */
+.cv-nb-word { position: absolute; left: 10%; top: 9%; height: min(15dvh, 110px); aspect-ratio: 1 / 1; pointer-events: none; z-index: 0; }
+.cv-nb-word > * { display: block; width: 100%; height: 100%; }
 .cv-nb-octopus > * { display: block; width: 100%; height: 100%; }
-@media (max-height: ${SHORT_NOTEBOOK_PX - 1}px) { .cv-nb-octopus { display: none; } }
+@media (max-height: ${SHORT_NOTEBOOK_PX - 1}px) { .cv-nb-octopus, .cv-nb-word { display: none; } }
 .cv-play, .cv-play * { box-sizing: border-box; }
 html, body, #root { margin: 0; padding: 0; }
 .cv-play {
@@ -4207,6 +4212,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   // A letter is written on the notebook page, wherever its chapter happens.
   const onNotebookPage = !!level.notebook
   const onSign = level.notebook?.surface === 'sign'
+  const wordArt = level.notebook ? WORD_ART[level.notebook.text] : undefined
   // An approved letter is alone on the page while he cheers: the dot, the arrow and the signs
   // that said where to start and end would only sit over it.
   const letterDone = onNotebookPage && !!attempt?.approved
@@ -4696,7 +4702,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
     const coachLine = attempt.approved
       ? undefined
       : level.notebook
-        ? letterCoachLine(attempt, level.notebook.step)
+        ? letterCoachLine(attempt, level.notebook.step, level.notebook.text)
         : !drawnPlace && !collectDef
           ? coachMessage(attempt)
           : undefined
@@ -4853,7 +4859,7 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
     )
   }, [level.peekingRule, level.notebook, target.paths, guideRequested, row?.ink])
   const notebookEnd =
-    onNotebookPage && showCorridor ? target.polyline[target.polyline.length - 1] : undefined
+    onNotebookPage && showCorridor ? writingEnd(target.routes.map((route) => route.polyline)) : undefined
   // Numbered arrows (`docs/25`): on the full guide of a letter, a "1" by the start dot, a small
   // chevron every so often along the line, and a "2" where a second stroke begins.
   const directionCues = useMemo(() => {
@@ -4866,8 +4872,9 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
     }))
   }, [level.notebook?.step, showShapeLine, target.routes])
   const compareModel = useMemo(
-    () => (comparing && strokes.length > 0 ? compareShift(target.polyline, strokes) : undefined),
-    [comparing, strokes, target.polyline],
+    // Every stroke of the model, as in the ink: without its marks an ñ sat higher than the child's.
+    () => (comparing && strokes.length > 0 ? compareShift(target.routes.flatMap((r) => r.polyline), strokes) : undefined),
+    [comparing, strokes, target.routes],
   )
   const exitCue = useMemo(() => {
     const text = level.notebook?.text
@@ -5008,6 +5015,11 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
       )}
       {/* Under the canvas: on a phone a long word starts where he stands, and the
        * start dot and the ink must stay on top of him. */}
+      {wordArt && (
+        <span className="cv-nb-word" aria-hidden="true" data-cv-word-art={level.notebook?.text}>
+          <ArtImg art={wordArt} still />
+        </span>
+      )}
       {onNotebookPage && (
         <span className="cv-nb-octopus" aria-hidden="true" ref={notebookBodyRef}>
           <ArtImg art={OCTOPUS_EMPTY_HANDED_ART} puppetRef={notebookFigureRef} />

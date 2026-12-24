@@ -1,9 +1,11 @@
 import { letraA } from './letra_a'
 import { letraC } from './letra_c'
 import type { LetterConfig } from './types'
-import { loadSvgLetters } from './svgLetter'
+import { accentedLetters } from './accents'
+import { loadSvgLetters, loadSvgPaths } from './svgLetter'
 
-const svgLetters = loadSvgLetters()
+const svgPaths = loadSvgPaths()
+const svgLetters = loadSvgLetters(svgPaths)
 
 // Single access point for letter configs (docs/07 section 4). Hand-drawn SVG
 // letters take PRIORITY over the Kalam fallback seeds (a, c): the later spread
@@ -12,6 +14,7 @@ const svgLetters = loadSvgLetters()
 export const LETTER_REGISTRY: Record<string, LetterConfig> = {
   ...{ a: letraA, c: letraC }, // Kalam fallback
   ...svgLetters, // user SVGs override the fallback
+  ...accentedLetters(svgPaths), // á é í ó ú ñ, over the plain letters
 }
 
 export function getLetterConfig(char: string): LetterConfig {

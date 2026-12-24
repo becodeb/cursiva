@@ -144,12 +144,17 @@ const EXPECTED_IDS = [
  *  ids are persisted the moment they ship, so they are spelled out here too. */
 const NOTEBOOK_IDS = [
   ...['duck-puente', 'fish-puente', 'turtle-puente', 'monkey-puente', 'tip-puente'],
-  ...'mnuoaletip'.split('').flatMap((c) => [`${c}-calco`, `${c}-punteado`, `${c}-copia`, `${c}-memoria`]),
+  ...'mnuoaletipdgrcsfvbjhyzñqkxw'.split('').map((c) => (c === 'ñ' ? 'enie' : c)).flatMap((c) => [`${c}-calco`, `${c}-punteado`, `${c}-copia`, `${c}-memoria`]),
   ...['palabra-un', 'palabra-no', 'palabra-mano', 'palabra-la', 'palabra-el', 'palabra-ola', 'palabra-luna'],
   ...['palabra-tu', 'palabra-ti', 'palabra-pan', 'palabra-tapa', 'palabra-pino'],
+  ...['palabra-dedo', 'palabra-gato', 'palabra-rana', 'palabra-loro', 'palabra-papa', 'palabra-mama', 'palabra-casa', 'palabra-sol', 'palabra-foca', 'palabra-vaca'],
+  ...['palabra-bebe', 'palabra-ojo', 'palabra-yo', 'palabra-hola', 'palabra-taza', 'palabra-zapato', 'palabra-ninio', 'palabra-queso', 'palabra-koala', 'palabra-taxi', 'palabra-kiwi'],
   // Part 2: a word written on an enclosure's wooden sign.
-  ...['cartel-llama', 'cartel-mono', 'cartel-pato'],
+  ...['cartel-llama', 'cartel-mono', 'cartel-pato', 'cartel-tortuga', 'cartel-delfin', 'cartel-oveja'],
+  ...['cartel-abeja', 'cartel-vibora', 'cartel-erizo', 'cartel-pez', 'cartel-zoo'],
 ]
+/** Every word once more, from memory: same names, `dictado-` for `palabra-`. */
+NOTEBOOK_IDS.push(...NOTEBOOK_IDS.filter((id) => id.startsWith('palabra-')).map((id) => id.replace('palabra-', 'dictado-')))
 /** The doc tables below predate the notebook levels, which carry their own rules
  *  and are checked on their own (`levels/notebookLevels.test.ts`). */
 const isNotebookLevel = (l: { id: string }) => NOTEBOOK_IDS.includes(l.id)
@@ -732,6 +737,12 @@ describe('LEVELS — inhibition hazards across the journey (T41)', () => {
     'letters-oa': 0,
     'letters-le': 0,
     'letters-tip': 0,
+    'letters-dgr': 0,
+    'letters-csf': 0,
+    'letters-vbj': 0,
+    'letters-hyz': 0,
+    'letters-enie': 0,
+    'letters-qkxw': 0,
   }
   const hazardLevels = (ids: readonly string[]) => ids.filter((id) => (getLevel(id).obstacles?.length ?? 0) > 0)
 
@@ -1664,7 +1675,13 @@ describe('levelsByPhase', () => {
       'hedgehog4',
     ])
     expect(levelsByPhase(4).map((l) => l.id)).toEqual(['f4-la', 'f4-ma'])
-    expect(levelsByPhase(5).map((l) => l.id)).toEqual(['palabra-un', 'palabra-no', 'palabra-mano', 'palabra-la', 'palabra-el', 'palabra-ola', 'palabra-luna', 'palabra-tu', 'palabra-ti', 'palabra-pan', 'palabra-tapa', 'palabra-pino', 'cartel-llama', 'cartel-mono', 'cartel-pato', 'f5-ala', 'f5-mama'])
+    expect(levelsByPhase(5).map((l) => l.id)).toEqual([
+      ...NOTEBOOK_IDS.filter((id) => id.startsWith('palabra-')),
+      ...NOTEBOOK_IDS.filter((id) => id.startsWith('cartel-')),
+      ...NOTEBOOK_IDS.filter((id) => id.startsWith('dictado-')),
+      'f5-ala',
+      'f5-mama',
+    ])
     const total = ([1, 2, 3, 4, 5] as Phase[]).reduce((n, p) => n + levelsByPhase(p).length, 0)
     expect(total).toBe(LEVELS.length)
   })

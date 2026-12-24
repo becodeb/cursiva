@@ -110,6 +110,14 @@ const CHANNEL_BACKDROPS = {
   monkeys: ADVENTURE_BACKDROP.monkeys!,
   sheep: ADVENTURE_BACKDROP.sheep!,
   llama: ADVENTURE_BACKDROP.llama!,
+  'letters-dgr': ADVENTURE_BACKDROP['letters-dgr']!,
+  'signs-tortuga': ADVENTURE_BACKDROP['signs-tortuga']!,
+  'letters-csf': ADVENTURE_BACKDROP['letters-csf']!,
+  'signs-delfin': ADVENTURE_BACKDROP['signs-delfin']!,
+  'signs-oveja': ADVENTURE_BACKDROP['signs-oveja']!,
+  'signs-pez': ADVENTURE_BACKDROP['signs-pez']!,
+  'letters-qkxw': ADVENTURE_BACKDROP['letters-qkxw']!,
+  'signs-zoo': ADVENTURE_BACKDROP['signs-zoo']!,
 }
 /** The one art-corridor row: its channel is the HOLLOW the snake lies in,
  * not a painted band (design.md §2.3) — kept in its own group so the
@@ -118,6 +126,16 @@ const CHANNEL_BACKDROPS = {
 const ART_CORRIDOR_BACKDROPS = {
   snake: ADVENTURE_BACKDROP.snake!,
 }
+/** Chapters of letters and signs that open on the place of an animal from another group: the
+ * SAME object as that animal's row, so its own laws already cover them. */
+const SHARED_PLACES = {
+  'letters-vbj': 'bee',
+  'signs-abeja': 'bee',
+  'signs-vibora': 'snake',
+  'letters-hyz': 'night',
+  'signs-erizo': 'hedgehog',
+  'letters-enie': 'night',
+} as const
 
 describe('Reveal veil luma law (docs/09:158, design.md §2.5)', () => {
   it('separates the reveal veil paint from the lightest thing it covers, for all thirteen backdrops (promised-animals P2-P4 add fish/turtles/monkeys)', () => {
@@ -137,8 +155,15 @@ describe('Reveal veil luma law (docs/09:158, design.md §2.5)', () => {
       ...Object.keys(ART_CORRIDOR_BACKDROPS),
       ...Object.keys(WAYPOINT_BACKDROPS),
       ...Object.keys(SPINE_BACKDROPS),
+      ...Object.keys(SHARED_PLACES),
     ])
     expect([...grouped].sort()).toEqual(Object.keys(ADVENTURE_BACKDROP).sort())
+  })
+
+  it('a chapter on a shared place is that place, not a copy of it', () => {
+    for (const [id, place] of Object.entries(SHARED_PLACES)) {
+      expect(ADVENTURE_BACKDROP[id as keyof typeof SHARED_PLACES], id).toBe(ADVENTURE_BACKDROP[place])
+    }
   })
 
   it('a hypothetical ungrouped row fails the completeness guard (sensitivity proof)', () => {
@@ -148,6 +173,7 @@ describe('Reveal veil luma law (docs/09:158, design.md §2.5)', () => {
       ...Object.keys(ART_CORRIDOR_BACKDROPS),
       ...Object.keys(WAYPOINT_BACKDROPS),
       ...Object.keys(SPINE_BACKDROPS),
+      ...Object.keys(SHARED_PLACES),
     ])
     const registryKeysWithHypothetical = [...Object.keys(ADVENTURE_BACKDROP), 'hypothetical']
     expect([...grouped].sort()).not.toEqual(registryKeysWithHypothetical.sort())

@@ -6,7 +6,8 @@
 // Pure over the records, the date and the last stamped day. The one piece of memory, the
 // day stamp, lives in the child's own storage under `PER_CHILD_KEYS.lastDay`; reading and
 // writing it never throws, like every other per-child key.
-import { LETTER_LEVELS, WORDS, letterLevelIds } from '../levels/notebookLevels'
+import { LETTER_LEVELS, WORDS, dictationId, letterLevelIds } from '../levels/notebookLevels'
+import { baseCharOf } from '../letters/anchors'
 import type { LevelRecord } from '../game/types'
 import { isFiled, type Records } from './sectors'
 import { PER_CHILD_KEYS, type StorageLike } from '../profiles/storage'
@@ -37,34 +38,59 @@ export function learnedLetterChars(records: Records): readonly string[] {
   return chars
 }
 
-const accuracyOf = (record: LevelRecord | undefined): number => record?.bestAccuracy ?? 0
+/** How much one more time done well counts against a level, in points of accuracy. Without it
+ *  the page would bring back the same letter every day, because `bestAccuracy` never drops:
+ *  a hard letter returns for a few days and then gives its place to the next one, and one
+ *  just learned comes before one written many times. */
+const PRACTISED = 8
 
-/** The learned word to practise among `candidates`: lowest best accuracy first, then the earlier one. */
+/** Lower asks for practice sooner. `records` are every level where the same thing was written. */
+function ease(records: ReadonlyArray<LevelRecord | undefined>): number {
+  const accuracy = records[0]?.bestAccuracy ?? 0
+  const times = records.reduce((sum, r) => sum + (r?.approvals ?? 0), 0)
+  return accuracy + PRACTISED * times
+}
+
+/** From here a word or a letter is known well enough to be written with no model. */
+export const READY_FOR_MEMORY = 75
+
+/** The learned word to practise among `candidates`: the one that asks for it most, then the
+ *  earlier one. Traced while it is still shaky, and from memory (its dictation) after that. */
 function weakestWord(records: Records, learned: ReadonlySet<string>, wanted: (word: string) => boolean): string | null {
-  let best: { id: string; accuracy: number } | null = null
+  let best: { id: string; ease: number } | null = null
   for (const row of WORDS) {
     if (!wanted(row.word) || !isFiled(records, row.id)) continue
-    if (![...row.word].every((char) => learned.has(char))) continue
-    const accuracy = accuracyOf(records[row.id])
-    if (best === null || accuracy < best.accuracy) best = { id: row.id, accuracy }
+    if (![...row.word].every((char) => learned.has(baseCharOf(char)) || learned.has(char))) continue
+    const traced = records[row.id]
+    const dictated = records[dictationId(row.id)]
+    const need = ease([traced, dictated])
+    const id = (traced?.bestAccuracy ?? 0) >= READY_FOR_MEMORY ? dictationId(row.id) : row.id
+    if (best === null || need < best.ease) best = { id, ease: need }
   }
   return best?.id ?? null
 }
 
-/** The `-copia` level of the learned letter whose memory step went worst, or `null`. */
-function weakestLetterCopy(records: Records, learned: readonly string[]): string | null {
+/** The learned letter that asks for practice most, or `null`: copied beside its model while its
+ *  memory step went poorly, and from memory once it went well. */
+function weakestLetter(records: Records, learned: readonly string[]): string | null {
   const known = new Set(LETTER_LEVELS.map((level) => level.id))
-  let best: { id: string; accuracy: number; fails: number; attempts: number } | null = null
+  let best: { id: string; ease: number; fails: number; attempts: number } | null = null
   for (const char of learned) {
     const [, , copy, memory] = letterLevelIds(char)
     if (!known.has(copy)) continue
     const record = records[memory]
-    const entry = { id: copy, accuracy: accuracyOf(record), fails: record?.streakFail ?? 0, attempts: record?.attempts ?? 0 }
+    const ready = (record?.bestAccuracy ?? 0) >= READY_FOR_MEMORY
+    const entry = {
+      id: ready ? memory : copy,
+      ease: ease([record, records[copy]]),
+      fails: record?.streakFail ?? 0,
+      attempts: record?.attempts ?? 0,
+    }
     // Teaching order breaks the last tie: the first one seen stays.
     if (
       best === null ||
-      entry.accuracy < best.accuracy ||
-      (entry.accuracy === best.accuracy && (entry.fails > best.fails || (entry.fails === best.fails && entry.attempts > best.attempts)))
+      entry.ease < best.ease ||
+      (entry.ease === best.ease && (entry.fails > best.fails || (entry.fails === best.fails && entry.attempts > best.attempts)))
     ) {
       best = entry
     }
@@ -78,8 +104,9 @@ export interface DailyPageOptions {
 }
 
 /**
- * Up to three EXISTING level ids, in play order, or `null` when no page applies: the copy
- * step of the weakest learned letter, a learned two-letter word, a learned longer word.
+ * Up to three EXISTING level ids, in play order, or `null` when no page applies: the learned
+ * letter, two-letter word and longer word that ask for practice most, each with a model
+ * while it is shaky and from memory once it is not.
  * A part that has nothing to offer is skipped. `null` too when fewer than two letters are
  * learned, when today already had its page, and on a child's very first day (`lastDay`
  * empty): nothing was learned yesterday to warm up.
@@ -97,7 +124,7 @@ export function dailyPage(
   if (learned.length < 2) return null
   const known = new Set(learned)
   const ids = [
-    weakestLetterCopy(records, learned),
+    weakestLetter(records, learned),
     weakestWord(records, known, (word) => word.length === 2),
     weakestWord(records, known, (word) => word.length > 2),
   ].filter((id): id is string => id !== null)

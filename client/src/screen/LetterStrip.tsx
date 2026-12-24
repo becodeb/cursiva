@@ -3,6 +3,7 @@
 import { SHEET_PAPER } from '../canvas/TraceCanvas'
 import { PAPER_CARD_SHADOW, PAPER_EDGE } from '../puppet/rig'
 import { canAutoSpeak, speak } from '../voice/narrator'
+import { spokenLetter } from '../levels/notebookLevels'
 import { strokeBox } from '../zoo/letterStrip'
 import type { Writing } from '../zoo/notebookWriting'
 import { strokePath } from './NotebookKeepsake'
@@ -69,7 +70,7 @@ export default function LetterStrip({ letters, fresh = [], delay = 0, interactiv
             style={style}
             aria-label={writing.key}
             onClick={() => {
-              if (canAutoSpeak()) speak(writing.key)
+              if (canAutoSpeak()) speak(spokenLetter(writing.key))
             }}
           >
             <LetterInk writing={writing} />

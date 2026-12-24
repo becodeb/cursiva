@@ -3,6 +3,7 @@
 // reward of the letter stage is this line, not a star (`docs/25` 4.5).
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { OCTOPUS_EMPTY_HANDED_ART, ZOO_ANIMAL_ART } from '../detective/assets'
+import { WORD_ART } from '../detective/wordArt'
 import type { LevelConfig } from '../levels/types'
 import { ArtImg } from '../puppet/ArtFigure'
 import { useNarration } from '../voice/useNarration'
@@ -120,7 +121,7 @@ export default function NotebookKeepsake({ level, onDone, writing }: NotebookKee
           <ArtImg art={OCTOPUS_EMPTY_HANDED_ART} still={calm} entrance={{ act: 'cheer', seconds: 3 }} />
         </span>
         <span className="cv-keepsake-animal">
-          <ArtImg art={sittingEnd?.animal ?? level.notebook?.animal ?? ZOO_ANIMAL_ART.tortuga} still={calm} holding="cheer" />
+          <ArtImg art={WORD_ART[word] ?? sittingEnd?.animal ?? level.notebook?.animal ?? ZOO_ANIMAL_ART.tortuga} still={calm} holding="cheer" />
         </span>
       </button>
     </main>

@@ -8,7 +8,7 @@ import type { NotebookStep } from '../levels/types'
 import type { ActName } from '../puppet/actor'
 
 /** Spoken and never written; names the gesture, never the fault (`docs/03` §7). */
-export function letterCoachLine(attempt: LevelAttempt, step: NotebookStep): string {
+export function letterCoachLine(attempt: LevelAttempt, step: NotebookStep, text = ''): string {
   const written = step === 'copy' || step === 'memory'
   if (attempt.wrongDirection) {
     return written ? 'Probá girando para el otro lado.' : 'Probá para el otro lado: arrancá en la patita naranja.'
@@ -16,11 +16,11 @@ export function letterCoachLine(attempt: LevelAttempt, step: NotebookStep): stri
   if (attempt.backAndForth) return 'Despacito y para adelante, sin ir y volver.'
   if (attempt.extraLifts > 0) return 'Casi. Esta vez sin levantar el dedo.'
   if (attempt.failedPillar === 'accuracy') {
-    return written ? 'Casi. Mirá la letra marrón y hacé una igual.' : 'Por adentro del caminito, despacito.'
+    return written ? `Casi. Mirá la ${text.length > 1 ? 'palabra' : 'letra'} marrón y hacé una igual.` : 'Por adentro del caminito, despacito.'
   }
   if (attempt.failedPillar === 'direction') return 'Seguí hasta el final, sin levantar el dedo.'
   if (attempt.failedPillar === 'fluency') return 'Vas bien. Más parejito, sin frenar.'
-  return 'Probá una vez más, tranquilo.'
+  return 'Probá una vez más, con calma.'
 }
 
 export type NotebookHelp = 'none' | 'show-again' | 'offer-continue'
@@ -83,6 +83,16 @@ export function notebookBandFor(band: { y: number; height: number }, viewportHei
   if (viewportHeight >= SHORT_NOTEBOOK_PX) return band
   const extra = band.height * 0.07
   return { y: band.y - extra, height: band.height + extra }
+}
+
+/** Where the writing ends: the last point of its last long stroke. A dot, a cross or an accent
+ *  goes on afterwards and is not the end; the second line of an `x` is. */
+export function writingEnd(strokes: readonly (readonly Point[])[]): Point | undefined {
+  const lengthOf = (s: readonly Point[]): number =>
+    s.reduce((sum, p, i) => (i === 0 ? 0 : sum + Math.hypot(p.x - s[i - 1].x, p.y - s[i - 1].y)), 0)
+  const longest = Math.max(...strokes.map(lengthOf))
+  const last = [...strokes].reverse().find((s) => lengthOf(s) >= longest * 0.25)
+  return last?.[last.length - 1]
 }
 
 const EXIT_TAIL = 46

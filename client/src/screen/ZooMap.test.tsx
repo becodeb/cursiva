@@ -532,7 +532,7 @@ describe('ZooMap finale (promised-animals task B: the story has an ending)', () 
 
   it('shows the caretaker\'s own closing line once every adventure is filed', () => {
     const html = render(filed(...allLevelIds))
-    expect(html).toContain('¡Ya escribiste los carteles! Pronto encontramos más letras.')
+    expect(html).toContain('¡Ya sabés todas las letras! ¡El zoológico abrió otra vez!')
   })
 
   // T36 follow-up (docs/18 D3, again): the finale bubble used to carry
@@ -554,7 +554,7 @@ describe('ZooMap finale (promised-animals task B: the story has an ending)', () 
     const lastLevel = ADVENTURES[ADVENTURES.length - 1].levelIds.at(-1)!
     const almostEverything = allLevelIds.filter((id) => id !== lastLevel)
     const html = render(filed(...almostEverything))
-    expect(html).not.toContain('¡Ya escribiste los carteles!')
+    expect(html).not.toContain('¡Ya sabés todas las letras!')
     expect(html).not.toContain('/art/zoo-octopus-caretaker.png')
   })
 
@@ -954,7 +954,7 @@ describe('ZooMap enclosure signs (part 2)', () => {
     expect(html).toContain('data-map-sign="mono"')
     expect(html).not.toContain('data-sign-state="written"')
     expect(html).toContain('la lluvia borró los carteles')
-    expect(html).not.toContain('¡Ya escribiste los carteles!')
+    expect(html).not.toContain('¡Ya sabés todas las letras!')
   })
 
   it('shows the child ink on a sign once its level is filed and its writing is kept', () => {

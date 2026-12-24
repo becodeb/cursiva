@@ -6,12 +6,19 @@ import { abruptTurnCount } from '../canvas/validation/fluency'
 import { evaluateLevel } from '../game/evaluateLevel'
 import { notebookHelpFor } from '../screen/notebookStep'
 import { EVENT_RATES, reportAt, wobblyFiveYearOldLine, zigzagLine } from '../testing/childStrokes'
+import { baseCharOf } from '../letters/anchors'
 import { LETTER_REGISTRY } from '../letters/registry'
 import { buildLevelTarget } from './buildLevel'
 import { DEGRADED_LEVEL_IDS, LEVELS, getLevel } from './catalog'
-import { BRIDGE_LEVELS, CHAPTER_LEVEL_IDS, LETTER_LEVELS, MODEL_GAP, RESTING_LEVEL_IDS, SIGNS, SIGN_LEVELS, WORDS, WORD_LEVELS, copyLayout, letterLevelIds, slotShift } from './notebookLevels'
+import { adventureFor } from '../zoo/adventures'
+import { JOURNEY } from '../zoo/journey'
+import { BRIDGE_LEVELS, CHAPTER_LEVEL_IDS, DICTATION_LEVELS, LETTER_LEVELS, MODEL_GAP, RESTING_LEVEL_IDS, SIGNS, SIGN_LEVELS, WORDS, WORD_LEVELS, copyLayout, dictationId, finishingMarks, letterLevelIds, slotShift } from './notebookLevels'
 
-const ALL = [...BRIDGE_LEVELS, ...LETTER_LEVELS, ...WORD_LEVELS]
+const ALL = [...BRIDGE_LEVELS, ...LETTER_LEVELS, ...WORD_LEVELS, ...DICTATION_LEVELS]
+/** Every letter the notebook teaches, in the order it teaches them. */
+const TAUGHT = LETTER_LEVELS.filter((l) => l.notebook?.step === 'memory').map((l) => l.letters[0])
+/** The steps of a chapter where the child writes, chapter after chapter. */
+const STORY = Object.values(CHAPTER_LEVEL_IDS).flat()
 
 describe('the notebook levels', () => {
   it('are all in the catalog, and none degraded', () => {
@@ -24,14 +31,14 @@ describe('the notebook levels', () => {
   })
 
   it('every step of the sequence pins its own band, in order', () => {
-    for (const char of 'mnuoale') {
+    for (const char of TAUGHT) {
       const bands = letterLevelIds(char).map((id) => getLevel(id).guideBand)
       expect(bands).toEqual(['full', 'dotted', 'minimal', 'none'])
     }
   })
 
   it('the demonstration opens the first step and the morph comes before it', () => {
-    for (const char of 'mnuoale') {
+    for (const char of TAUGHT) {
       const first = getLevel(letterLevelIds(char)[0])
       expect(first.demo).toBe(true)
       expect(first.demoSeconds).toBeGreaterThanOrEqual(4)
@@ -40,8 +47,8 @@ describe('the notebook levels', () => {
   })
 
   it('the model stands beside the writing on the copy step, clear of it', () => {
-    for (const char of 'mnuoale') {
-      const copy = getLevel(`${char}-copia`)
+    for (const char of TAUGHT) {
+      const copy = getLevel(letterLevelIds(char)[2])
       const target = buildLevelTarget(copy)
       const xs = target.polyline.map((p) => p.x)
       const dx = copy.notebook!.modelDx!
@@ -54,8 +61,8 @@ describe('the notebook levels', () => {
   it('leaves clear paper between the model and the start dot, for every letter', () => {
     // The dot is 22 wide on each side of the start, so with less than the model's gap the
     // model reads as the line the child has to carry on from (m used to leave 16).
-    for (const char of 'mnuoale') {
-      const copy = getLevel(`${char}-copia`)
+    for (const char of TAUGHT) {
+      const copy = getLevel(letterLevelIds(char)[2])
       const target = buildLevelTarget(copy)
       const xs = target.polyline.map((p) => p.x)
       const modelEnd = Math.max(...xs) - copy.notebook!.modelDx!
@@ -69,7 +76,7 @@ describe('the notebook levels', () => {
   })
 
   it('keeps the steps of a letter that share a page on one sheet size', () => {
-    for (const char of 'mnuoale') {
+    for (const char of TAUGHT) {
       const [trace, dotted, copy, memory] = letterLevelIds(char).map((id) => getLevel(id).view?.width)
       // The two steps written as a row of three share the long line; copy and memory the single page.
       expect(trace, char).toBe(dotted)
@@ -120,28 +127,37 @@ describe('the notebook levels', () => {
   it('keeps letters large: x-height stays well over the corridor at the widest sheet', () => {
     for (const level of ALL) {
       const target = buildLevelTarget(level)
-      // A row of three letters is three pages wide on purpose.
-      expect(target.viewBoxWidth, level.id).toBeLessThanOrEqual(level.notebook?.repeat ? 1560 : 1160)
+      // A row of three letters is three pages wide on purpose; `tortuga` is the widest word.
+      expect(target.viewBoxWidth, level.id).toBeLessThanOrEqual(level.notebook?.repeat ? 1560 : 1290)
       expect(target.corridorWidth, level.id).toBeGreaterThanOrEqual(46)
     }
   })
 
   it('a word uses only letters already practised by then, in journey order', () => {
-    const order = [...CHAPTER_LEVEL_IDS.mn, ...CHAPTER_LEVEL_IDS.u, ...CHAPTER_LEVEL_IDS.oa, ...CHAPTER_LEVEL_IDS.le, ...CHAPTER_LEVEL_IDS.tip]
+    // An accented vowel is its plain letter with a mark; the ñ is a letter of its own.
+    const taughtAt = (char: string): number => STORY.indexOf(letterLevelIds(char === 'ñ' ? char : baseCharOf(char))[3])
     for (const { id, word } of WORDS) {
       for (const char of word) {
-        expect(order.indexOf(`${char}-memoria`), `${word}: ${char}`).toBeGreaterThanOrEqual(0)
-        expect(order.indexOf(`${char}-memoria`), `${word}: ${char}`).toBeLessThan(order.indexOf(id))
+        expect(taughtAt(char), `${word}: ${char}`).toBeGreaterThanOrEqual(0)
+        expect(taughtAt(char), `${word}: ${char}`).toBeLessThan(STORY.indexOf(id))
       }
     }
-    // A sign comes in part 2, after every letter of part 1: only letters already taught.
-    for (const { word } of SIGNS) {
-      for (const char of word) expect(order.indexOf(`${char}-memoria`), `${word}: ${char}`).toBeGreaterThanOrEqual(0)
+    // A sign too, along the journey the child actually walks.
+    const walked = JOURNEY.flatMap((entry) => [...(adventureFor(entry)?.levelIds ?? [entry])])
+    for (const { id, word } of SIGNS) {
+      for (const char of word) {
+        const memory = letterLevelIds(char === 'ñ' ? char : baseCharOf(char))[3]
+        expect(walked.indexOf(memory), `${word}: ${char}`).toBeGreaterThanOrEqual(0)
+        expect(walked.indexOf(memory), `${word}: ${char}`).toBeLessThan(walked.indexOf(id))
+      }
     }
   })
 
   it('a sign is a word written on the wooden board, with the keepsake kept under the word', () => {
-    expect(SIGN_LEVELS.map((l) => l.id)).toEqual(['cartel-llama', 'cartel-mono', 'cartel-pato'])
+    expect(SIGN_LEVELS.map((l) => l.id)).toEqual([
+      'cartel-llama', 'cartel-mono', 'cartel-pato', 'cartel-tortuga', 'cartel-delfin', 'cartel-oveja',
+      'cartel-abeja', 'cartel-vibora', 'cartel-erizo', 'cartel-pez', 'cartel-zoo',
+    ])
     for (const level of SIGN_LEVELS) {
       expect(level.notebook?.step, level.id).toBe('word')
       expect(level.notebook?.surface, level.id).toBe('sign')
@@ -193,10 +209,10 @@ describe('the notebook levels', () => {
   })
 
   it('the other letters of the curriculum stay one stroke', () => {
-    for (const char of 'mnuoalep') expect(getLevel(`${char}-memoria`).paths, char).toHaveLength(1)
+    for (const char of 'mnuoalepdgrcsvbhyzkw') expect(getLevel(`${char}-memoria`).paths, char).toHaveLength(1)
   })
 
-  for (const level of [...LETTER_LEVELS, ...WORD_LEVELS]) {
+  for (const level of [...LETTER_LEVELS, ...WORD_LEVELS, ...DICTATION_LEVELS]) {
     const target = buildLevelTarget(level)
     it(`${level.id}: a clean wobbly stroke passes on every event rate, a zigzag on none`, () => {
       for (const gaps of Object.values(EVENT_RATES)) {
@@ -255,6 +271,13 @@ describe('a chapter fits a sitting', () => {
     expect(getLevel('i-memoria').notebook?.sittingEnd).toBeUndefined()
     expect(getLevel('palabra-ti').notebook?.sittingEnd?.named).toBe('ti')
     expect(sittings(CHAPTER_LEVEL_IDS.tip).map((s) => s.length)).toEqual([5, 5, 4, 3])
+    // Tramos 2 to 6: a new letter, then a letter with the words it opens.
+    expect(sittings(CHAPTER_LEVEL_IDS.dgr).map((s) => s.length)).toEqual([4, 5, 5, 3])
+    expect(sittings(CHAPTER_LEVEL_IDS.csf).map((s) => s.length)).toEqual([4, 5, 5])
+    expect(sittings(CHAPTER_LEVEL_IDS.vbj).map((s) => s.length)).toEqual([4, 5, 5])
+    expect(sittings(CHAPTER_LEVEL_IDS.hyz).map((s) => s.length)).toEqual([4, 5, 5])
+    expect(sittings(CHAPTER_LEVEL_IDS.enie).map((s) => s.length)).toEqual([5])
+    expect(sittings(CHAPTER_LEVEL_IDS.qkxw).map((s) => s.length)).toEqual([4, 5, 4, 5])
   })
 
   it('counts the levels the story now asks for', () => {
@@ -267,11 +290,52 @@ describe('a chapter fits a sitting', () => {
 
   it('leaves out a dotted step only, and keeps those levels in the catalog', () => {
     const inStory = new Set<string>(Object.values(CHAPTER_LEVEL_IDS).flat())
-    expect(RESTING_LEVEL_IDS).toEqual(['n-punteado', 'a-punteado', 'e-punteado', 'i-punteado'])
+    expect(RESTING_LEVEL_IDS).toEqual([
+      'n-punteado', 'a-punteado', 'e-punteado', 'i-punteado', 'g-punteado', 'r-punteado', 's-punteado', 'f-punteado',
+      'b-punteado', 'j-punteado', 'y-punteado', 'z-punteado', 'enie-punteado', 'k-punteado', 'x-punteado', 'w-punteado',
+    ])
     for (const id of RESTING_LEVEL_IDS) {
       expect(inStory.has(id), id).toBe(false)
       expect(getLevel(id).id).toBe(id)
     }
     for (const row of LETTER_LEVELS) if (!RESTING_LEVEL_IDS.includes(row.id)) expect(inStory.has(row.id), row.id).toBe(true)
+  })
+})
+
+describe('the whole alphabet', () => {
+  it('teaches the 26 letters and the ñ, each once', () => {
+    expect([...TAUGHT].sort((a, b) => a.localeCompare(b, 'es')).join('')).toBe('abcdefghijklmnñopqrstuvwxyz')
+  })
+
+  it('names what each new letter is for: every letter opens a word or a sign with it', () => {
+    const written = [...WORDS, ...SIGNS].map((row) => row.word).join('')
+    for (const char of TAUGHT) expect(written, char).toContain(char)
+  })
+})
+
+describe('the dictations', () => {
+  it('ask for every word once more, with nothing to trace on the page', () => {
+    expect(DICTATION_LEVELS.map((l) => l.id)).toEqual(WORDS.map((w) => dictationId(w.id)))
+    for (const level of DICTATION_LEVELS) {
+      expect(level.guideBand, level.id).toBe('none')
+      expect(level.notebook?.step, level.id).toBe('memory')
+      expect(level.hint, level.id).toContain(level.notebook!.text)
+    }
+  })
+
+  it('come in the story only after the same word was traced', () => {
+    const inStory = STORY.filter((id) => id.startsWith('dictado-'))
+    expect(inStory.length).toBeGreaterThan(0)
+    for (const id of inStory) expect(STORY.indexOf(id.replace('dictado-', 'palabra-')), id).toBeLessThan(STORY.indexOf(id))
+    for (const id of inStory) expect(STORY.indexOf(id.replace('dictado-', 'palabra-')), id).toBeGreaterThanOrEqual(0)
+  })
+})
+
+describe('finishingMarks: what the pen goes back for', () => {
+  it('names each mark once, and nothing for a word without them', () => {
+    expect(finishingMarks('mano')).toBeNull()
+    expect(finishingMarks('tapa')).toBe('la rayita')
+    expect(finishingMarks('papá')).toBe('la tilde')
+    expect(finishingMarks('niño')).toBe('el puntito y el sombrerito')
   })
 })
