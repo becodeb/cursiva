@@ -10,13 +10,16 @@ const TIP_WIDTH = 3
 const SAMPLES = 26
 /** How far the arm bows, as a share of its reach. */
 const BOW = 0.3
+/** The furthest it bows: a long reach stays a reach, and does not hang off the bottom of the sheet. */
+const MAX_BOW = 90
 
 /** The arm's centre line: leaves his body, bows, and arrives at the tip. */
 export function tentacleSpine(root: Vec, tip: Vec): Vec[] {
   const dx = tip[0] - root[0]
   const dy = tip[1] - root[1]
-  const nx = -dy * BOW
-  const ny = dx * BOW
+  const bow = Math.min(BOW, MAX_BOW / Math.max(1, Math.hypot(dx, dy)))
+  const nx = -dy * bow
+  const ny = dx * bow
   // Always bowing downward, the way a heavy arm hangs.
   const sign = ny >= 0 ? 1 : -1
   const out: Vec[] = []
@@ -34,7 +37,7 @@ export function tentacleOutline(root: Vec, tip: Vec, baseWidth: number = BASE_WI
   // A short reach must not be a stub thicker than it is long.
   const reach = Math.hypot(tip[0] - root[0], tip[1] - root[1])
   const base = Math.min(baseWidth, TIP_WIDTH + reach * 0.08)
-  return tubePath(tentacleSpine(root, tip), (s) => lerp(base, TIP_WIDTH, s))
+  return tubePath(tentacleSpine(root, tip), (s) => lerp(base, TIP_WIDTH, s), true)
 }
 
 /** Where on a standing figure's box his arm comes out: the side facing `toward`. */

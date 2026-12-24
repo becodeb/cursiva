@@ -94,7 +94,7 @@ describe('the arm on the sheet', () => {
   it('is curved: it bows well off the straight line between its ends', () => {
     const spine = tentacleSpine([0, 0], [600, 0])
     const middle = spine[Math.floor(spine.length / 2)]
-    expect(Math.abs(middle[1])).toBeGreaterThan(600 * 0.2)
+    expect(Math.abs(middle[1])).toBeGreaterThan(80)
   })
 })
 
@@ -132,5 +132,12 @@ describe('cueSeconds', () => {
   it('is the reach in plus the pass', () => {
     expect(cueSeconds('torch')).toBeCloseTo(REACH_SECONDS + 2.4, 6)
     expect(cueSeconds('point')).toBeLessThan(cueSeconds('torch'))
+  })
+})
+
+describe('a long reach', () => {
+  it('does not hang far below both of its ends', () => {
+    const spine = tentacleSpine([900, 550], [100, 500])
+    expect(Math.max(...spine.map((p) => p[1]))).toBeLessThan(550 + 80)
   })
 })

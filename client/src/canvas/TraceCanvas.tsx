@@ -56,7 +56,7 @@ import { ScenePicture } from '../puppet/scene/Scene'
 import type { CutScene } from '../puppet/scene/engine'
 import { devCheckpointState, type DevCheckpointState } from './devCheckpointState'
 import { SHEET_PAPER } from '../puppet/rig'
-import { DirectionDart, GoalDiamond, StartDot } from './routeMarkers'
+import { DirectionDart, GoalFlag, StartStamp } from './routeMarkers'
 import { DevCheckpointOverlay } from './devCheckpointOverlay'
 import type { LetterCheckpoint } from '../letters/types'
 import type { Taper } from '../levels/types'
@@ -361,6 +361,10 @@ const CORRIDOR_EARTH = '#d9c3ae'
 
 /** Corridor colour when it is a soft channel rather than a wall. */
 const CORRIDOR_FILL = '#e3d7bb'
+/** The channel of a letter on the notebook page: cream, against the band's sea green. */
+export const NOTEBOOK_CHANNEL = '#fff1cd'
+/** The letter to go over, on that channel: clearly brown, so never the child's own ink. */
+export const NOTEBOOK_SHAPE = '#d6a873'
 /** Settled and live ink. */
 export const INK_COLOR = '#1e293b'
 /** The live ink while the fingertip is outside the corridor: the same line
@@ -388,7 +392,7 @@ export interface TraceCorridor {
   taper?: Taper
 }
 
-/** Where the stroke must begin (docs/03 §7: "empezá desde el punto verde"). */
+/** Where the stroke must begin (docs/03 §7: "empezá desde la patita naranja"). */
 export interface TraceMarker {
   x: number
   y: number
@@ -2087,17 +2091,26 @@ export default function TraceCanvas({
         // `backdrop`), kept in step so a future one that did not would not
         // reopen the same poke-through.
         <g>
+          {/* On the notebook the page is already paper, so the channel is a strip of its
+              own laid on it, with its shadow. Elsewhere it stays a soft tint. */}
+          {noSheet && (
+            <g opacity={CHANNEL_SHADOW_OPACITY} transform="translate(2 5)" data-channel-shadow="true" pointerEvents="none">
+              {(corridorPieces ?? corridor.paths.map((d) => ({ d, width: corridor.width }))).map((piece, idx) => (
+                <path key={`shadow-${idx}`} d={piece.d} fill="none" stroke={CHANNEL_SHADOW_INK} strokeWidth={piece.width} strokeLinecap="round" strokeLinejoin="round" />
+              ))}
+            </g>
+          )}
           {corridorPieces
             ? corridorPieces.map((piece, idx) => (
                 <path
                   key={idx}
                   d={piece.d}
                   fill="none"
-                  stroke={CORRIDOR_FILL}
+                  stroke={noSheet ? NOTEBOOK_CHANNEL : CORRIDOR_FILL}
                   strokeWidth={piece.width}
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  opacity={0.55}
+                  opacity={noSheet ? 1 : 0.55}
                   pointerEvents="none"
                 />
               ))
@@ -2106,11 +2119,11 @@ export default function TraceCanvas({
                   key={idx}
                   d={cd}
                   fill="none"
-                  stroke={CORRIDOR_FILL}
+                  stroke={noSheet ? NOTEBOOK_CHANNEL : CORRIDOR_FILL}
                   strokeWidth={corridor.width}
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  opacity={0.55}
+                  opacity={noSheet ? 1 : 0.55}
                   pointerEvents="none"
                 />
               ))}
@@ -2157,13 +2170,13 @@ export default function TraceCanvas({
               key={idx}
               d={gd}
               fill="none"
-              stroke="#334155"
+              stroke={noSheet || underlay ? NOTEBOOK_SHAPE : '#334155'}
               strokeWidth={10}
               strokeLinejoin="round"
               // Readable ON TOP of the level corridor without competing with
               // the child's own ink, which is the same slate at full strength
               // (docs/01 principle 1: muted palette, nothing saturated).
-              opacity={0.3}
+              opacity={noSheet || underlay ? 1 : 0.3}
               pointerEvents="none" // the guide never intercepts pointer input
             />
           ))}
@@ -2267,7 +2280,7 @@ export default function TraceCanvas({
         // occluding. Drawn before the start marker so green always wins the
         // centre.
         <g pointerEvents="none">
-          <GoalDiamond x={endMarker.x} y={endMarker.y} ink={inkOnly ? INK_COLOR : undefined} />
+          <GoalFlag x={endMarker.x} y={endMarker.y} />
         </g>
       )}
       {routeMarkers && (
@@ -2276,8 +2289,8 @@ export default function TraceCanvas({
         <g pointerEvents="none">
           {routeMarkers.map(({ start, end }, idx) => (
             <g key={`route-marker-${idx}`}>
-              <GoalDiamond x={end.x} y={end.y} ink={inkOnly ? INK_COLOR : undefined} />
-              {start && <StartDot x={start.x} y={start.y} ink={inkOnly ? INK_COLOR : undefined} />}
+              <GoalFlag x={end.x} y={end.y} />
+              {start && <StartStamp x={start.x} y={start.y} />}
             </g>
           ))}
         </g>
@@ -2314,9 +2327,9 @@ export default function TraceCanvas({
           ) : null,
         )}
       {startMarker && (!startArt || startDotBesideArt) && (
-        // "Empezá desde el punto verde" (docs/03 §7).
+        // "Empezá desde la patita naranja" (docs/03 §7).
         <g pointerEvents="none" className={idleNudgeActive ? 'cv-idle-nudge-start' : undefined}>
-          <StartDot x={startMarker.x} y={startMarker.y} ink={inkOnly && !startDotBesideArt ? INK_COLOR : undefined} />
+          <StartStamp x={startMarker.x} y={startMarker.y} />
         </g>
       )}
       {demo && !inkHidden && armMayShow({ dark: !!reveal }) && (
@@ -2349,7 +2362,7 @@ export default function TraceCanvas({
         />
       )}
       {directionArrow && (
-        <DirectionDart x={directionArrow.x} y={directionArrow.y} angle={directionArrow.angle} ink={inkOnly ? INK_COLOR : undefined} />
+        <DirectionDart x={directionArrow.x} y={directionArrow.y} angle={directionArrow.angle} />
       )}
       {settledDs.length > 0 && !inkHidden && showSettledInk && (
         // Settled ink of the strokes already released in this attempt.

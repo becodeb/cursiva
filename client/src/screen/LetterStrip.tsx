@@ -22,7 +22,7 @@ export const LETTER_STRIP_CSS = `
 `
 
 /** One letter, written the way this child wrote it. */
-export function LetterInk({ writing, color = '#2a3442' }: { writing: Writing; color?: string }) {
+export function LetterInk({ writing, color = '#22303a' }: { writing: Writing; color?: string }) {
   const { viewBox, strokeWidth } = strokeBox(writing)
   return (
     <svg viewBox={viewBox} aria-hidden="true" data-cv-picture="true">

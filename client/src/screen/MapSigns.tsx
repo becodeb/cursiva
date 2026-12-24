@@ -8,7 +8,7 @@ import { strokePath } from './NotebookKeepsake'
 const WOOD = '#f0d9a6'
 const WOOD_EDGE = '#9a6636'
 const POST = '#b07a45'
-const INK = '#2a3442'
+const INK = '#22303a'
 
 /** Where the ink goes, as a share of the board. */
 const INK_AREA = { x: 0.08, y: 0.1, w: 0.84, h: 0.8 }

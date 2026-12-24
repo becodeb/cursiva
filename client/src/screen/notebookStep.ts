@@ -10,7 +10,7 @@ import type { ActName } from '../puppet/actor'
 export function letterCoachLine(attempt: LevelAttempt, step: NotebookStep): string {
   const written = step === 'copy' || step === 'memory'
   if (attempt.wrongDirection) {
-    return written ? 'Probá girando para el otro lado.' : 'Probá para el otro lado: arrancá en el puntito verde.'
+    return written ? 'Probá girando para el otro lado.' : 'Probá para el otro lado: arrancá en la patita naranja.'
   }
   if (attempt.backAndForth) return 'Despacito y para adelante, sin ir y volver.'
   if (attempt.extraLifts > 0) return 'Casi. Esta vez sin levantar el dedo.'

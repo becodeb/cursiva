@@ -30,7 +30,7 @@ Esto tiene dos consecuencias buenas: una sola superficie de bugs, y agregar cont
 
 - Espacio virtual normalizado `viewBox="0 0 <ancho> 600"`. Nada usa píxeles de pantalla.
 - **La altura es fija en 600; el ancho crece.** Las proporciones verticales son pedagogía: una `l` tiene que llegar al techo de ascendentes y apoyar en la línea base, así que la pauta no se reescala nunca. El espacio horizontal no es pedagogía: es papel. Un nivel más ancho que 1000 (una palabra larga como `mama`, que mide 988 unidades) recibe una hoja más ancha —`max(1000, ceil(ancho + 2·80))`— en vez de letras más chicas. Es lo que hace un renglón de cuaderno de verdad.
-- Las 80 unidades de margen por lado no son decorativas: dejan lugar para el punto verde de inicio (r=22). En `f5-mama` **no hay guía**, así que ese punto es la única instrucción que recibe el chico; si queda cortado por el borde, el nivel no funciona.
+- Las 80 unidades de margen por lado no son decorativas: dejan lugar para la patita naranja de inicio (r=22). En `f5-mama` **no hay guía**, así que ese punto es la única instrucción que recibe el chico; si queda cortado por el borde, el nivel no funciona.
 - El ancho se deriva por nivel en `buildLevelTarget` y viaja como `viewBoxWidth`. Las coordenadas de los caminos no cambian de unidades, así que la nube ideal y los puntajes no se mueven, y la normalización pantalla→lienzo tampoco necesita nada: `getScreenCTM().inverse()` lee el `viewBox` vigente.
 - Conversión pantalla→lienzo **siempre** vía `svg.getScreenCTM().inverse()`. Escalar `clientX` a mano está prohibido: rompe con zoom, rotación y barras del navegador.
 - **Pointer Events** (`pointerdown/move/up/cancel`) para dedo, mouse y stylus con un solo código. `pointerType` distingue `touch` de `pen` y ajusta la tolerancia.
@@ -173,7 +173,7 @@ El principio 2 de `docs/01` pide que el chico corrija *mientras* traza. De esa �
 
 Cada canal es dato del nivel (`LevelFeedback`), no una decisión de la pantalla: un nivel que no los pide no los paga.
 
-**Volver al inicio no es un castigo.** `LevelConfig.resetOnContact` manda la corrida de vuelta al punto verde cuando la yema toca una pared o un obstáculo con tiempo. Es una **regla**, no un reto: no se descuenta puntaje, no se registra un intento —`onAttempt` ni se llama—, nada se pone rojo y no hay sonido de error. El `docs/01` principio 2 prohíbe **retar al chico**, no que el nivel tenga consecuencias; una penalización sería exactamente un reto con aritmética encima. Lo que sí hace es que la precisión importe **momento a momento** en vez de sólo al final, que es la diferencia entre un laberinto y un garabato.
+**Volver al inicio no es un castigo.** `LevelConfig.resetOnContact` manda la corrida de vuelta a la patita naranja cuando la yema toca una pared o un obstáculo con tiempo. Es una **regla**, no un reto: no se descuenta puntaje, no se registra un intento —`onAttempt` ni se llama—, nada se pone rojo y no hay sonido de error. El `docs/01` principio 2 prohíbe **retar al chico**, no que el nivel tenga consecuencias; una penalización sería exactamente un reto con aritmética encima. Lo que sí hace es que la precisión importe **momento a momento** en vez de sólo al final, que es la diferencia entre un laberinto y un garabato.
 
 Tres decisiones sostienen que se sienta justo:
 

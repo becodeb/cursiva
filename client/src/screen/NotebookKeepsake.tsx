@@ -21,8 +21,8 @@ ${LETTER_STRIP_CSS}
 .cv-keepsake { position: relative; height: 100dvh; width: 100vw; overflow: hidden; }
 .cv-keepsake-stage { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: none; background: none; cursor: pointer; display: block; }
 .cv-keepsake-stage > svg { position: absolute; left: 4%; right: 4%; top: 2%; width: 92%; height: 66%; display: block; }
-.cv-keepsake-animal { position: absolute; right: 6%; bottom: 3%; height: 34dvh; aspect-ratio: 1 / 1; pointer-events: none; }
-.cv-keepsake-octopus { position: absolute; left: 6%; bottom: 3%; height: 34dvh; aspect-ratio: 1 / 1; pointer-events: none; }
+.cv-keepsake-animal { position: absolute; left: 6%; bottom: 3%; height: 34dvh; aspect-ratio: 1 / 1; pointer-events: none; }
+.cv-keepsake-octopus { position: absolute; right: 6%; bottom: 3%; height: 34dvh; aspect-ratio: 1 / 1; pointer-events: none; }
 .cv-keepsake-animal > *, .cv-keepsake-octopus > * { display: block; width: 100%; height: 100%; }
 .cv-keepsake-ink { stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: cv-keepsake-write 2.6s ease-in-out 0.3s forwards; }
 @keyframes cv-keepsake-write { to { stroke-dashoffset: 0; } }
@@ -105,7 +105,7 @@ export default function NotebookKeepsake({ level, onDone, writing }: NotebookKee
               d={strokePath(stroke)}
               pathLength={1}
               fill="none"
-              stroke="#2a3442"
+              stroke="#22303a"
               strokeWidth={11}
               strokeLinecap="round"
               strokeLinejoin="round"
