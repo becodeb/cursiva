@@ -238,7 +238,7 @@ describe('SpineLayer — the coincidence proof (stage 2, the real catalog, both 
 // T13 (`odd/tasks/prewriting-stage-completion.md`, tablet playtest #2: "a
 // line that isn't a spine could disappear when I lift the finger"):
 // `spines.fading` renders a just-rejected stroke through the exact same
-// `inkPath(traceInk(...))` pipeline `canvas/TraceCanvas.tsx`'s own settled
+// `inkCurve(...)` pipeline `canvas/TraceCanvas.tsx`'s own settled
 // ink uses, tagged so `LAYOUT_CSS`'s `.cv-spine-fading` animation can find
 // it and so this test can find it without touching `<image>`/`<circle>`
 // parsing above.
@@ -343,7 +343,7 @@ describe('SpineLayer — fading rejected strokes (T13, tablet playtest #2)', () 
     )
     const fading = parseFadingPaths(html)
     expect(fading).toHaveLength(1)
-    // The SAME centreline `inkPath(traceInk(...))` builds for settled ink —
+    // The SAME centreline `inkCurve(...)` builds for settled ink —
     // `M100 100 L140 160`, not a re-derived or re-rounded shape.
     expect(fading[0].d).toBe('M100 100 L140 160')
     expect(fading[0].fill).toBe('none')

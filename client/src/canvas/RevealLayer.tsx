@@ -172,19 +172,38 @@ function rectPolygon(bounds: ArtBox): ClipPolygon {
  * even calls into the union library.
  */
 function unionOfCircles(sources: readonly { cx: number; cy: number; radius: number }[], ratio: number): ClipMultiPolygon | null {
-  const rings = sources.filter((s) => s.radius > 0).map((s) => [circleRing(s.cx, s.cy, s.radius * ratio)] as ClipPolygon)
-  if (rings.length === 0) return null
-  if (rings.length === 1) return [rings[0]]
-  return clipUnion(rings[0], ...rings.slice(1))
+  const live = sources.filter((s) => s.radius > 0)
+  if (live.length === 0) return null
+  const ring = (s: { cx: number; cy: number; radius: number }): ClipPolygon => [circleRing(s.cx, s.cy, s.radius * ratio)]
+  // A circle that touches no other one is already its own union. The library runs only on
+  // the ones that do meet: this is called on every move of the torch, and the boolean
+  // operations were most of what a frame of a night level cost.
+  const alone: ClipPolygon[] = []
+  const meeting: ClipPolygon[] = []
+  for (const s of live) {
+    const meets = live.some((o) => o !== s && Math.hypot(o.cx - s.cx, o.cy - s.cy) < (o.radius + s.radius) * ratio)
+    ;(meets ? meeting : alone).push(ring(s))
+  }
+  return meeting.length === 0 ? alone : [...alone, ...clipUnion(meeting[0], ...meeting.slice(1))]
 }
+
+function insideBox(mp: ClipMultiPolygon, box: ArtBox): boolean {
+  return mp.every((polygon) =>
+    polygon.every((ring) =>
+      ring.every(([x, y]) => x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height),
+    ),
+  )
+}
+
+const round2 = (n: number): number => Math.round(n * 100) / 100
 
 function multiPolygonToPath(mp: ClipMultiPolygon): string {
   const parts: string[] = []
   for (const polygon of mp) {
     for (const ring of polygon) {
       if (ring.length < 3) continue
-      parts.push(`M ${ring[0][0]} ${ring[0][1]}`)
-      for (let i = 1; i < ring.length; i++) parts.push(`L ${ring[i][0]} ${ring[i][1]}`)
+      parts.push(`M ${round2(ring[0][0])} ${round2(ring[0][1])}`)
+      for (let i = 1; i < ring.length; i++) parts.push(`L ${round2(ring[i][0])} ${round2(ring[i][1])}`)
       parts.push('Z')
     }
   }
@@ -235,10 +254,15 @@ export function nightVeilLayers(
   for (let k = 0; k < VEIL_BAND_RATIOS.length; k++) {
     const inner = outerUnions[k]
     if (!inner) continue // no active source reaches even this band's own widest ratio
-    const outer = k === 0 ? rect : outerUnions[k - 1]
+    const outer: ClipMultiPolygon | null = k === 0 ? [rect] : outerUnions[k - 1]
     if (k > 0 && !outer) continue // cannot happen (see header: either every ratio has a union, or none do), guarded for the type checker
-    const region = clipDifference(outer!, inner)
-    const d = multiPolygonToPath(region)
+    // `inner` lies wholly within `outer` (the same circles, smaller), and the layer is painted
+    // `evenodd`: drawing both outlines IS the difference. Only a light that reaches past the
+    // sheet's own edge has to be cut against it.
+    const nested = k > 0 || insideBox(inner, displayBounds)
+    const d = nested
+      ? `${multiPolygonToPath(outer!)} ${multiPolygonToPath(inner)}`
+      : multiPolygonToPath(clipDifference(outer!, inner))
     if (d) layers.push({ opacity: VEIL_BAND_OPACITIES[k], d })
   }
   return layers

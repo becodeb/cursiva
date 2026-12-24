@@ -3,7 +3,7 @@
 // pure and asserted against hand-computed values. Pointer-state behaviors
 // (primary-only, cancel discards) run in the browser runtime harness.
 import { describe, expect, it } from 'vitest'
-import { canvasPoint } from './useTraceInput'
+import { PALM_AFTER_PEN_MS, canvasPoint, pointerClaim, sampleTime } from './useTraceInput'
 
 describe('canvasPoint (inverse screen CTM affine map)', () => {
   it('maps through a uniform scale + translation (the common SVG CSS case)', () => {
@@ -37,5 +37,45 @@ describe('canvasPoint (inverse screen CTM affine map)', () => {
     expect(center.x).toBeLessThanOrEqual(1000)
     expect(center.y).toBeGreaterThanOrEqual(0)
     expect(center.y).toBeLessThanOrEqual(600)
+  })
+})
+
+describe('pointerClaim (whose hand is writing)', () => {
+  const restingTouch = { pointerType: 'touch', resting: true }
+  const writingTouch = { pointerType: 'touch', resting: false }
+  const pen = { pointerType: 'pen', resting: false }
+  const noPen = Infinity
+
+  it('starts with whatever lands first', () => {
+    for (const type of ['touch', 'pen', 'mouse']) expect(pointerClaim(type, null, noPen)).toBe('start')
+  })
+
+  it('gives the sheet to the pen even when a palm landed before it', () => {
+    expect(pointerClaim('pen', restingTouch, 0)).toBe('start')
+    expect(pointerClaim('pen', writingTouch, 0)).toBe('start')
+  })
+
+  it('ignores touches while the pen is in use and for a moment after', () => {
+    expect(pointerClaim('touch', pen, 5)).toBe('ignore')
+    expect(pointerClaim('touch', null, PALM_AFTER_PEN_MS - 1)).toBe('ignore')
+    expect(pointerClaim('touch', null, PALM_AFTER_PEN_MS)).toBe('start')
+  })
+
+  it('keeps an eye on a second finger only while the first one rests', () => {
+    expect(pointerClaim('touch', restingTouch, noPen)).toBe('watch')
+    expect(pointerClaim('touch', writingTouch, noPen)).toBe('ignore')
+  })
+})
+
+describe('sampleTime', () => {
+  it('uses the sample own time when it is on the page clock', () => {
+    expect(sampleTime(990, 1000)).toBe(990)
+  })
+
+  it('falls back to now for an epoch, a missing or a stale stamp', () => {
+    expect(sampleTime(1.7e12, 1000)).toBe(1000)
+    expect(sampleTime(undefined, 1000)).toBe(1000)
+    expect(sampleTime(0, 1000)).toBe(1000)
+    expect(sampleTime(10, 5000)).toBe(5000)
   })
 })
