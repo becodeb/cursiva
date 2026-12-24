@@ -267,7 +267,15 @@ export default function PrologueOpening({ from, onDone }: PrologueOpeningProps) 
           the map itself does once the child reaches it for real. */}
       <ArtBackdrop className="cv-prologue-backdrop" art={ZOO_MAP_ART} />
       <div className="cv-prologue-frame">
-        <button type="button" className="cv-prologue-stage" onClick={handleTap}>
+        {/* Its name is the line in the bubble. Until the start tap there is no bubble, so it is
+            left out of what a screen reader finds: the start button is the only way on. */}
+        <button
+          type="button"
+          className="cv-prologue-stage"
+          onClick={handleTap}
+          aria-hidden={awaitingStart || undefined}
+          tabIndex={awaitingStart ? -1 : undefined}
+        >
           <span className="cv-prologue-octopus" style={{ [stance.corner]: `${octopusBox.x}%` } as CSSProperties}>
             <ArtImg art={ZOO_CARETAKER_ART} className="cv-octopus-life" still={false} />
           </span>
