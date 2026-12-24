@@ -1,6 +1,7 @@
 // The small decisions of a letter step in the notebook, pure, so they can be tested
 // without simulating a pointer: what he says after a stroke, when a stuck child gets
 // help, and where the sign for a high exit goes.
+import { inkCurve } from '../canvas/ink'
 import type { LevelAttempt } from '../game/types'
 import type { Point } from '../letters/types'
 import type { NotebookStep } from '../levels/types'
@@ -184,8 +185,5 @@ export function compareShift(
 
 /** Ink as a path, for the strokes of a slot that stay on the line. */
 export function inkPathD(strokes: ReadonlyArray<ReadonlyArray<Point>>): string {
-  return strokes
-    .filter((s) => s.length > 0)
-    .map((s) => 'M' + s.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L'))
-    .join('')
+  return strokes.map((s) => inkCurve(s)).join('')
 }

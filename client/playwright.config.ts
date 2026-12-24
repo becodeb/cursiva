@@ -1,7 +1,7 @@
 import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/test'
 import { getPlaywrightRunPaths } from './playwright.runPaths.mjs'
 
-const PORT = 4173
+const PORT = Number(process.env.PLAYWRIGHT_PORT ?? 4173)
 const HOST = '127.0.0.1'
 const runPaths = getPlaywrightRunPaths(
   process.env.PLAYWRIGHT_RUN_ID,
