@@ -861,7 +861,9 @@ export default function GameScreen({ footer, initial, onExit, page }: GameScreen
           // `store.all()` read, a fresh `adventureProgress` call) and hands
           // `LevelPlay` a new prop value through the ordinary render cycle —
           // no separate subscription or local mirror of store state needed.
-          progress={adventureProgress(state.levelId, store.all())}
+          // The page of the day has its own three dots; the bar of the chapter under them
+          // counted a road the child is not on.
+          progress={pageIds ? undefined : adventureProgress(state.levelId, store.all())}
           records={store.all()}
           onAttempt={handleAttempt}
           onNext={handleNext}
