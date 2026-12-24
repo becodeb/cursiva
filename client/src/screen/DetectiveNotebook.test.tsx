@@ -6,7 +6,7 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import DetectiveNotebook from './DetectiveNotebook'
 import { auditCaptions } from '../detective/captionAudit'
-import { CARRIER_LENS_ART, ZOO_ANIMAL_ART } from '../detective/assets'
+import { ZOO_ANIMAL_ART } from '../detective/assets'
 import { EMPTY_RECORD, type LevelRecord } from '../game/types'
 import type { Records } from '../zoo/sectors'
 
@@ -27,17 +27,16 @@ describe('DetectiveNotebook', () => {
     expect(html).toContain('.cv-notebook { position: fixed; inset: 0;')
   })
 
-  it('renders the wordless title (the lupa + the notebook pad icon) and a paper close button', () => {
+  it('is the notebook the letters are written in, with a paper close button', () => {
     const html = render()
-    expect(html).toContain('class="cv-notebook-title"')
-    expect(html).toContain(`data-art="${CARRIER_LENS_ART.href}"`)
+    expect(html).toContain('data-cv-notebook-paper=""')
+    expect((html.match(/class="cv-nb-ring"/g) ?? []).length).toBeGreaterThan(4)
     expect(html).toContain('aria-label="Cerrar la libreta"')
     expect(html).toContain('class="cv-notebook-close"')
   })
 
-  it('draws the ruled/grid page texture with plain CSS gradients, never an SVG pattern/url(#…)', () => {
+  it('draws the page with plain paths, never an SVG pattern/url(#…)', () => {
     const html = render()
-    expect(html).toContain('repeating-linear-gradient')
     expect(html).not.toContain('url(#')
     expect(html).not.toContain('<pattern')
     expect(html).not.toContain('<mask')

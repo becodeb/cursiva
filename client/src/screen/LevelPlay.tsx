@@ -4485,6 +4485,26 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
     [level.torch, target.polyline, torchPoint, phase, attempt, backdropEntry],
   )
 
+  // The last grow of a found night runs on its own clock. The canvas stops sampling once the
+  // level is approved, so `onFrame` alone left the light halfway: rings over the scene, and
+  // the finished night never shown. One extra tick past the end lets it settle at 1.
+  const nightCompleteAt = level.reveal?.mode === 'light' ? revealState.completeAt : null
+  useEffect(() => {
+    if (nightCompleteAt === null) return
+    let frame = 0
+    let last = -Infinity
+    const tick = (now: number): void => {
+      const done = now - nightCompleteAt >= LIGHT_COMPLETE_GROWTH_MS
+      if (done || now - last >= LIGHT_ANIM_TICK_MS) {
+        last = now
+        setAnimNow(now)
+      }
+      if (!done) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [nightCompleteAt])
+
   const reveal = useMemo<TraceReveal | undefined>(() => {
     if (!level.reveal) return undefined
     const reducedMotion = reducedMotionRef.current

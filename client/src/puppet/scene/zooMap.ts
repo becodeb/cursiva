@@ -45,6 +45,28 @@ const fence = (from: Vec, to: Vec, posts: number, c: string): ScenePiece[] => {
   return out
 }
 
+const daisy = (x: number, y: number, r: number, petal: string, heart = '#f3c23f'): ScenePiece[] => [
+  ...[0, 72, 144, 216, 288].map((deg): ScenePiece => {
+    const a = (deg * Math.PI) / 180
+    return { d: ell(x + Math.sin(a) * r, y - Math.cos(a) * r, r * 0.74, r * 0.74), c: petal }
+  }),
+  { d: ell(x, y, r * 0.62, r * 0.62), c: heart },
+]
+
+const pebble = (x: number, y: number, r: number, c = '#c3c8bd'): ScenePiece => ({ d: ell(x, y, r * 1.35, r), c })
+
+const palm = (x: number, y: number, h: number): ScenePiece[] => [
+  { d: poly([x - 4, y], [x + 1, y - h], [x + 5, y - h], [x + 4, y]), c: '#b98a55' },
+  ...[-26, -14, 6, 22, 32].map((lean, i): ScenePiece => ({ d: blade(x + 3, y - h + 5, [10, 24, 30, 24, 8][i], lean, 4.4), c: i % 2 ? '#7dbb5a' : '#69a94e' })),
+]
+
+const bench = (x: number, y: number): ScenePiece[] => [
+  { d: poly([x - 15, y - 14], [x + 15, y - 14], [x + 15, y - 9], [x - 15, y - 9]), c: '#c98a4a' },
+  { d: poly([x - 17, y - 6], [x + 17, y - 6], [x + 17, y - 1], [x - 17, y - 1]), c: '#d99a55' },
+  { d: poly([x - 13, y - 1], [x - 9, y - 1], [x - 9, y + 6], [x - 13, y + 6]), c: '#9c6a36' },
+  { d: poly([x + 9, y - 1], [x + 13, y - 1], [x + 13, y + 6], [x + 9, y + 6]), c: '#9c6a36' },
+]
+
 const LAYERS: readonly SceneLayer[] = [
   // Soft grass patches beyond the sectors, including what a wider screen reveals.
   {
@@ -75,6 +97,34 @@ const LAYERS: readonly SceneLayer[] = [
   { pieces: [{ d: ell(498, 282, 94, 56), c: '#e4cd97' }] },
   { pieces: [{ d: ell(498, 278, 78, 44), c: PATHWAY }], flat: true },
 
+  // Stepping stones round the plaza, and what grows beside the paths.
+  {
+    pieces: [[408, 262], [404, 296], [430, 322], [588, 320], [594, 262], [560, 236], [436, 240]].map(([x, y]) => ({ d: ell(x, y, 5, 3), c: '#cdb27a' })),
+    flat: true,
+  },
+  {
+    pieces: [
+      ...daisy(372, 392, 4.6, '#ffffff'),
+      ...daisy(390, 404, 3.6, '#ffffff'),
+      ...daisy(612, 384, 4.6, '#f2a0ba'),
+      ...daisy(630, 396, 3.6, '#ffffff'),
+      ...daisy(596, 402, 3.4, '#f2a0ba'),
+      ...daisy(386, 214, 3.8, '#f2a0ba'),
+      ...daisy(628, 288, 3.8, '#ffffff'),
+      ...daisy(666, 556, 4.4, '#ffffff'),
+      ...daisy(682, 566, 3.4, '#f2a0ba'),
+      ...daisy(404, 566, 4, '#f2a0ba'),
+      ...daisy(20, 232, 4, '#ffffff'),
+      ...daisy(968, 288, 4.2, '#ffffff'),
+      pebble(446, 412, 5),
+      pebble(456, 418, 3.4, '#aeb5ab'),
+      pebble(652, 312, 4.4),
+      pebble(354, 226, 4.2, '#aeb5ab'),
+    ],
+    flat: true,
+  },
+  { pieces: [...bench(420, 372), ...bench(614, 428)] },
+
   // The night sector: its own dark sheet, under its own sky.
   { pieces: [{ d: 'M92 44C120 12 310 8 338 34C358 80 354 180 322 206C250 226 130 224 96 200C70 150 74 80 92 44Z', c: '#223f70' }] },
   {
@@ -92,6 +142,17 @@ const LAYERS: readonly SceneLayer[] = [
   { pieces: [{ d: 'M28 262C70 226 280 226 320 268C346 340 338 470 306 520C230 548 90 540 44 514C14 440 12 330 28 262Z', c: '#79b257' }] },
   { pieces: [...crown(76, 304, 30, '#4f8f45'), ...crown(276, 296, 34, '#4f8f45'), ...crown(170, 268, 26, '#5b9c50')] },
   { pieces: [...crown(62, 430, 34, '#5b9c50'), ...crown(290, 420, 30, '#4f8f45')] },
+  {
+    pieces: [
+      ...daisy(150, 470, 4.2, '#ffffff'),
+      ...daisy(214, 452, 3.8, '#f2a0ba'),
+      { d: poly([128, 490], [130, 480], [136, 480], [138, 490]), c: '#ead9b4' },
+      { d: 'M121 482C124 468 142 468 145 482Z', c: '#d9644f' },
+      { d: poly([196, 492], [197, 484], [213, 484], [215, 492]), c: '#967450' },
+      { d: ell(205, 484, 9, 3.2), c: '#b8926a' },
+    ],
+    flat: true,
+  },
   { pieces: [...crown(98, 520, 30, '#4f8f45'), ...crown(240, 526, 36, '#5b9c50'), ...crown(170, 534, 24, '#4f8f45')], motion: 'sway', origin: [170, 534] },
 
   // The mountains, the far edge of the zoo.
@@ -112,13 +173,19 @@ const LAYERS: readonly SceneLayer[] = [
       ...reeds(678, 214),
       ...reeds(920, 248),
       { d: ell(860, 212, 15, 6), c: '#449a63' },
+      { d: ell(836, 222, 11, 4.6), c: '#3f9460' },
     ],
   },
+
+  { pieces: daisy(862, 208, 3, '#f2a0ba'), flat: true },
 
   // The arena: a ring of sand behind a low wall.
   { pieces: [{ d: 'M684 340C720 292 910 288 948 336C972 390 960 482 918 508C850 530 740 526 704 504C668 470 664 390 684 340Z', c: '#dcae74' }] },
   { pieces: [{ d: ell(816, 406, 118, 92), c: '#f2d694' }] },
   { pieces: [...[[764, 368], [876, 372], [858, 458], [772, 452]].map(([x, y]): ScenePiece => ({ d: ell(x, y, 14, 6), c: '#ebc97f' }))], flat: true },
+
+  { pieces: [...palm(712, 478, 66), ...palm(922, 470, 58)], flat: true, motion: 'sway', origin: [816, 480] },
+  { pieces: [pebble(738, 470, 6, '#c9ab7c'), pebble(752, 476, 4, '#b8996b'), pebble(884, 340, 5, '#c9ab7c')], flat: true },
 
   // The entrance: three small enclosures, with the gate below them.
   {
