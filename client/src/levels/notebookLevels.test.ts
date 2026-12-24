@@ -12,7 +12,7 @@ import { buildLevelTarget } from './buildLevel'
 import { DEGRADED_LEVEL_IDS, LEVELS, getLevel } from './catalog'
 import { adventureFor } from '../zoo/adventures'
 import { JOURNEY } from '../zoo/journey'
-import { BRIDGE_LEVELS, CHAPTER_LEVEL_IDS, DICTATION_LEVELS, LETTER_LEVELS, MODEL_GAP, RESTING_LEVEL_IDS, SIGNS, SIGN_LEVELS, WORDS, WORD_LEVELS, copyLayout, dictationId, finishingMarks, letterLevelIds, slotShift } from './notebookLevels'
+import { BRIDGE_LEVELS, CHAPTER_LEVEL_IDS, DICTATION_LEVELS, LETTER_LEVELS, MODEL_GAP, SIGNS, SIGN_LEVELS, WORDS, WORD_LEVELS, copyLayout, dictationId, finishingMarks, letterLevelIds, slotShift } from './notebookLevels'
 
 const ALL = [...BRIDGE_LEVELS, ...LETTER_LEVELS, ...WORD_LEVELS, ...DICTATION_LEVELS]
 /** Every letter the notebook teaches, in the order it teaches them. */
@@ -135,7 +135,7 @@ describe('the notebook levels', () => {
 
   it('a word uses only letters already practised by then, in journey order', () => {
     // An accented vowel is its plain letter with a mark; the ñ is a letter of its own.
-    const taughtAt = (char: string): number => STORY.indexOf(letterLevelIds(char === 'ñ' ? char : baseCharOf(char))[3])
+    const taughtAt = (char: string): number => STORY.indexOf(letterLevelIds(char === 'ñ' ? char : baseCharOf(char))[2])
     for (const { id, word } of WORDS) {
       for (const char of word) {
         expect(taughtAt(char), `${word}: ${char}`).toBeGreaterThanOrEqual(0)
@@ -146,9 +146,9 @@ describe('the notebook levels', () => {
     const walked = JOURNEY.flatMap((entry) => [...(adventureFor(entry)?.levelIds ?? [entry])])
     for (const { id, word } of SIGNS) {
       for (const char of word) {
-        const memory = letterLevelIds(char === 'ñ' ? char : baseCharOf(char))[3]
-        expect(walked.indexOf(memory), `${word}: ${char}`).toBeGreaterThanOrEqual(0)
-        expect(walked.indexOf(memory), `${word}: ${char}`).toBeLessThan(walked.indexOf(id))
+        const met = letterLevelIds(char === 'ñ' ? char : baseCharOf(char))[2]
+        expect(walked.indexOf(met), `${word}: ${char}`).toBeGreaterThanOrEqual(0)
+        expect(walked.indexOf(met), `${word}: ${char}`).toBeLessThan(walked.indexOf(id))
       }
     }
   })
@@ -257,48 +257,18 @@ describe('a chapter fits a sitting', () => {
     }
   })
 
-  it('stops the two-letter chapters right after the first letter, on its last step', () => {
-    expect(CHAPTER_LEVEL_IDS.mn.indexOf('m-memoria')).toBe(4)
-    expect(getLevel('m-memoria').notebook?.sittingEnd?.named).toBe('la eme')
-    expect(getLevel('o-memoria').notebook?.sittingEnd?.named).toBe('la o')
-    expect(getLevel('l-memoria').notebook?.sittingEnd?.named).toBe('la ele')
-    // u and e now end a sitting too: the two-letter words after them would make a sitting too long.
-    expect(getLevel('u-memoria').notebook?.sittingEnd?.named).toBe('la u')
-    expect(getLevel('e-memoria').notebook?.sittingEnd?.named).toBe('la e')
-    // The box by the pond: te and pe end a sitting; the one after i ends on its last word.
-    expect(getLevel('t-memoria').notebook?.sittingEnd?.named).toBe('la te')
-    expect(getLevel('p-memoria').notebook?.sittingEnd?.named).toBe('la pe')
-    expect(getLevel('i-memoria').notebook?.sittingEnd).toBeUndefined()
-    expect(getLevel('palabra-ti').notebook?.sittingEnd?.named).toBe('ti')
-    expect(sittings(CHAPTER_LEVEL_IDS.tip).map((s) => s.length)).toEqual([5, 5, 4, 3])
-    // Tramos 2 to 6: a new letter, then a letter with the words it opens.
-    expect(sittings(CHAPTER_LEVEL_IDS.dgr).map((s) => s.length)).toEqual([4, 5, 5, 3])
-    expect(sittings(CHAPTER_LEVEL_IDS.csf).map((s) => s.length)).toEqual([4, 5, 5])
-    expect(sittings(CHAPTER_LEVEL_IDS.vbj).map((s) => s.length)).toEqual([4, 5, 5])
-    expect(sittings(CHAPTER_LEVEL_IDS.hyz).map((s) => s.length)).toEqual([4, 5, 5])
-    expect(sittings(CHAPTER_LEVEL_IDS.enie).map((s) => s.length)).toEqual([5])
-    expect(sittings(CHAPTER_LEVEL_IDS.qkxw).map((s) => s.length)).toEqual([4, 5, 4, 5])
-  })
-
-  it('counts the levels the story now asks for', () => {
-    expect(CHAPTER_LEVEL_IDS.mn).toHaveLength(8)
-    expect(CHAPTER_LEVEL_IDS.u).toHaveLength(6)
-    expect(CHAPTER_LEVEL_IDS.oa).toHaveLength(10)
-    expect(CHAPTER_LEVEL_IDS.le).toHaveLength(12)
-    expect(CHAPTER_LEVEL_IDS.tip).toHaveLength(17)
-  })
-
-  it('leaves out a dotted step only, and keeps those levels in the catalog', () => {
-    const inStory = new Set<string>(Object.values(CHAPTER_LEVEL_IDS).flat())
-    expect(RESTING_LEVEL_IDS).toEqual([
-      'n-punteado', 'a-punteado', 'e-punteado', 'i-punteado', 'g-punteado', 'r-punteado', 's-punteado', 'f-punteado',
-      'b-punteado', 'j-punteado', 'y-punteado', 'z-punteado', 'enie-punteado', 'k-punteado', 'x-punteado', 'w-punteado',
-    ])
-    for (const id of RESTING_LEVEL_IDS) {
-      expect(inStory.has(id), id).toBe(false)
-      expect(getLevel(id).id).toBe(id)
+  it('meets every letter over the line, over the dots and beside its model, and stops there', () => {
+    const story = Object.values(CHAPTER_LEVEL_IDS).flat() as string[]
+    for (const char of TAUGHT) {
+      const [trace, dotted, copy, memory] = letterLevelIds(char)
+      const at = story.indexOf(trace)
+      expect(story.slice(at, at + 3), char).toEqual([trace, dotted, copy])
+      expect(getLevel(copy).notebook?.sittingEnd, char).toBeDefined()
+      // Without a model it is the notebook pages' turn (`zoo/practicePath.ts`), much later.
+      expect(story, char).not.toContain(memory)
+      expect(getLevel(memory).id).toBe(memory)
     }
-    for (const row of LETTER_LEVELS) if (!RESTING_LEVEL_IDS.includes(row.id)) expect(inStory.has(row.id), row.id).toBe(true)
+    for (const level of DICTATION_LEVELS) expect(story).not.toContain(level.id)
   })
 })
 
@@ -321,13 +291,6 @@ describe('the dictations', () => {
       expect(level.notebook?.step, level.id).toBe('memory')
       expect(level.hint, level.id).toContain(level.notebook!.text)
     }
-  })
-
-  it('come in the story only after the same word was traced', () => {
-    const inStory = STORY.filter((id) => id.startsWith('dictado-'))
-    expect(inStory.length).toBeGreaterThan(0)
-    for (const id of inStory) expect(STORY.indexOf(id.replace('dictado-', 'palabra-')), id).toBeLessThan(STORY.indexOf(id))
-    for (const id of inStory) expect(STORY.indexOf(id.replace('dictado-', 'palabra-')), id).toBeGreaterThanOrEqual(0)
   })
 })
 

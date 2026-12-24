@@ -1,5 +1,8 @@
 # 30 — Segunda parte: los carteles borrados
 
+> Desde 2026-12-24 la historia solo presenta cada letra (calco, punteado y copia). La memoria, los
+> dictados y el repaso pasaron a las páginas del cuaderno: `docs/32_EL_CAMINO_LENTO.md`.
+
 Escrito el 2026-12-17 (tarea T1 de `odd/tasks/tramo-1-carteles.md`).
 
 ## La historia

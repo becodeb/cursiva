@@ -4821,10 +4821,16 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
   const notebookUnderlay = useMemo(() => {
     if (level.peekingRule) return <PeekingRule />
     if (!level.notebook) return undefined
-    const { modelDx, step } = level.notebook
+    const { modelDx, modelDy, step } = level.notebook
     return (
       <>
         <NotebookRule sign={level.notebook.surface === 'sign'} />
+        {modelDy !== undefined && (
+          // A long word has its model on a line of its own, above the one to write on.
+          <g transform={`translate(0 ${-modelDy})`}>
+            <NotebookRule />
+          </g>
+        )}
         {row && row.ink.length > 0 && (
           // The slots already written stay on the line while the guide moves along.
           <g data-cv-row-ink="" pointerEvents="none">
@@ -4840,12 +4846,12 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
             ))}
           </g>
         )}
-        {modelDx !== undefined && (
+        {(modelDx !== undefined || modelDy !== undefined) && (
           <g data-cv-letter-model="" pointerEvents="none">
             {target.paths.map((d, i) => (
               <path
                 key={i}
-                d={transformPathD(d, 1, 1, -modelDx, 0)}
+                d={transformPathD(d, 1, 1, -(modelDx ?? 0), -(modelDy ?? 0))}
                 fill="none"
                 stroke={MODEL_INK}
                 strokeWidth={9}

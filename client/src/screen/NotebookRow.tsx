@@ -21,7 +21,7 @@ export function levelForSlot(level: LevelConfig, slot: number): LevelConfig {
   if (!nb?.repeat || !nb.slotWidth || !level.view) return level
   return {
     ...level,
-    view: { ...level.view, shiftX: slotShift(slot, nb.slotWidth) },
+    view: { ...level.view, shiftX: slotShift(slot, nb.slotWidth, nb.repeat) },
     ...(slot > 0 ? { demo: false, hint: SLOT_HINTS[Math.min(slot, SLOT_HINTS.length) - 1] } : null),
   }
 }

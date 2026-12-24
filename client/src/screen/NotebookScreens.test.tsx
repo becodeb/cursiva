@@ -162,7 +162,7 @@ describe('the notebook\'s written page', () => {
 
 describe('the chapter routing', () => {
   it('a chapter ends on the map and never chains past the story', () => {
-    expect(resolveNextAction('n-memoria', {})).toMatchObject({ type: 'close', levelId: 'n-memoria' })
+    expect(resolveNextAction('n-copia', {})).toMatchObject({ type: 'close', levelId: 'n-copia' })
   })
 
   it('a step goes on to the next step', () => {
@@ -170,8 +170,8 @@ describe('the chapter routing', () => {
     expect(resolveNextAction('duck-puente', {})).toEqual({ type: 'next', levelId: 'm-calco' })
   })
 
-  it('the last memory step of a chapter with a word goes on to the word', () => {
-    expect(resolveNextAction('a-memoria', {})).toEqual({ type: 'next', levelId: 'palabra-no' })
+  it('the last step of the last letter goes on to the word', () => {
+    expect(resolveNextAction('a-copia', {})).toEqual({ type: 'next', levelId: 'palabra-no' })
     expect(resolveNextAction('palabra-no', {})).toMatchObject({ type: 'next', levelId: 'palabra-mano' })
   })
 })

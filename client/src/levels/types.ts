@@ -65,6 +65,10 @@ export interface NotebookConfig {
   readonly freehand?: boolean
   /** How far left of the writing the model stands, in sheet units (`copy`). */
   readonly modelDx?: number
+  /** How far above the writing the model stands, for a word too long to have it beside. */
+  readonly modelDy?: number
+  /** Built for the notebook pages (`levels/practice.ts`): no keepsake of its own. */
+  readonly practice?: true
   readonly morph?: LetterMorphConfig
   /** Who reacts to a finished word. */
   readonly animal?: ArtImage

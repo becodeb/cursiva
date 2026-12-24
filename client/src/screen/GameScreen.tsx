@@ -12,10 +12,11 @@ import { LevelScreen } from './NotebookRow'
 import Deduction from './Deduction'
 import AdventureIntro from './AdventureIntro'
 import { LEVELS, getLevel, nextLevelId } from '../levels/catalog'
+import { practiceLevel } from '../levels/practice'
 import { applyAttempt } from '../game/adaptiveTolerance'
 import { EMPTY_RECORD } from '../game/types'
 import type { LevelAttempt, LevelRecord } from '../game/types'
-import type { NotebookConfig } from '../levels/types'
+import type { LevelConfig, NotebookConfig } from '../levels/types'
 import { openProgressStore } from '../game/openProgressStore'
 import { DETECTIVE_CASES, caseSolvedId, resolveCase } from '../detective/cases'
 import AdventureClosing from './AdventureClosing'
@@ -28,8 +29,7 @@ import { isSignStop } from '../zoo/signs'
 import { adventureFor, closingBeats, closingLevel, introLevel, isRescued } from '../zoo/adventures'
 import { adventureProgress } from '../zoo/progress'
 import { prefersReducedMotion, supportsViewTransitions } from '../zoo/rescueFlight'
-import { localDay, saveLastDay } from '../zoo/dailyPage'
-import { activeStorageOrNull } from '../profiles/active'
+import { NOTEBOOK_RECORD_ID, lineDone, pagesDueBefore, type NotebookPage } from '../zoo/practicePath'
 import PageDone, { PageHeader } from './NotebookPage'
 import ScreenTransition, { ROOT_VIEW_TRANSITION_CSS, type ScreenTransitionKind } from './ScreenTransition'
 
@@ -211,7 +211,7 @@ export function initialView(search: string, dev = false): GameView | null {
         if (Number.isInteger(beat) && beat >= 0) return { view: 'close', levelId, beat }
       }
     }
-    if (id && LEVELS.some((l) => l.id === id)) return { view: 'play', levelId: id }
+    if (id && (LEVELS.some((l) => l.id === id) || practiceLevel(id))) return { view: 'play', levelId: id }
   } catch {
     // malformed query string: fall through to the office
   }
@@ -564,17 +564,19 @@ export interface GameScreenProps {
    * only function that can reach `{ at: 'home' }` (design.md §8, "onExit, a
    * prop, not a GameAction"). */
   onExit: () => void
-  /** The notebook page of the day (`zoo/dailyPage.ts`): these levels in a row, then the
+  /** A page of the notebook (`zoo/practicePath.ts`): its levels in a row, then the
    *  celebration, then the map. The first one is `initial`. Not a journey stop: nothing
    *  here registers or unlocks anything. */
-  page?: readonly string[]
+  page?: NotebookPage
 }
 
 /** Whether a finished step stays on its page a moment: every word, traced or from memory, and
- *  a letter that ends a sitting (which nothing does on the page of the day). */
-export function keepsWritingPage(notebook: NotebookConfig, onDailyPage: boolean): boolean {
+ *  a letter that ends a sitting. Nothing ends one inside the notebook's pages, and what only
+ *  they practise goes straight on to the next line. */
+export function keepsWritingPage(notebook: NotebookConfig, inPages: boolean): boolean {
+  if (notebook.practice) return false
   if (notebook.step === 'word' || notebook.text.length > 1) return true
-  return notebook.sittingEnd !== undefined && !onDailyPage
+  return notebook.sittingEnd !== undefined && !inPages
 }
 
 export default function GameScreen({ footer, initial, onExit, page }: GameScreenProps) {
@@ -660,7 +662,7 @@ export default function GameScreen({ footer, initial, onExit, page }: GameScreen
   // once per real screen change (never per render, never per closing beat).
   const loggedScreen = keepsakeLevelId
     ? `notebook:${keepsakeLevelId}`
-    : state.view === 'play' && getLevel(state.levelId).notebook?.morph && !morphsSeen.includes(state.levelId)
+    : state.view === 'play' && !page && getLevel(state.levelId).notebook?.morph && !morphsSeen.includes(state.levelId)
       ? `morph:${state.levelId}`
       : screenTransitionKey(state)
   useEffect(() => {
@@ -674,25 +676,42 @@ export default function GameScreen({ footer, initial, onExit, page }: GameScreen
     else noteScreen('level-map')
   }, [loggedScreen])
 
-  // The notebook page of the day: where in its levels the child is, and whether it is done.
-  const pageIds = page && page.length > 0 ? page : null
-  const [pageIndex, setPageIndex] = useState(0)
+  // The notebook page: where in its levels the child is, and whether it is done.
+  const pageIds = page ? page.levelIds : null
+  const [pageIndex, setPageIndex] = useState(page?.start ?? 0)
   const [pageDone, setPageDone] = useState(false)
+  // The arm shows the way only the first time a line is met. Decided on arriving, because an
+  // approval saved halfway would change it under the child's hand.
+  const [lineLevels] = useState(() => new Map<string, LevelConfig>())
+  const lineOf = (levelId: string): LevelConfig => {
+    const known = lineLevels.get(levelId)
+    if (known) return known
+    const level = getLevel(levelId)
+    const arrived = level.demo && store.get(levelId).approvals > 0 ? { ...level, demo: false } : level
+    lineLevels.set(levelId, arrived)
+    return arrived
+  }
   useEffect(() => {
-    if (pageIds) logEvent('daily-page', { step: 'start', levelIds: pageIds })
+    if (pageIds) logEvent('daily-page', { step: 'start', page: page?.number, levelIds: pageIds })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per mount: the page never changes under a mounted shell
   }, [])
   const advancePage = (): void => {
-    if (!pageIds) return
+    if (!page || !pageIds) return
+    // Every line counts the moment it is done: a page left halfway goes on from here.
+    store.save(NOTEBOOK_RECORD_ID, lineDone(store.all(), page, pageIndex))
     if (pageIndex + 1 < pageIds.length) {
       setPageIndex(pageIndex + 1)
       dispatch({ type: 'play', levelId: pageIds[pageIndex + 1] })
       return
     }
-    // Stamped here, not on leaving the celebration: a page that was finished is settled.
-    saveLastDay(activeStorageOrNull(), localDay(new Date()))
-    logEvent('daily-page', { step: 'complete', levelIds: pageIds })
+    logEvent('daily-page', { step: 'complete', page: page.number, levelIds: pageIds })
     setPageDone(true)
+  }
+
+  /** Some pages of the notebook come before that level: back to the map, where Pulpito has them. */
+  const waitsForPages = (action: NextAction): boolean => {
+    const next = action.type === 'next' ? action.levelId : action.type === 'enter' && 'levelId' in action.view ? action.view.levelId : null
+    return next !== null && pagesDueBefore(next, store.all())
   }
 
   const goOnFrom = (levelId: string): void => {
@@ -707,25 +726,25 @@ export default function GameScreen({ footer, initial, onExit, page }: GameScreen
     // `dispatch` never silently becomes the fallback for "leave the
     // shell", "show the transformation" or "enter the next adventure".
     const action = resolveNextAction(levelId, store.all())
-    if (action.type === 'exit') onExit()
+    if (action.type === 'exit' || waitsForPages(action)) onExit()
     else if (action.type === 'close') advanceView({ view: 'close', levelId: action.levelId })
     else if (action.type === 'enter') advanceView(action.view)
     else dispatch(action)
   }
 
-  if (pageIds && pageDone) {
+  if (page && pageDone) {
     return (
       <>
         <style>{ROOT_VIEW_TRANSITION_CSS}</style>
         <ScreenTransition screenKey="page-done" kind={screenTransitionKind}>
-          <PageDone onDone={onExit} />
+          <PageDone number={page.number} onDone={onExit} />
         </ScreenTransition>
       </>
     )
   }
 
   if (keepsakeLevelId) {
-    // On the page of the day nothing ends a sitting: the page goes on to its next line, so
+    // On a notebook page nothing ends a sitting: the page goes on to its next line, so
     // the word neither says "we go back to the map" nor goes there.
     const asked = getLevel(keepsakeLevelId)
     const keepsakeLevel = pageIds && asked.notebook ? { ...asked, notebook: { ...asked.notebook, sittingEnd: undefined } } : asked
@@ -805,6 +824,7 @@ export default function GameScreen({ footer, initial, onExit, page }: GameScreen
                 onContinue={() => {
                   const action = advanceClosing(state.levelId, index, store.all())
                   if (action.type === 'exit') onExit()
+                  else if (action.type === 'enter' && waitsForPages(action)) onExit()
                   else if (action.type === 'enter') advanceView(action.view)
                   else advanceView({ view: 'close', levelId: state.levelId, beat: action.beat })
                 }}
@@ -819,7 +839,7 @@ export default function GameScreen({ footer, initial, onExit, page }: GameScreen
   }
 
   if (state.view === 'play' || state.view === 'intro' || state.view === 'close') {
-    const level = getLevel(state.levelId)
+    const level = pageIds ? lineOf(state.levelId) : getLevel(state.levelId)
     // Named (not inline) so `SKIP_LEVEL_BUTTON` below can drive the SAME two
     // steps a real pass drives — persisting an attempt, then resolving where
     // it leads — instead of a dev-only button faking either one on its own.
@@ -833,7 +853,7 @@ export default function GameScreen({ footer, initial, onExit, page }: GameScreen
       if (level.notebook && keepsWritingPage(level.notebook, pageIds !== null)) setKeepsakeLevelId(state.levelId)
       else goOnFrom(state.levelId)
     }
-    const morph = level.notebook?.morph
+    const morph = pageIds ? undefined : level.notebook?.morph
     if (state.view === 'play' && morph && !morphsSeen.includes(level.id)) {
       return (
         <>
@@ -848,7 +868,7 @@ export default function GameScreen({ footer, initial, onExit, page }: GameScreen
       <>
       <style>{ROOT_VIEW_TRANSITION_CSS}</style>
       <ScreenTransition screenKey={screenTransitionKey(state)} kind={screenTransitionKind}>
-        {pageIds && state.view === 'play' && <PageHeader index={pageIndex} total={pageIds.length} />}
+        {pageIds && state.view === 'play' && <PageHeader number={page?.number ?? 1} theme={page?.theme ?? null} index={pageIndex} total={pageIds.length} />}
         <LevelScreen
           key={state.levelId}
           level={level}
@@ -861,7 +881,7 @@ export default function GameScreen({ footer, initial, onExit, page }: GameScreen
           // `store.all()` read, a fresh `adventureProgress` call) and hands
           // `LevelPlay` a new prop value through the ordinary render cycle —
           // no separate subscription or local mirror of store state needed.
-          // The page of the day has its own three dots; the bar of the chapter under them
+          // A notebook page has its own dots; the bar of the chapter under them
           // counted a road the child is not on.
           progress={pageIds ? undefined : adventureProgress(state.levelId, store.all())}
           records={store.all()}
