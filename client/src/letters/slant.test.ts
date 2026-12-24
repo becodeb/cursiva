@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { LETTER_REGISTRY } from './registry'
 import { flattenPathD } from './svgLetter'
-import { MAX_SLANT_DEG, deskewPoints, deskewShearFor, measureSlantDeg } from './slant'
+import { MAX_SLANT_DEG, TARGET_SLANT_DEG, deskewPoints, deskewShearFor, measureSlantDeg } from './slant'
 
 describe('deskew maths', () => {
   it('shears a leaning stroke upright and leaves upright strokes alone', () => {
@@ -35,8 +35,29 @@ describe('glyph slant', () => {
   it('leans the taught letters a gentle school-cursive amount, never backwards', () => {
     for (const char of 'mnuoalebhkfd') {
       const slant = measureSlantDeg(flattenPathD(LETTER_REGISTRY[char].pathDefinition.d).points)
-      expect(slant, `slant of ${char}`).toBeGreaterThanOrEqual(0)
+      // The rounded shoulders and feet pull the mean down, so an n sits right at zero;
+      // the stems themselves are checked below.
+      expect(slant, `slant of ${char}`).toBeGreaterThanOrEqual(-1)
       expect(slant, `slant of ${char}`).toBeLessThanOrEqual(MAX_SLANT_DEG)
+    }
+  })
+
+  it('gives every straight stem the same lean, so letters stand parallel in a word', () => {
+    for (const char of 'abdfghijklmnpqrtuwy') {
+      const pts = flattenPathD(LETTER_REGISTRY[char].pathDefinition.d).points
+      // The longest straight way down is the stem.
+      let stem = { length: 0, lean: 0 }
+      for (let i = 0; i < pts.length; i++) {
+        for (let j = i + 4; j < pts.length && pts[j].y > pts[j - 1].y; j++) {
+          const length = Math.hypot(pts[j].x - pts[i].x, pts[j].y - pts[i].y)
+          const off = (p: { x: number; y: number }) =>
+            Math.abs((pts[j].x - pts[i].x) * (p.y - pts[i].y) - (pts[j].y - pts[i].y) * (p.x - pts[i].x)) / length
+          if (pts.slice(i, j).some((p) => off(p) > 0.3)) break
+          if (length > stem.length) stem = { length, lean: (Math.atan2(pts[i].x - pts[j].x, pts[j].y - pts[i].y) * 180) / Math.PI }
+        }
+      }
+      expect(stem.length, `stem of ${char}`).toBeGreaterThan(30)
+      expect(Math.abs(stem.lean - TARGET_SLANT_DEG), `stem lean of ${char}`).toBeLessThan(1.5)
     }
   })
 })

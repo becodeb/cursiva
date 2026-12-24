@@ -23,11 +23,24 @@ So: 120px from the baseline up to the middle line, 240px up to the top line, and
 
 ## Slant
 
-The pipeline deskews every glyph to about 9 degrees (see `slant.ts`: one
-horizontal shear per glyph, measured on its own downstrokes), so you do not need
-to draw upright; draw what is comfortable and the lean is normalised. Draw loops
-(l b h k f e, descenders of g y) generously: two strands of a loop must stay at
-least ~60px apart, or the 46px corridor merges them.
+Every letter leans 9 degrees: all the stems of a word must stand parallel. The shipped
+letters are drawn with that lean already, and the pipeline keeps the lean of any glyph whose
+mean slant is at or under 12 degrees. A drawing that leans more is straightened with one
+horizontal shear (see `slant.ts`). Draw loops (l b h k f e, descenders of g y) generously: two
+strands of a loop must stay at least ~60px apart, or the 46px corridor merges them.
+
+## Shared shapes
+
+The letters are one family, so redraw a letter with the pieces its neighbours use:
+
+- **Entry**: leaves the baseline flat and curves up. **Baseline exit**: comes down the stem,
+  turns in a round curve and ends flat on the baseline. Flat on both sides is what lets
+  `buildWord` join two letters without a corner.
+- **Round body** (a c d g o q): the same oval, 100 wide and 120 high.
+- **Arch** (m n h): climbs back up its own stem before it opens. **Pointed top** (i j p r t u w y):
+  the rise meets the stem at the tip and comes back down over it.
+- **Tall loop** (b f h k l) and **descender loop** (g j y z to the left, f q to the right).
+- **High exit** (b o v w): a small dip and out to the right, just under the middle line.
 
 ## The two rules that matter
 
@@ -43,11 +56,11 @@ least ~60px apart, or the 46px corridor merges them.
 | c | media | baseline-right | |
 | d | alta | baseline-right | |
 | e | media | baseline-right | round loop (>= 60px between its strands), tongue sweeps out along the baseline |
-| f | mixta | baseline-right | the school-cursive f spans ascender + descender; entry hook stays at the baseline (redraw pending — the pipeline squeezes the current f.svg into 180–540 until it lands) |
+| f | mixta | baseline-right | the school-cursive f spans ascender + descender; entry hook stays at the baseline |
 | g | baja | baseline-right | |
 | h | alta | baseline-right | |
 | i | media | baseline-right | dot is a separate subpath |
-| j | mixta | baseline-right | dot is a separate subpath |
+| j | baja | baseline-right | dot is a separate subpath |
 | k | alta | baseline-right | |
 | l | alta | baseline-right | |
 | m | media | baseline-right | |
@@ -63,7 +76,7 @@ least ~60px apart, or the 46px corridor merges them.
 | w | media | top-right | ends at the top of the body |
 | x | media | baseline-right | second diagonal is a separate subpath |
 | y | baja | baseline-right | |
-| z | media | baseline-right | |
+| z | baja | baseline-right | |
 
 The pipeline warns (console, 80px tolerance) when a stroke does not start near
 its entry anchor or does not end near its letter's exit corner — so a wrongly
@@ -100,13 +113,13 @@ The normalization target is chosen by the letter's zone (see `LETTER_ZONES` /
 
 | Zone     | Letters                            | Vertical span (where it rests)     |
 | -------- | ---------------------------------- | ---------------------------------- |
-| `media`  | `a c e i m n o r s u v w x z`      | middle line (300) → baseline (420) |
+| `media`  | `a c e i m n o r s u v w x`        | middle line (300) → baseline (420) |
 | `semialta`| `t`                               | 3/4 of an ascender (240) → baseline (420) |
 | `alta`   | `b d h k l`                        | top line (180) → baseline (420)    |
-| `baja`   | `g p q y`                          | middle line (300) → descender (540)|
-| `mixta`  | `f j`                              | top line (180) → descender (540)   |
+| `baja`   | `g j p q y z`                      | middle line (300) → descender (540)|
+| `mixta`  | `f`                                | top line (180) → descender (540)   |
 
-Note: `t` is `semialta`: school cursive writes it shorter than an `l`. The dot of an `i`
+Note: `t` is `semialta`: school cursive writes it shorter than an `l`. The dot of an `i` or a `j`
 floats above the body, so only the body sets its size on the line (`FIT_ON_MAIN_SPAN_CHARS`).
 Unknown characters default to `media`.
 

@@ -108,8 +108,8 @@ Un chico con precisión alta y fluidez baja está *dibujando* la letra. Ese es e
 El lienzo replica la pauta caligráfica real, en un espacio virtual fijo de `1000 × 600`:
 
 - **Zona alta** (y 180–300): astas ascendentes — `b d f h k l t`
-- **Zona media** (y 300–420): cuerpo de la letra — `a c e i m n o r s u v w x z`
-- **Zona baja** (y 420–540): colas descendentes — `g j p q y`
+- **Zona media** (y 300–420): cuerpo de la letra — `a c e i m n o r s u v w x`
+- **Zona baja** (y 420–540): colas descendentes — `f g j p q y z`
 
 ## 8. Familias de movimiento (Nivel 5 en adelante, Fase 3 en el código)
 

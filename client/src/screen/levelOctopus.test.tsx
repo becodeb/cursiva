@@ -35,9 +35,10 @@ const TIGHT_ROUTES: readonly string[] = ['duck-trail1', 'turtle4']
 const intersects = (a: ArtBox, b: ArtBox): boolean =>
   a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y
 
-/** The levels LevelPlay stands the octopus on (`drawnPlace`). */
+/** The levels LevelPlay stands the octopus on (`drawnPlace`, and not a notebook page:
+ *  there he sits in a corner, off the writing, and the start keeps its own mark). */
 const STANDING_LEVELS = LEVELS.filter(
-  (level) => (inDetectiveWorld(level) || backdropFor(level.id) !== undefined) && buildLevelTarget(level).start !== undefined,
+  (level) => !level.notebook && (inDetectiveWorld(level) || backdropFor(level.id) !== undefined) && buildLevelTarget(level).start !== undefined,
 )
 
 /** His rendered box on `level`, exactly as the canvas places it: feet on the

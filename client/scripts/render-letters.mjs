@@ -4,7 +4,7 @@
 //   node client/scripts/render-letters.mjs <outDir>
 // Draws the guide corridor (translucent), the ideal ink centerline, the ink
 // width and the checkpoints, over a ruled sheet.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
@@ -15,7 +15,7 @@ mkdirSync(outDir, { recursive: true })
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 const CORRIDOR = 46
-const WORDS = ['mano', 'ola', 'luna', 'un', 'no', 'la', 'el', 'le', 'lana', 'beso', 'vaca', 'ave', 'hilo', 'mesa', 'tu', 'ti', 'pan', 'tapa', 'pino', 'pato']
+const WORDS = ['mano', 'ola', 'luna', 'un', 'no', 'la', 'el', 'le', 'lana', 'beso', 'vaca', 'ave', 'hilo', 'mesa', 'tu', 'ti', 'pan', 'tapa', 'pino', 'pato', 'llama', 'mono', 'oveja', 'nube', 'rosa', 'zorro', 'jugo', 'queso', 'foca', 'taxi', 'yoyo', 'kiwi', 'dedo', 'leche']
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'.split('')
 const RULES = [180, 300, 420, 540]
 
@@ -106,7 +106,7 @@ for (const w of WORDS) {
 }
 
 await vite.close()
-const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', args: ['--no-sandbox', '--disable-gpu'] })
+const browser = await chromium.launch({ ...(existsSync('/usr/bin/chromium') ? { executablePath: '/usr/bin/chromium' } : null), args: ['--no-sandbox', '--disable-gpu'] })
 const page = await browser.newPage()
 for (const s of sheets) {
   const w = Math.ceil(s.w)

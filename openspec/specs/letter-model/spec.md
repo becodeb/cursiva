@@ -146,7 +146,7 @@ The pipeline MUST NOT warn on end placement when the stroke ends near its declar
 
 ### Requirement: Ruled-Line Zone Map
 
-The pipeline SHALL resolve each lowercase letter to one zone: `alta` for `b d h k l t`; `media` for `a c e i m n o r s u v w x z`; `baja` for `g p q y`; `mixta` for `f j`. (Previously: `alta` for `b d f h k l t`; `mixta` for `j` — the `f` moves to `mixta` because its school-cursive ductus spans the ascender zone AND descends below the baseline, remediated after manual browser feedback.)
+The pipeline SHALL resolve each lowercase letter to one zone: `alta` for `b d h k l`; `semialta` for `t`; `media` for `a c e i m n o r s u v w x`; `baja` for `g j p q y z`; `mixta` for `f`. (Previously: `alta` for `b d f h k l t`; `mixta` for `j` — the `f` moves to `mixta` because its school-cursive ductus spans the ascender zone AND descends below the baseline, remediated after manual browser feedback.)
 
 #### Scenario: `t` is an ascender
 

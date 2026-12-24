@@ -130,20 +130,19 @@ describe('letter zones', () => {
     expect(resolveBaselineZone('t')).toBe('semialta')
     expect(resolveBaselineZone('g')).toBe('baja')
     expect(resolveBaselineZone('f')).toBe('mixta')
-    expect(resolveBaselineZone('j')).toBe('mixta')
-    expect(resolveBaselineZone('Z')).toBe('media')
+    expect(resolveBaselineZone('j')).toBe('baja')
+    expect(resolveBaselineZone('Z')).toBe('baja')
     expect(resolveBaselineZone('?')).toBe('media')
   })
 
   it('LETTER_ZONES is the union of the zone char groups', () => {
     const keys = Object.keys(LETTER_ZONES)
     expect(keys.length).toBeGreaterThanOrEqual(26)
-    for (const c of 'aceimnorsuvwxz') expect(LETTER_ZONES[c]).toBe('media')
+    for (const c of 'aceimnorsuvwx') expect(LETTER_ZONES[c]).toBe('media')
     for (const c of 'bdhkl') expect(LETTER_ZONES[c]).toBe('alta')
     expect(LETTER_ZONES['t']).toBe('semialta')
-    for (const c of 'gpqy') expect(LETTER_ZONES[c]).toBe('baja')
+    for (const c of 'gjpqyz') expect(LETTER_ZONES[c]).toBe('baja')
     expect(LETTER_ZONES['f']).toBe('mixta')
-    expect(LETTER_ZONES['j']).toBe('mixta')
   })
 })
 
@@ -728,8 +727,8 @@ describe('zones and anchors', () => {
     expect(maxY).toBeCloseTo(DESCENDER_LINE_Y, 0)
   })
 
-  it('the media zone set is unchanged except t (spec zone map)', () => {
-    for (const c of 'aceimnorsuvwxz') expect(LETTER_ZONES[c]).toBe('media')
+  it('the media zone set is unchanged except t and z (spec zone map)', () => {
+    for (const c of 'aceimnorsuvwx') expect(LETTER_ZONES[c]).toBe('media')
     expect(LETTER_ZONES['t']).not.toBe('media')
   })
 

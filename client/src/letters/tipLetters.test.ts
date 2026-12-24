@@ -38,6 +38,17 @@ describe('the real t, i and p (tramo 1)', () => {
     expect(top('i', 1)).toBeLessThan(290)
   })
 
+  it('no checkpoint hangs in the air between the body and its dot or cross', () => {
+    for (const ch of 'tij') {
+      const { checkpoints, segments } = LETTER_REGISTRY[ch].pathDefinition
+      const ink = segments!.flatMap((d) => flattenPathD(d).points)
+      for (const cp of checkpoints) {
+        expect(Math.min(...ink.map((p) => Math.hypot(p.x - cp.x, p.y - cp.y))), `${ch} ${cp.name}`).toBeLessThan(5)
+      }
+      expect(checkpoints.map((cp) => cp.order)).toEqual(checkpoints.map((_, i) => i + 1))
+    }
+  })
+
   it('p has no pen lift and goes down to the descender line', () => {
     expect(LETTER_REGISTRY.p.pathDefinition.segments).toBeUndefined()
     const ys = flattenPathD(LETTER_REGISTRY.p.pathDefinition.d).points.map((p) => p.y)

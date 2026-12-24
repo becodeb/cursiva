@@ -13,6 +13,8 @@ const MAX_SCALE = 1.6
  *  narrow or squat is still an `m`, but a horizontal line must not be pulled into
  *  a letter by stretching one axis only. */
 const MAX_ASPECT = 1.7
+/** Flatter than the model by more than this, the writing is another letter ({@link squatness}). */
+export const MAX_SQUATNESS = 1.65
 /** A separate stroke shorter than this share of the longest one is a tap or a
  *  flick of the pen, not part of the letter. */
 const STRAY_SHARE = 0.2
@@ -94,6 +96,22 @@ export function dropStrayInk<P extends Point>(strokes: ReadonlyArray<ReadonlyArr
 
 function isStrokeList(model: ReadonlyArray<Point> | ReadonlyArray<ReadonlyArray<Point>>): model is ReadonlyArray<ReadonlyArray<Point>> {
   return model.length > 0 && Array.isArray(model[0])
+}
+
+/**
+ * How much flatter the writing is than the model: 1 at the model's own proportions, 2 when
+ * it is half as tall for its width. An `e` and an `l` are the same loop, one low and one
+ * tall, so once the writing is stretched onto the model only this tells them apart.
+ */
+export function squatness(
+  strokes: ReadonlyArray<ReadonlyArray<Point>>,
+  model: ReadonlyArray<Point> | ReadonlyArray<ReadonlyArray<Point>>,
+): number {
+  const drawn = boxOf(strokes)
+  const target = boxOf(isStrokeList(model) ? model : [model])
+  if (!drawn || !target) return 1
+  const flat = (box: Box): number => (box.maxX - box.minX) / Math.max(1, box.maxY - box.minY)
+  return flat(drawn) / Math.max(1e-6, flat(target))
 }
 
 const clampScale = (v: number): number => Math.max(MIN_SCALE, Math.min(MAX_SCALE, v))

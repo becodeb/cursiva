@@ -49,6 +49,9 @@ export function measureSlantDeg(points: Point[]): number {
  * compose by adding their factors.
  */
 export function deskewShearFor(points: Point[]): number {
+  // Within the bound the glyph keeps the lean it was drawn with: straightening each letter
+  // by its own measure would give stems that sit side by side different leans.
+  if (measureSlantDeg(points) <= MAX_SLANT_DEG) return 0
   const target = Math.tan((TARGET_SLANT_DEG * Math.PI) / 180)
   let total = 0
   let out = points

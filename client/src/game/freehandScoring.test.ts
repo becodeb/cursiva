@@ -78,6 +78,7 @@ describe.each(LETTERS.flatMap((char) => STEPS.map((step) => `${char}-${step}`)))
 describe('a different letter is still a different letter', () => {
   // `l` on an `e` has always passed: the `e` is an `l` with a loop on it.
   const SAME_SHAPE = new Set(['e:l'])
+  // The other way round, only the proportions tell them apart (`squatness`).
   for (const want of LETTERS) {
     for (const drew of LETTERS) {
       if (want === drew || SAME_SHAPE.has(`${want}:${drew}`)) continue
