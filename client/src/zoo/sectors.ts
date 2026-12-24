@@ -408,7 +408,7 @@ export const SECTORS: readonly ZooSector[] = [
     // — `screen/GameScreen.tsx`), since each is now its own adventure's
     // only, and therefore last, level.
     // Part 2: the monkey's sign, who lives in this sector.
-    adventureIds: ['glass1', 'sand1', 'glass3', 'sand3', ...SIGN_LEVEL_IDS.mono],
+    adventureIds: ['glass1', 'sand1', 'glass3', 'sand3', ...SIGN_LEVEL_IDS.mono, ...SIGN_LEVEL_IDS.tortuga, ...SIGN_LEVEL_IDS.pez, ...CHAPTER_LEVEL_IDS.qkxw, ...SIGN_LEVEL_IDS.zoo],
     unlockedWhen: alwaysOpen,
   },
   {
@@ -426,7 +426,7 @@ export const SECTORS: readonly ZooSector[] = [
     // `arena`'s own `turtle1..4` just made: the monkeys' own five-loop
     // family (`promised-animals` P4), played right after the bee.
     // `unlockedWhen` stays UNCHANGED.
-    adventureIds: ['bee1', 'bee2', 'bee3', 'bee4', 'monkey1', 'monkey2', 'monkey-lianas', 'monkey3', 'monkey4', ...CHAPTER_LEVEL_IDS.le],
+    adventureIds: ['bee1', 'bee2', 'bee3', 'bee4', 'monkey1', 'monkey2', 'monkey-lianas', 'monkey3', 'monkey4', ...CHAPTER_LEVEL_IDS.le, ...CHAPTER_LEVEL_IDS.vbj, ...SIGN_LEVEL_IDS.abeja],
     // The ladder's new last rung: entrada → estanque ← sand4 → montañas ←
     // duck-trail4 → nocturna ← llama-peak4 → arena ← night4 → bosque ←
     // snake4 (`free-trail-waypoints` design.md §9). Only ever WIDENS access.
@@ -483,6 +483,8 @@ export const SECTORS: readonly ZooSector[] = [
       // Part 2, tramo 1: the box of letters by the pond, then the duck's sign.
       ...CHAPTER_LEVEL_IDS.tip,
       ...SIGN_LEVEL_IDS.pato,
+      ...CHAPTER_LEVEL_IDS.csf,
+      ...SIGN_LEVEL_IDS.delfin,
     ],
     // No longer `alwaysOpen` (amendment A4, design.md §7.1): the real stake
     // of `migrateEntrance` is right here — without that migration a
@@ -522,6 +524,7 @@ export const SECTORS: readonly ZooSector[] = [
       'llama-peak4',
       // Part 2: the llama's sign.
       ...SIGN_LEVEL_IDS.llama,
+      ...SIGN_LEVEL_IDS.oveja,
     ],
     // The first `unlockedWhen` that is neither `alwaysOpen` nor
     // `alwaysClosed` — row C is reachable without waiting for paso D
@@ -557,6 +560,8 @@ export const SECTORS: readonly ZooSector[] = [
       'turtle3',
       'turtle4',
       ...CHAPTER_LEVEL_IDS.oa,
+      ...CHAPTER_LEVEL_IDS.dgr,
+      ...SIGN_LEVEL_IDS.vibora,
     ],
     // The ladder's new last rung: entrada → estanque ← sand4 → montañas ←
     // duck-trail4 → nocturna ← llama-peak4 → arena ← night4. Only ever
@@ -601,6 +606,9 @@ export const SECTORS: readonly ZooSector[] = [
       'hedgehog2',
       'hedgehog3',
       'hedgehog4',
+      ...CHAPTER_LEVEL_IDS.hyz,
+      ...SIGN_LEVEL_IDS.erizo,
+      ...CHAPTER_LEVEL_IDS.enie,
     ],
     // Opens once the mountains are done (design.md §7.1) — the night
     // sector is the row's own last stop, after glass/sand/duck/sheep/llama.

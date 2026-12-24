@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LevelAttempt } from '../game/types'
 import { INK_COLOR } from '../canvas/TraceCanvas'
-import { compareShift, directionMarks, exitCueOf, inkPathD, letterCoachLine, startNumberAt, MODEL_INK, notebookHelpFor, notebookBandFor, REJECTED_ACT, REJECTED_INK_OPACITY, rejectedFadeMs, rejectedStroke } from './notebookStep'
+import { compareShift, directionMarks, exitCueOf, inkPathD, letterCoachLine, startNumberAt, writingEnd, MODEL_INK, notebookHelpFor, notebookBandFor, REJECTED_ACT, REJECTED_INK_OPACITY, rejectedFadeMs, rejectedStroke } from './notebookStep'
 
 const attempt = (over: Partial<LevelAttempt>): LevelAttempt => ({
   accuracy: 80,
@@ -33,6 +33,19 @@ describe('letterCoachLine', () => {
   it('never mentions a green dot or a path where none is on the page', () => {
     expect(letterCoachLine(attempt({ wrongDirection: true }), 'memory')).not.toMatch(/verde/)
     expect(letterCoachLine(attempt({ failedPillar: 'accuracy' }), 'memory')).not.toMatch(/camin/)
+  })
+})
+
+describe('writingEnd: where the finish flag stands', () => {
+  const body = [{ x: 0, y: 0 }, { x: 100, y: 0 }]
+  it('is the end of the body, not of the dot or the cross drawn after it', () => {
+    expect(writingEnd([body, [{ x: 40, y: -30 }, { x: 41, y: -28 }]])).toEqual({ x: 100, y: 0 })
+  })
+  it('is the end of the last long stroke when a word lifts the pen in its middle', () => {
+    expect(writingEnd([body, [{ x: 100, y: 0 }, { x: 160, y: 0 }], [{ x: 50, y: -30 }, { x: 52, y: -30 }]])).toEqual({ x: 160, y: 0 })
+  })
+  it('has nothing to say with no strokes', () => {
+    expect(writingEnd([])).toBeUndefined()
   })
 })
 

@@ -29,7 +29,7 @@ import {
   ZOO_ANIMAL_ART,
 } from '../detective/assets'
 import { buildWord } from '../letters/combinations'
-import { BRIDGE_LEVELS, LETTER_LEVELS, WORD_LEVELS } from './notebookLevels'
+import { BRIDGE_LEVELS, DICTATION_LEVELS, LETTER_LEVELS, WORD_LEVELS } from './notebookLevels'
 import { LETTER_REGISTRY } from '../letters/registry'
 import type { LetterConfig } from '../letters/types'
 import {
@@ -1513,7 +1513,7 @@ const PHASE_1: LevelConfig[] = [
     id: 'snake1',
     phase: 1,
     title: 'Tres víboras en la arena',
-    hint: 'Las víboras están grises. Acariciálas de la cabeza a la cola.',
+    hint: 'Las víboras están grises. Acaricialas de la cabeza a la cola.',
     kind: 'path',
     surface: 'blank',
     maze: false,
@@ -1565,7 +1565,7 @@ const PHASE_1: LevelConfig[] = [
     id: 'snake3',
     phase: 1,
     title: 'Víboras paradas',
-    hint: 'Están de pie. Acariciálas de arriba abajo, de más chica a más grande.',
+    hint: 'Están de pie. Acaricialas de arriba abajo, de más chica a más grande.',
     kind: 'path',
     surface: 'blank',
     maze: false,
@@ -2477,7 +2477,7 @@ const PHASE_2: LevelConfig[] = [
     id: 'turtle1',
     phase: 2,
     title: 'La vuelta de la tortuga',
-    hint: 'Empezá arriba, andá para la izquierda y dá toda la vuelta, como la tortuga.',
+    hint: 'Empezá arriba, andá para la izquierda y da toda la vuelta, como la tortuga.',
     kind: 'path',
     surface: 'blank',
     maze: true,
@@ -3106,7 +3106,7 @@ const PHASE_2: LevelConfig[] = [
     // [T40] Round loops now, not tall ones.
     title: 'Los rulos redondos',
     // [T40] "por golpe" named the metronome's beat, which is gone.
-    hint: 'Rulo por rulo: subí, dá la vuelta y cruzá, todos iguales.',
+    hint: 'Rulo por rulo: subí, da la vuelta y cruzá, todos iguales.',
     kind: 'path',
     surface: 'blank',
     maze: true,
@@ -3312,6 +3312,7 @@ export const LEVELS: readonly LevelConfig[] = [
   ...LETTER_LEVELS,
   ...PHASE_4,
   ...WORD_LEVELS,
+  ...DICTATION_LEVELS,
   ...PHASE_5,
 ]
 

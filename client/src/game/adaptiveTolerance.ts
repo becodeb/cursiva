@@ -101,5 +101,5 @@ export function coachMessage(attempt: LevelAttempt): string {
   if (attempt.failedPillar === 'direction') {
     return 'Recorré todo el camino, desde la patita naranja hasta el final.'
   }
-  return 'Probá una vez más, tranquilo.'
+  return 'Probá una vez más, con calma.'
 }

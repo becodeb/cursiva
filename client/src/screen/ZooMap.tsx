@@ -62,7 +62,7 @@ import {
 import { isDevMode, isPageDebug, isSectorDebug } from '../canvas/devMode'
 import { earnedItems } from '../zoo/backpack'
 import MapSigns from './MapSigns'
-import { isSignStop, mapSigns, SIGNS_MAP_LINE, takeNewlyWritten } from '../zoo/signs'
+import { isSignStop, mapSigns, signMapLine, takeNewlyWritten } from '../zoo/signs'
 import { STARS_VISIBLE_IN_HUD, recordSeenStars, seenStars, starsIncreased, totalStars } from '../zoo/stars'
 import DetectiveNotebook from './DetectiveNotebook'
 import PulpitoWardrobe from './PulpitoWardrobe'
@@ -141,7 +141,7 @@ const BUBBLE_AUTO_HIDE_MS = 10000
  * a short `RescueCelebration` burst are what fill that gap — the Pulpito's
  * own closing word once there is truly nothing left to do in the whole zoo.
  * Part 2 reworded it for the signs (`odd/tasks/tramo-1-carteles.md`): the story now ends on the last sign written. */
-const FINALE_LINE = '¡Ya escribiste los carteles! Pronto encontramos más letras.'
+const FINALE_LINE = '¡Ya sabés todas las letras! ¡El zoológico abrió otra vez!'
 
 /** The measured edge colour of `zoo-map.png` (design.md §1) — the letterbox
  *  `xMidYMid meet` leaves on the outer `<svg>` is filled with this, never a
@@ -960,7 +960,7 @@ export default function ZooMap({ records, onEnter, onPage, debug, child, onChang
     : finale
     ? { art: ZOO_STAR_ART, label: FINALE_LINE }
     : journeyStep && isSignStop(journeyStep.entryLevel)
-    ? { art: ZOO_OCTOPUS_PRINT_ART, label: SIGNS_MAP_LINE }
+    ? { art: ZOO_OCTOPUS_PRINT_ART, label: signMapLine(journeyStep.entryLevel) }
     : bubbleSector
       ? mapBubble(bubbleSector, records, spotlightSector !== null)
       : null

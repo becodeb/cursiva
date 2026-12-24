@@ -77,6 +77,21 @@ export type AdventureId =
   // Part 2, tramo 1: the box of new letters by the pond, then the duck's sign.
   | 'letters-tip'
   | 'signs-pato'
+  // Tramos 2 to 6.
+  | 'letters-dgr'
+  | 'signs-tortuga'
+  | 'letters-csf'
+  | 'signs-delfin'
+  | 'letters-vbj'
+  | 'signs-oveja'
+  | 'signs-abeja'
+  | 'signs-vibora'
+  | 'letters-hyz'
+  | 'signs-erizo'
+  | 'signs-pez'
+  | 'letters-enie'
+  | 'letters-qkxw'
+  | 'signs-zoo'
 
 /** Which bottom corner the Pulpito stands in on a narrative stage screen
  *  (`docs/19_PROPUESTA_HISTORIA_Y_MECANICAS.md` §4.1 rule 2: "en una esquina
@@ -482,7 +497,7 @@ export const ADVENTURES: readonly Adventure[] = [
     // colour by the child's own finger — replaces the old "ordenamos y las
     // llevamos a su lugar" framing, which described the drag/arrange step
     // this task removes.
-    intro: 'Las víboras están grises del frío. Acariciálas y les vuelve el color.',
+    intro: 'Las víboras están grises del frío. Acaricialas y les vuelve el color.',
     // [T49, `docs/20` B17] The skin a snake left behind, so the entry
     // shows a trace of the snakes rather than a snake already in colour
     // (the story's snakes are grey until the child warms them).
@@ -733,6 +748,147 @@ export const ADVENTURES: readonly Adventure[] = [
     intro: '¡Ahora sí! Con las letras nuevas escribimos el cartel del pato.',
     closing: '¡El pato ya tiene su cartel!',
     closingBeat: [{ line: '¡El pato ya tiene su cartel!', art: ZOO_ANIMAL_ART.pato }],
+  },
+  // Tramos 2 to 6: the rest of the alphabet (`docs/30`).
+  {
+    id: 'letters-dgr',
+    chapter: true,
+    levelIds: CHAPTER_LEVEL_IDS.dgr,
+    sector: 'arena',
+    icon: ZOO_ANIMAL_ART.tortuga,
+    intro: '¡Otra caja de letras, medio tapada por la arena! ¿La abrimos?',
+    closing: CHAPTER_CLOSING,
+    closingBeat: [{ line: CHAPTER_CLOSING, art: ZOO_ANIMAL_ART.tortuga }],
+  },
+  {
+    id: 'signs-tortuga',
+    chapter: true,
+    levelIds: SIGN_LEVEL_IDS.tortuga,
+    sector: 'entrada',
+    icon: ZOO_ANIMAL_ART.tortuga,
+    intro: 'La tortuga espera su cartel. ¡Ya sabés todas sus letras!',
+    closing: '¡La tortuga ya tiene su cartel!',
+    closingBeat: [{ line: '¡La tortuga ya tiene su cartel!', art: ZOO_ANIMAL_ART.tortuga }],
+  },
+  {
+    id: 'letters-csf',
+    chapter: true,
+    levelIds: CHAPTER_LEVEL_IDS.csf,
+    sector: 'estanque',
+    icon: ZOO_ANIMAL_ART.delfin,
+    intro: '¡El delfín trajo una caja flotando! ¿Qué letras habrá?',
+    closing: CHAPTER_CLOSING,
+    closingBeat: [{ line: CHAPTER_CLOSING, art: ZOO_ANIMAL_ART.delfin }],
+  },
+  {
+    id: 'signs-delfin',
+    chapter: true,
+    levelIds: SIGN_LEVEL_IDS.delfin,
+    sector: 'estanque',
+    icon: ZOO_ANIMAL_ART.delfin,
+    intro: '¿Le escribimos el cartel al delfín? Lleva una tilde: esa rayita de arriba.',
+    closing: '¡El delfín ya tiene su cartel!',
+    closingBeat: [{ line: '¡El delfín ya tiene su cartel!', art: ZOO_ANIMAL_ART.delfin }],
+  },
+  {
+    id: 'letters-vbj',
+    chapter: true,
+    levelIds: CHAPTER_LEVEL_IDS.vbj,
+    sector: 'bosque',
+    icon: ZOO_ANIMAL_ART.abeja,
+    intro: '¡Hay una caja de letras colgada de un árbol! ¿La bajamos?',
+    closing: CHAPTER_CLOSING,
+    closingBeat: [{ line: CHAPTER_CLOSING, art: ZOO_ANIMAL_ART.abeja }],
+  },
+  {
+    id: 'signs-oveja',
+    chapter: true,
+    levelIds: SIGN_LEVEL_IDS.oveja,
+    sector: 'montanas',
+    icon: ZOO_ANIMAL_ART.oveja,
+    intro: '¡Tres carteles para escribir! Empezamos por la oveja.',
+    closing: '¡La oveja ya tiene su cartel!',
+    closingBeat: [{ line: '¡La oveja ya tiene su cartel!', art: ZOO_ANIMAL_ART.oveja }],
+  },
+  {
+    id: 'signs-abeja',
+    chapter: true,
+    levelIds: SIGN_LEVEL_IDS.abeja,
+    sector: 'bosque',
+    icon: ZOO_ANIMAL_ART.abeja,
+    intro: 'Ahora le toca a la abeja. ¡Bzzz! ¿Lo escribimos?',
+    closing: '¡La abeja ya tiene su cartel!',
+    closingBeat: [{ line: '¡La abeja ya tiene su cartel!', art: ZOO_ANIMAL_ART.abeja }],
+  },
+  {
+    id: 'signs-vibora',
+    chapter: true,
+    levelIds: SIGN_LEVEL_IDS.vibora,
+    sector: 'arena',
+    icon: ZOO_ANIMAL_ART.vibora,
+    intro: 'Falta la víbora. Su cartel también lleva una tilde.',
+    closing: '¡La víbora ya tiene su cartel!',
+    closingBeat: [{ line: '¡La víbora ya tiene su cartel!', art: ZOO_ANIMAL_ART.vibora }],
+  },
+  {
+    id: 'letters-hyz',
+    chapter: true,
+    levelIds: CHAPTER_LEVEL_IDS.hyz,
+    sector: 'nocturna',
+    icon: ZOO_ANIMAL_ART.erizo,
+    intro: 'El erizo encontró una caja en la oscuridad. ¿Qué letras tendrá?',
+    closing: CHAPTER_CLOSING,
+    closingBeat: [{ line: CHAPTER_CLOSING, art: ZOO_ANIMAL_ART.erizo }],
+  },
+  {
+    id: 'signs-erizo',
+    chapter: true,
+    levelIds: SIGN_LEVEL_IDS.erizo,
+    sector: 'nocturna',
+    icon: ZOO_ANIMAL_ART.erizo,
+    intro: '¡El erizo quiere su cartel! ¿Se lo escribimos?',
+    closing: '¡El erizo ya tiene su cartel!',
+    closingBeat: [{ line: '¡El erizo ya tiene su cartel!', art: ZOO_ANIMAL_ART.erizo }],
+  },
+  {
+    id: 'signs-pez',
+    chapter: true,
+    levelIds: SIGN_LEVEL_IDS.pez,
+    sector: 'entrada',
+    icon: ZOO_ANIMAL_ART.pez,
+    intro: 'Los peces no tienen cartel. Es cortito: ¡pez!',
+    closing: '¡Los peces ya tienen su cartel!',
+    closingBeat: [{ line: '¡Los peces ya tienen su cartel!', art: ZOO_ANIMAL_ART.pez }],
+  },
+  {
+    id: 'letters-enie',
+    chapter: true,
+    levelIds: CHAPTER_LEVEL_IDS.enie,
+    sector: 'nocturna',
+    icon: ZOO_ANIMAL_ART.erizo,
+    intro: '¡En el fondo de la caja quedó una letra con sombrerito! Es la eñe.',
+    closing: CHAPTER_CLOSING,
+    closingBeat: [{ line: CHAPTER_CLOSING, art: ZOO_ANIMAL_ART.erizo }],
+  },
+  {
+    id: 'letters-qkxw',
+    chapter: true,
+    levelIds: CHAPTER_LEVEL_IDS.qkxw,
+    sector: 'entrada',
+    icon: ZOO_ANIMAL_ART.mono,
+    intro: '¡La última caja! Son las letras más raras de todas. ¿Las vemos?',
+    closing: CHAPTER_CLOSING,
+    closingBeat: [{ line: CHAPTER_CLOSING, art: ZOO_ANIMAL_ART.mono }],
+  },
+  {
+    id: 'signs-zoo',
+    chapter: true,
+    levelIds: SIGN_LEVEL_IDS.zoo,
+    sector: 'entrada',
+    icon: ZOO_ANIMAL_ART.mono,
+    intro: '¡Ya sabés todas las letras! Falta un solo cartel: el de la entrada.',
+    closing: '¡Escribiste todos los carteles! ¡El zoológico abre otra vez!',
+    closingBeat: [{ line: '¡Escribiste todos los carteles! ¡El zoológico abre otra vez!', art: ZOO_ANIMAL_ART.mono }],
   },
 ]
 

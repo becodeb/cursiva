@@ -41,9 +41,9 @@ Los carteles no capturan toques (`pointerEvents="none"`).
 ## Final
 
 Cuando todo lo escrito está archivado, el final del mapa (estrella y ráfaga) dice
-"¡Ya escribiste los carteles! Pronto encontramos más letras."
-(`FINALE_LINE`, `screen/ZooMap.tsx`). Cada tramo que agregue paradas lo
-mantiene: el final llega recién después del último cartel.
+"¡Ya sabés todas las letras! ¡El zoológico abrió otra vez!"
+(`FINALE_LINE`, `screen/ZooMap.tsx`). El final llega recién después del último
+cartel, el de la entrada.
 
 ## Agregar el cartel de otro animal
 
@@ -106,3 +106,45 @@ puntito, en el orden de la palabra (`buildWord` devuelve `segments`).
   el cuerpo fija el tamaño (`FIT_ON_MAIN_SPAN_CHARS`), el puntito queda arriba.
   El morph de letra usa solo el cuerpo.
 - Las imágenes de revisión salen con `node client/scripts/render-letters.mjs <carpeta>`.
+
+## Tramos 2 a 6: el resto del abecedario (2026-12-24)
+
+El orden junta letras que empiezan con el mismo gesto o que abren palabras que un
+chico conoce, y cada cartel llega apenas están sus letras.
+
+| Caja | Letras | Palabras | Dictado | Carteles que siguen |
+|---|---|---|---|---|
+| `dgr` | d, g, r | dedo, gato, rana, loro, papá, mamá | gato | tortuga |
+| `csf` | c, s, f | casa, sol, foca | sol | delfín |
+| `vbj` | v, b, j | vaca, bebé, ojo | vaca | oveja, abeja, víbora |
+| `hyz` | h, y, z | yo, hola, taza, zapato | | erizo, pez |
+| `enie` | ñ | niño | hola | |
+| `qkxw` | q, k, x, w | queso, koala, taxi, kiwi | koala | zoo (la entrada) |
+
+- **Sesiones** de cinco niveles o menos, como antes. La primera letra de la caja
+  lleva los cuatro pasos; las siguientes saltean el punteado
+  (`RESTING_LEVEL_IDS`: el nivel existe, la historia no lo pide).
+- **Sin niveles puente**: los gestos previos ya se practicaron en la parte 1.
+- **El nombre de la letra y su palabra** ("la de, de dedo") salen de la tabla
+  `LETTERS` y se dicen en cada paso, para unir forma, sonido y sentido.
+- **Dictado** (`dictado-<palabra>`): la palabra se dice y se escribe sin guía, una
+  por caja como cierre. Todas las palabras tienen el suyo porque la página del
+  día los usa (`docs/31`).
+- **Dibujo de la palabra**: `detective/wordArt.ts`, una fila por palabra. Se ve en
+  la hoja, arriba a la izquierda, y en el recuerdo. Una palabra sin fila no
+  muestra nada.
+- **Cartel de la entrada** (`GATE_SIGN`, `zoo/signs.ts`): no es de un animal, así
+  que no espera a ninguno ni provoca saltito. Es la última parada.
+- **ids**: la ñ se escribe `enie` (`enie-calco`, `palabra-ninio`) y las tildes se
+  caen (`palabra-papa`). La clave de la tinta guardada sí es la palabra real.
+
+### Tildes, ñ y x
+
+- `letters/accents.ts` arma á é í ó ú ñ con el cuerpo de la letra ya dibujada y una
+  marca corta. La marca va al final de la palabra, como el puntito.
+- Una x en el medio de una palabra parte el cuerpo en dos trazos: el lápiz se
+  levanta para la segunda línea de la x y sigue desde ahí. La bandera de llegada
+  va al final del último trazo largo (`writingEnd`, `screen/notebookStep.ts`).
+
+Verificado con trazos simulados y capturas. Falta probarlo con chicos y en una
+tablet real.

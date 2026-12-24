@@ -15,6 +15,7 @@ import { LEVELS, getLevel, nextLevelId } from '../levels/catalog'
 import { applyAttempt } from '../game/adaptiveTolerance'
 import { EMPTY_RECORD } from '../game/types'
 import type { LevelAttempt, LevelRecord } from '../game/types'
+import type { NotebookConfig } from '../levels/types'
 import { openProgressStore } from '../game/openProgressStore'
 import { DETECTIVE_CASES, caseSolvedId, resolveCase } from '../detective/cases'
 import AdventureClosing from './AdventureClosing'
@@ -569,6 +570,13 @@ export interface GameScreenProps {
   page?: readonly string[]
 }
 
+/** Whether a finished step stays on its page a moment: every word, traced or from memory, and
+ *  a letter that ends a sitting (which nothing does on the page of the day). */
+export function keepsWritingPage(notebook: NotebookConfig, onDailyPage: boolean): boolean {
+  if (notebook.step === 'word' || notebook.text.length > 1) return true
+  return notebook.sittingEnd !== undefined && !onDailyPage
+}
+
 export default function GameScreen({ footer, initial, onExit, page }: GameScreenProps) {
   // One store per game session, loaded and migrated by `openProgressStore`
   // (which is also what the app shell reads the home's records through — see
@@ -717,17 +725,21 @@ export default function GameScreen({ footer, initial, onExit, page }: GameScreen
   }
 
   if (keepsakeLevelId) {
+    // On the page of the day nothing ends a sitting: the page goes on to its next line, so
+    // the word neither says "we go back to the map" nor goes there.
+    const asked = getLevel(keepsakeLevelId)
+    const keepsakeLevel = pageIds && asked.notebook ? { ...asked, notebook: { ...asked.notebook, sittingEnd: undefined } } : asked
     return (
       <>
         <style>{ROOT_VIEW_TRANSITION_CSS}</style>
         <ScreenTransition screenKey={`keepsake:${keepsakeLevelId}`} kind={screenTransitionKind}>
           <NotebookKeepsake
-            level={getLevel(keepsakeLevelId)}
+            level={keepsakeLevel}
             onDone={() => {
               setKeepsakeLevelId(null)
               // A letter that ends a sitting goes back to the map, where the chapter
               // waits on the very next step (`zoo/sectors.ts`'s `nextAdventure`).
-              if (getLevel(keepsakeLevelId).notebook?.sittingEnd) onExit()
+              if (keepsakeLevel.notebook?.sittingEnd) onExit()
               else goOnFrom(keepsakeLevelId)
             }}
           />
@@ -818,7 +830,7 @@ export default function GameScreen({ footer, initial, onExit, page }: GameScreen
       setVersion((n) => n + 1)
     }
     const handleNext = (): void => {
-      if (level.notebook?.step === 'word' || level.notebook?.sittingEnd) setKeepsakeLevelId(state.levelId)
+      if (level.notebook && keepsWritingPage(level.notebook, pageIds !== null)) setKeepsakeLevelId(state.levelId)
       else goOnFrom(state.levelId)
     }
     const morph = level.notebook?.morph

@@ -597,6 +597,9 @@ antes de `ola`. `mamá` quedó afuera:
 pequeño retroceso de 20 unidades (`combinations.ts`), que se ve en la guía como un guioncito;
 el corredor lo absorbe y no se le exige al trazo.
 
+> 2026-12-24: ya se escriben las tildes y la ñ (`letters/accents.ts`); `mamá` está en la caja de la d,
+> la g y la r (`docs/30`).
+
 **Largo de un capítulo.** Es el riesgo pedagógico principal: 9 niveles (`m n`) y 11 (`l e`) de
 corrido son mucho para un chico de 5 años. La duración sigue sin medirse (§7, tanda 1.6): según la
 estimación de `docs/21` §5, un nivel de letra con su demo y su frase ronda los 45–60 s, con

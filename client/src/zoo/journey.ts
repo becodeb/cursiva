@@ -85,6 +85,21 @@ export const JOURNEY: readonly string[] = [
   // Tramo 1: a box of letters by the pond, then the duck's sign (`docs/30`).
   'tip-puente',
   'cartel-pato',
+  // Tramos 2 to 6: the rest of the alphabet, each box followed by the signs it allows.
+  'd-calco',
+  'cartel-tortuga',
+  'c-calco',
+  'cartel-delfin',
+  'v-calco',
+  'cartel-oveja',
+  'cartel-abeja',
+  'cartel-vibora',
+  'h-calco',
+  'cartel-erizo',
+  'cartel-pez',
+  'enie-calco',
+  'q-calco',
+  'cartel-zoo',
 ]
 
 /**

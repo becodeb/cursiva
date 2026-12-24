@@ -3,7 +3,7 @@
 // animation authoring. All functions are pure (no DOM) so they run under vitest
 // in node, and the glob-based loader runs at Vite transform time.
 import { resample } from '../canvas/resample'
-import { FIT_ON_MAIN_SPAN_CHARS, SECONDARY_STROKE_CHARS, exitKindFor } from './anchors'
+import { FIT_ON_MAIN_SPAN_CHARS, SECONDARY_STROKE_CHARS, baseCharOf, exitKindFor } from './anchors'
 import { deskewPoints, deskewShearFor } from './slant'
 import type { BaselineZone, LetterCheckpoint, LetterConfig, Point } from './types'
 
@@ -946,10 +946,17 @@ export function buildLetterConfig(character: string, d: string): LetterConfig {
   // Deskew BEFORE resampling/fitting so every derived artifact (checkpoints,
   // ideal cloud, stored d, anchors) follows the upright glyph. The shear is
   // measured on the WRITING order (a reordered subpath can flip direction).
+  // An accented letter leans exactly like its plain one: its mark leans its own way and must
+  // not count.
+  const bodyOnly = baseCharOf(character) !== character && rawFlat.starts.length > 1
   const shear =
     rawFlat.points.length < 3
       ? 0
-      : deskewShearFor(reorderForWriting(rawFlat.points, rawFlat.starts).points)
+      : deskewShearFor(
+          bodyOnly
+            ? rawFlat.points.slice(0, rawFlat.starts[1])
+            : reorderForWriting(rawFlat.points, rawFlat.starts).points,
+        )
   const flat = { ...rawFlat, points: deskewPoints(rawFlat.points, shear) }
   if (flat.points.length < 3) {
     throw new Error(
@@ -1211,13 +1218,9 @@ const svgModules = import.meta.glob('./svg/*.svg', {
   eager: true,
 }) as Record<string, string>
 
-/**
- * Load every hand-drawn letter SVG into a `Record<char, LetterConfig>` where the
- * key is the file name without extension. Files without a usable `<path>` are
- * warned about and skipped. Returns `{}` when no SVGs are present.
- */
-export function loadSvgLetters(): Record<string, LetterConfig> {
-  const result: Record<string, LetterConfig> = {}
+/** The raw path data of every hand-drawn letter SVG, by character (the file name). */
+export function loadSvgPaths(): Record<string, string> {
+  const result: Record<string, string> = {}
   for (const [filePath, raw] of Object.entries(svgModules)) {
     const fileName = filePath.split('/').pop()?.replace(/\.svg$/i, '') ?? ''
     if (!fileName) continue
@@ -1226,7 +1229,16 @@ export function loadSvgLetters(): Record<string, LetterConfig> {
       authoringWarn(`[svgLetter] No <path> found in ${filePath}; skipping.`)
       continue
     }
-    result[fileName] = buildLetterConfig(fileName, d)
+    result[fileName] = d
   }
   return result
+}
+
+/**
+ * Load every hand-drawn letter SVG into a `Record<char, LetterConfig>` where the
+ * key is the file name without extension. Files without a usable `<path>` are
+ * warned about and skipped. Returns `{}` when no SVGs are present.
+ */
+export function loadSvgLetters(paths: Readonly<Record<string, string>> = loadSvgPaths()): Record<string, LetterConfig> {
+  return Object.fromEntries(Object.entries(paths).map(([char, d]) => [char, buildLetterConfig(char, d)]))
 }

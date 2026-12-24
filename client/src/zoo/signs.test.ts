@@ -6,7 +6,7 @@ import { getLevel } from '../levels/catalog'
 import { SIGNS } from '../levels/notebookLevels'
 import { JOURNEY, PART_TWO_START, partTwoStarted } from './journey'
 import { adventureFor } from './adventures'
-import { forgetCelebratedSigns, isSignStop, mapSigns, SIGN_SPOTS, takeNewlyWritten } from './signs'
+import { forgetCelebratedSigns, GATE_SIGN, isSignStop, mapSigns, SIGN_SPOTS, signMapLine, takeNewlyWritten } from './signs'
 import { animalPlacements, SECTORS, sectorOf, type Records } from './sectors'
 import type { Writing } from './notebookWriting'
 
@@ -31,10 +31,12 @@ describe('part 2 and its signs', () => {
     expect(JOURNEY.indexOf(PART_TWO_START)).toBe(JOURNEY.indexOf('monkey-puente') + 1)
   })
 
-  it('draws no sign before part 2, then one blank board per animal that has one', () => {
+  it('draws no sign before part 2, then one blank board per animal and the one at the gate', () => {
     expect(mapSigns({}, {}, standing)).toEqual([])
     const signs = mapSigns(everything, {}, standing)
-    expect(signs.map((s) => s.animal).sort()).toEqual(['llama', 'mono', 'pato'])
+    expect(signs.map((s) => s.animal).sort()).toEqual([
+      'abeja', 'delfin', 'erizo', 'llama', 'mono', 'oveja', 'pato', 'pez', 'tortuga', 'vibora', 'zoo',
+    ])
     for (const sign of signs) expect(sign.state).toBe('blank')
   })
 
@@ -48,8 +50,8 @@ describe('part 2 and its signs', () => {
     expect(mapSigns({ ...everything, ...filed('cartel-llama') }, {}, standing).find((s) => s.animal === 'llama')?.state).toBe('blank')
   })
 
-  it('has no sign for an animal that is not standing yet', () => {
-    expect(mapSigns(everything, {}, ['llama']).map((s) => s.animal)).toEqual(['llama'])
+  it('has no sign for an animal that is not standing yet; the gate waits for no animal', () => {
+    expect(mapSigns(everything, {}, ['llama']).map((s) => s.animal)).toEqual(['llama', 'zoo'])
   })
 
   it('celebrates a written sign once per session', () => {
@@ -70,7 +72,31 @@ describe('part 2 and its signs', () => {
       const sector = SECTORS.find((s) => s.animals.some((a) => a.id === animal))!
       expect(sectorOf(spot.levelId)?.id, spot.levelId).toBe(sector.id)
     }
-    expect(SIGNS.map((s) => s.id).sort()).toEqual(Object.values(SIGN_SPOTS).map((s) => s.levelId).sort())
+    expect(SIGNS.map((s) => s.id).sort()).toEqual([...Object.values(SIGN_SPOTS), GATE_SIGN].map((s) => s.levelId).sort())
+  })
+
+  it('the gate sign is the last stop of all, at the entrance, and never hops like an animal', () => {
+    expect(JOURNEY[JOURNEY.length - 1]).toBe(GATE_SIGN.levelId)
+    expect(sectorOf(GATE_SIGN.levelId)?.id).toBe('entrada')
+    forgetCelebratedSigns()
+    const signs = mapSigns({ ...everything, ...filed(GATE_SIGN.levelId) }, { zoo: ink('zoo') }, standing)
+    expect(signs.find((s) => s.animal === 'zoo')?.state).toBe('written')
+    expect(takeNewlyWritten(signs)).toEqual([])
+  })
+
+  it('tells the story of the rain once, and says when only the gate is left', () => {
+    expect(signMapLine(PART_TWO_START)).toContain('la lluvia')
+    expect(signMapLine('cartel-pez')).not.toContain('la lluvia')
+    expect(signMapLine(GATE_SIGN.levelId)).toContain('entrada')
+  })
+
+  it('keeps every board clear of the other boards', () => {
+    const boards = [...Object.values(SIGN_SPOTS), GATE_SIGN].map((s) => s.box)
+    for (const [i, a] of boards.entries()) {
+      for (const b of boards.slice(i + 1)) {
+        expect(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y).toBe(true)
+      }
+    }
   })
 
   it('keeps every board inside its sector and off every animal', () => {

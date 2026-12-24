@@ -28,7 +28,19 @@ export const EXIT_BY_CHAR: Readonly<Record<string, ExitKind>> = {
 /** Letters whose pen-lift strokes are declared secondary subpaths:
  * i/j dot, t/f cross, the q's bar under the line, x second diagonal. The >15px jump between the main
  * body and those subpaths is intentional, so the gap warning is suppressed. */
+/** The accented vowels of Spanish and the ñ: each is its plain letter plus one short mark,
+ *  written last like the dot of an `i` (`letters/accents.ts` draws the mark). Everything
+ *  about how the letter joins its neighbours is its plain letter's. */
+export const ACCENT_BASE: Readonly<Record<string, string>> = { á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', ñ: 'n' }
+const ACCENTED = Object.keys(ACCENT_BASE)
+
+/** The plain letter under an accent; any other character is itself. */
+export function baseCharOf(char: string): string {
+  return ACCENT_BASE[char] ?? char
+}
+
 export const SECONDARY_STROKE_CHARS: ReadonlySet<string> = new Set([
+  ...ACCENTED,
   'i',
   'j',
   't',
@@ -51,14 +63,14 @@ export const SECONDARY_STROKE_CHARS: ReadonlySet<string> = new Set([
  * `effectiveExit` in combinations.test.ts. The day a crossbar IS authored,
  * leaving `f` out of this set would make the crossbar's right end the seam
  * origin — geometrically wrong — so it is declared here ahead of that change. */
-export const DEFERRED_SECONDARY_CHARS: ReadonlySet<string> = new Set(['t', 'i', 'j', 'f', 'q'])
+export const DEFERRED_SECONDARY_CHARS: ReadonlySet<string> = new Set(['t', 'i', 'j', 'f', 'q', ...ACCENTED])
 
 /** Letters whose secondary stroke floats outside the body (the `i` and `j` dots), so the body alone
  * sets the letter's size on the ruled line. A `t` cross or an `x` diagonal sits inside the
  * body's box and needs no such rule. */
-export const FIT_ON_MAIN_SPAN_CHARS: ReadonlySet<string> = new Set(['i', 'j'])
+export const FIT_ON_MAIN_SPAN_CHARS: ReadonlySet<string> = new Set(['i', 'j', ...ACCENTED])
 
 /** Resolve the exit kind for a character (unknowns/uppercase → baseline). */
 export function exitKindFor(char: string): ExitKind {
-  return EXIT_BY_CHAR[char.toLowerCase()] ?? 'baseline'
+  return EXIT_BY_CHAR[baseCharOf(char.toLowerCase())] ?? 'baseline'
 }

@@ -124,6 +124,9 @@ Note: `t` is `semialta`: school cursive writes it shorter than an `l`. The dot o
 floats above the body, so only the body sets its size on the line (`FIT_ON_MAIN_SPAN_CHARS`).
 Unknown characters default to `media`.
 
+á é í ó ú ñ have no file here: `../accents.ts` builds them from the plain letter's first stroke plus
+one short mark, so they follow any change to the plain letter.
+
 ## Only the `d` matters
 
 The letter is entirely defined by the `d` attribute of the **first `<path>`**
