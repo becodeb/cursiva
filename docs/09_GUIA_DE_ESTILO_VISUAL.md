@@ -50,6 +50,8 @@ Público: **chicos de 5 a 7 años que todavía no leen.** Nada de texto solo; to
   quedan estrellas de papel (`canvas/NightStars.tsx`), sin discos de luz encima.
 - **Cada palabra tiene su dibujo** (`puppet/words.ts`, `WORD_PICTURE_ART`): un objeto por
   palabra, en la hoja de 200 unidades, y se tiene que reconocer a 36 px.
+- **Nada se esconde detrás de un botón** (`puppet/scene/scenes.ts`, `BUTTON_CORNERS`): el sol,
+  la luna, los árboles y los techos dejan libres las esquinas del cartel y del parlante.
 - **Nada se corta.** Una marca sola en un globo se achica hasta entrar (`markSizeIn`), y un
   animal que quedaría detrás del globo o de la flecha no se dibuja (`residentsInView`).
 - **Lo que se limpia tiene cosas encima** (`canvas/CoverPieces.tsx`): dunas, charcos, hojas

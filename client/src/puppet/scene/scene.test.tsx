@@ -8,7 +8,7 @@ import { CLUE_DRAINED, luma } from '../../detective/palette'
 import { ADVENTURE_BACKDROP, dimmedHex } from '../../zoo/backdrops'
 import { ArtBackdrop, ScenePicture, sceneFor } from './Scene'
 import { coloursInReach, cutScene, SCENE_H } from './engine'
-import { SCENES } from './scenes'
+import { BUTTON_CORNERS, SCENES } from './scenes'
 import { ZOO_MAP_SCENE } from './zooMap'
 import { ArtImg, ArtInSvg } from '../ArtFigure'
 import { paperMarkFor, PRESSED_BROWN, PRINT_KINDS } from '../marks'
@@ -34,6 +34,21 @@ describe('every sector picture has a paper place', () => {
   it('a picture with no scene keeps its picture', () => {
     const html = renderToString(<ArtBackdrop art={{ href: '/art/elsewhere.webp' }} className="b" />)
     expect(html).toContain('src="/art/elsewhere.webp"')
+  })
+})
+
+describe('nothing of a place hides behind a button', () => {
+  it.each(Object.entries(SCENES))('%s', (_, def) => {
+    const cut = cutScene(def)
+    // A sheet (sky, hills, a canopy) runs under everything, and a trunk comes down from one.
+    // The light through the leaves is drawn under the canopy, so it never shows there.
+    const props = cut.layers.filter((l) => l.motion !== 'rays').flatMap((l) => l.pieces).filter((p) => p.right - p.left <= cut.w * 0.3 && p.bottom - p.top <= cut.h * 0.6)
+    for (const zone of BUTTON_CORNERS) {
+      for (const p of props) {
+        const inside = p.right > zone.x && p.left < zone.x + zone.w && p.bottom > zone.y && p.top < zone.y + zone.h
+        expect(inside, `${p.c} at ${Math.round(p.left)},${Math.round(p.top)}`).toBe(false)
+      }
+    }
   })
 })
 
