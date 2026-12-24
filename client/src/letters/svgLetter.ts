@@ -29,11 +29,11 @@ export const DESCENDER_LINE_Y = 540 // below baseline (descenders)
  * onto the ruled line so the stroke bottom rests on the baseline and the top on
  * the appropriate line for the letter's height class.
  */
-const MEDIA_CHARS = 'aceimnorsuvwxz' // body between MIDDLE_LINE and BASELINE
+const MEDIA_CHARS = 'aceimnorsuvwx' // body between MIDDLE_LINE and BASELINE
 const ALTA_CHARS = 'bdhkl' // ascenders: between TOP_LINE and BASELINE
 const SEMIALTA_CHARS = 't' // 3/4 of an ascender: school cursive writes the t shorter than the l
-const BAJA_CHARS = 'gpqy' // descenders: between MIDDLE_LINE and DESCENDER (approx)
-// 'f' and 'j' → 'mixta' (ascender + descender: between TOP_LINE and DESCENDER).
+const BAJA_CHARS = 'gjpqyz' // descenders: between MIDDLE_LINE and DESCENDER (approx)
+// 'f' → 'mixta' (ascender + descender: between TOP_LINE and DESCENDER).
 // The school-cursive f spans the ascender AND descends below the baseline.
 
 const ZONE_GROUPS: ReadonlyArray<{ chars: string; zone: BaselineZone }> = [
@@ -41,7 +41,7 @@ const ZONE_GROUPS: ReadonlyArray<{ chars: string; zone: BaselineZone }> = [
   { chars: ALTA_CHARS, zone: 'alta' },
   { chars: SEMIALTA_CHARS, zone: 'semialta' },
   { chars: BAJA_CHARS, zone: 'baja' },
-  { chars: 'fj', zone: 'mixta' },
+  { chars: 'f', zone: 'mixta' },
 ]
 
 export const LETTER_ZONES: Record<string, BaselineZone> = Object.fromEntries(
@@ -1018,7 +1018,8 @@ export function buildLetterConfig(character: string, d: string): LetterConfig {
   const mainMinX = mMinX * fitted.scaleX + fitted.tx
   const mainMaxX = mMaxX * fitted.scaleX + fitted.tx
   const mainMinY = mMinY * fitted.scaleY + fitted.ty
-  const mainMaxY = mMaxY * fitted.scaleY + fitted.ty
+  // A descender hangs under the line the letter is entered and left on.
+  const mainMaxY = Math.min(mMaxY * fitted.scaleY + fitted.ty, BASELINE_Y)
 
   // The writing anchors, in viewBox space: entry = fitted MAIN start; exit =
   // the fitted MAIN end. The main end's arc position survives resample
@@ -1077,9 +1078,18 @@ export function buildLetterConfig(character: string, d: string): LetterConfig {
     : undefined
 
   // 7) Checkpoints, uniform in arc length over the fitted centerline.
-  const sampled = resample(fitted.points, 400)
-  const totalLength = polylineLength(sampled)
-  const checkpoints = generateCheckpoints(sampled, totalLength)
+  // Each stroke of a letter with a pen lift gets its own: spread over the whole polyline,
+  // some would land in the air between the body and the dot or the cross.
+  const strokes =
+    mainCount > 0 ? [fitted.points.slice(0, mainCount), fitted.points.slice(mainCount)] : [fitted.points]
+  const checkpoints = strokes
+    .flatMap((stroke, index) => {
+      const sampled = resample(stroke, 400)
+      const own = generateCheckpoints(sampled, polylineLength(sampled))
+      // A dot or a cross is short: its two ends say where it goes.
+      return index === 0 ? own : [own[0], own[own.length - 1]]
+    })
+    .map((cp, index) => ({ ...cp, order: index + 1, name: `paso_${index + 1}` }))
 
   // 8) Ideal cloud: dense centerline + a ±8px perpendicular band per sample.
   const center = resample(fitted.points, 600)

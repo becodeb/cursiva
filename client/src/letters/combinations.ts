@@ -37,20 +37,43 @@ import {
 } from './svgLetter'
 import type { AnimationStep, LetterCheckpoint, LetterConfig, Point } from './types'
 
-/** Horizontal run (px) between a BASELINE exit and the next letter's trimmed
+/** Shortest horizontal run (px) between a BASELINE exit and the next letter's trimmed
  * start: the next letter's flat baseline lead-in is dropped (its upstroke starts
  * here), so the seam is one short continuous swing, never a retraced overlap. */
-export const JOIN_RUN = 10
+export const JOIN_RUN = 24
 /** Horizontal run (px) of a bridge join from a top/mid exit to the next
  * letter's first stroke. */
 export const BRIDGE_RUN = 30
+/** The same run into a tall loop (l b h k f): its stem comes down well to the left of the
+ * rise the bridge meets, and with less room it lands on top of the letter before. */
+const TALL_LOOP_RUN = 84
+/** And it meets that rise higher, so the bridge climbs: a level one reads as the bar of a `t`. */
+const TALL_LOOP_RISE = 66
+const TALL_LOOP_CHARS: ReadonlySet<string> = new Set([...'bfhkl'])
 /** A bridge enters the next letter's rising stroke this far ABOVE the exit
  * height when that stroke gets there (tall letters), so the seam rises
  * monotonically and never dips under the exit. */
 const BRIDGE_RISE = 30
 /** Lead-in trimmed from the next letter: points within this many px of its
- * entry height count as the flat baseline lead-in. */
-const LEAD_IN_BAND = 5
+ * entry height count as the flat baseline lead-in. With JOIN_RUN it leaves the seam room
+ * to turn from the baseline into the rise without a corner. */
+const LEAD_IN_BAND = 12
+/** The hump of the next letter (m n a c ...) is entered this far above the exit, so the
+ * bridge keeps rising into it instead of flattening out right before the top. */
+const HUMP_RISE = 8
+/** Letters a top/mid exit does not enter along the top, and the height over the baseline
+ * (px) at which it meets their rising stroke instead. The bridge sags on its way there:
+ *  - `e` is a loop inside the x-height: entered along the top it loses the loop (a `c`);
+ *  - the rest open on a pointed top, which a flat bridge would run into sideways. */
+const SAG_ENTRY_RISE: Readonly<Record<string, number>> = {
+  e: 40,
+  ...Object.fromEntries([...'ijprsuwy'].map((char) => [char, 92])),
+}
+/** Where a sagging bridge meets that stroke, px to the right of where the untrimmed exit
+ * would have ended, so the letter clears the body it comes from. */
+const SAG_RUN = 22
+/** Downward slope (unit tangent y) at which a sagging bridge leaves the exit's dip. */
+const SAG_LEAVE_SLOPE = 0.35
 /** A cubic-Bézier connector is sampled into exactly this many uniform `L` steps. */
 const CONNECTOR_STEPS = 24
 /** Perpendicular half-width of the connector ideal band (px), like the pipeline. */
@@ -127,12 +150,12 @@ export function leadInEnd(points: Point[], entryY: number): number {
  * baseline lead-in (and the rise to the exit height) is dropped. Candidates, in
  * order, all searched on the initial rising stroke only:
  *  A. the first vertex BRIDGE_RISE above `exitY` (tall letters: l b h k f t d);
- *  B. the first vertex at `exitY` whose tangent runs flat to the right (the
+ *  B. the first vertex HUMP_RISE above `exitY` (or just at it) whose tangent runs flat to the right (the
  *     hump / top bar of m n a ...);
  *  C. the first rightward vertex slightly under `exitY` (sharp tips: u e i);
  *  D. the highest vertex of that stroke.
  */
-export function bridgeEntryIndex(points: Point[], exitY: number): number {
+export function bridgeEntryIndex(points: Point[], exitY: number, rise = BRIDGE_RISE): number {
   let minY = Infinity
   let end = points.length - 1
   for (let i = 0; i < points.length; i++) {
@@ -147,11 +170,13 @@ export function bridgeEntryIndex(points: Point[], exitY: number): number {
     return t.x > 0.05 ? t : null
   }
   for (let i = 0; i <= end; i++) {
-    if (points[i].y <= exitY - BRIDGE_RISE && rightward(i)) return i
+    if (points[i].y <= exitY - rise && rightward(i)) return i
   }
-  for (let i = 0; i <= end; i++) {
-    const t = rightward(i)
-    if (points[i].y <= exitY + 3 && t && Math.abs(t.y) <= 0.5) return i
+  for (const limit of [exitY - HUMP_RISE, exitY + 3]) {
+    for (let i = 0; i <= end; i++) {
+      const t = rightward(i)
+      if (points[i].y <= limit && t && Math.abs(t.y) <= 0.5) return i
+    }
   }
   for (let i = 0; i <= end; i++) {
     if (points[i].y <= exitY + 20 && rightward(i)) return i
@@ -159,6 +184,15 @@ export function bridgeEntryIndex(points: Point[], exitY: number): number {
   let best = 0
   for (let i = 0; i <= end; i++) if (points[i].y < points[best].y) best = i
   return best
+}
+
+/** Where a top/mid exit is left for a sagging bridge: every such exit ends in a small dip
+ * and a rise, and the bridge takes over while the dip is still going down. */
+export function sagExitIndex(points: Point[]): number {
+  let i = points.length - 1
+  while (i > 1 && points[i - 1].y >= points[i].y) i--
+  while (i > 1 && forwardTangent(points, i - 1, 1).y < SAG_LEAVE_SLOPE) i--
+  return i
 }
 
 /** Distance from `p` to the nearest vertex of `points`. */
@@ -258,6 +292,7 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
   const ideal: Array<readonly [number, number]> = []
   const deferredTails: Point[][] = [] // t/i/j tails, appended LAST in word order
   let prevExit: Point | null = null // previous member's effective exit
+  let prevReach: number | null = null // x its untrimmed exit reached
   let prevChunk: Point[] | null = null // previous member's IMMEDIATE chunk (main [+ tail])
 
   for (let i = 0; i < members.length; i++) {
@@ -268,9 +303,11 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
     // next letter's lead-in (the stretch from its baseline entry to where the
     // join meets its own stroke) so the seam is one continuous stroke:
     //  - baseline exit: the next letter starts at its trimmed upstroke,
-    //    JOIN_RUN px to the right of the exit (no retrace, no flat plateau);
+    //    at least JOIN_RUN px to the right of the exit (no retrace, no flat plateau);
     //  - top/mid exit (b e o v w): a bridge run at the exit height into the
-    //    next letter's first stroke (see bridgeEntryIndex), BRIDGE_RUN px on.
+    //    next letter's first stroke (see bridgeEntryIndex), BRIDGE_RUN px on;
+    //  - top/mid exit into an `e` or a pointed top: the bridge sags into
+    //    the letter's rise (see SAG_ENTRY_RISE).
     // Never a vertical shift: every letter keeps its ruled-line placement.
     let dx = 0
     let trim = 0
@@ -279,10 +316,18 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
       const prevKind = exitKindFor(members[i - 1].character)
       if (prevKind === 'baseline') {
         trim = leadInEnd(natural, cfg.anchors.entry.y)
-        dx = prevExit.x + JOIN_RUN - natural[trim].x
+        // A slow rise (e, l) needs the whole run it was drawn with; a quick one, JOIN_RUN.
+        const run = Math.max(JOIN_RUN, natural[trim].x - natural[0].x)
+        dx = prevExit.x + run - natural[trim].x
+      } else if (cfg.character in SAG_ENTRY_RISE) {
+        const rise = SAG_ENTRY_RISE[cfg.character]
+        trim = Math.max(0, natural.findIndex((p) => p.y <= cfg.anchors.entry.y - rise))
+        dx = (prevReach ?? prevExit.x) + SAG_RUN - natural[trim].x
       } else {
-        trim = bridgeEntryIndex(natural, prevExit.y)
-        dx = prevExit.x + BRIDGE_RUN - natural[trim].x
+        const tallLoop = TALL_LOOP_CHARS.has(cfg.character)
+        trim = bridgeEntryIndex(natural, prevExit.y, tallLoop ? TALL_LOOP_RISE : BRIDGE_RISE)
+        const run = tallLoop ? TALL_LOOP_RUN : BRIDGE_RUN
+        dx = prevExit.x + run - natural[trim].x
       }
     }
     const dy = 0
@@ -299,7 +344,14 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
     const split = splitMainTail(flat.points, mainArc, translatedExit)
     const { tail } = split
     // Drop the lead-in the join replaces (nothing for the first letter).
-    const main = split.main.slice(trim)
+    const next = members[i + 1]
+    const sags =
+      next !== undefined &&
+      exitKindFor(cfg.character) !== 'baseline' &&
+      next.character in SAG_ENTRY_RISE
+    // ... and the rise of a high exit that a sagging bridge replaces.
+    const mainEnd = sags ? sagExitIndex(split.main) + 1 : split.main.length
+    const main = split.main.slice(trim, mainEnd)
     const placed: Point | null = prevExit ? main[0] : null
     let trimArc = 0
     for (let k = 1; k <= trim; k++) {
@@ -311,7 +363,12 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
 
     // Effective exit for the NEXT seam: x → d end; deferred → main end
     // (translated exit anchor); single-subpath → d end (identical values).
-    const effectiveExit = isDeferred ? translatedExit : flat.points[flat.points.length - 1]
+    const effectiveExit = sags
+      ? main[main.length - 1]
+      : isDeferred
+        ? translatedExit
+        : flat.points[flat.points.length - 1]
+    const keptArc = sags ? polylineLength(flat.points.slice(0, mainEnd)) : Infinity
 
     // Checkpoints split by arc position on the translated flat.
     const cpsMain: LetterCheckpoint[] = []
@@ -323,7 +380,7 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
         y: round1(cp.y + dy),
       }
       const arc = projectArc(flat.points, { x: tcp.x, y: tcp.y })
-      if (arc < trimArc) continue // inside the dropped lead-in
+      if (arc < trimArc || arc > keptArc) continue // inside a dropped lead-in or exit
       if (mainArc === undefined || arc <= mainArc) cpsMain.push(tcp)
       else cpsTail.push(tcp)
     }
@@ -336,7 +393,7 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
       .map(([x, y]) => [round1(x + dx), round1(y + dy)] as const)
       // Ideal points of the dropped lead-in would be unreachable ink.
       .filter(
-        ([x, y]) => trim === 0 || nearestDistance(kept, { x, y }) <= CONNECTOR_BAND + 1,
+        ([x, y]) => (trim === 0 && !sags) || nearestDistance(kept, { x, y }) <= CONNECTOR_BAND + 1,
       )
     ideal.push(...memberIdeal)
 
@@ -397,6 +454,7 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
     }
 
     prevExit = effectiveExit
+    prevReach = flat.points[flat.points.length - 1].x
     // The previous member's IMMEDIATE chunk = main + immediate tail (x), i.e.
     // everything pushed this iteration before the connector.
     prevChunk = tail.length > 0 && !isDeferred ? [...main, ...tail] : main

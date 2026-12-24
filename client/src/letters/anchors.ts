@@ -52,10 +52,10 @@ export const SECONDARY_STROKE_CHARS: ReadonlySet<string> = new Set([
  * origin — geometrically wrong — so it is declared here ahead of that change. */
 export const DEFERRED_SECONDARY_CHARS: ReadonlySet<string> = new Set(['t', 'i', 'j', 'f'])
 
-/** Letters whose secondary stroke floats outside the body (the `i` dot), so the body alone
+/** Letters whose secondary stroke floats outside the body (the `i` and `j` dots), so the body alone
  * sets the letter's size on the ruled line. A `t` cross or an `x` diagonal sits inside the
  * body's box and needs no such rule. */
-export const FIT_ON_MAIN_SPAN_CHARS: ReadonlySet<string> = new Set(['i'])
+export const FIT_ON_MAIN_SPAN_CHARS: ReadonlySet<string> = new Set(['i', 'j'])
 
 /** Resolve the exit kind for a character (unknowns/uppercase → baseline). */
 export function exitKindFor(char: string): ExitKind {

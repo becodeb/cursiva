@@ -208,7 +208,8 @@ describe('buildWord bridge seam — mid/top exit joins into the first stroke', (
   it('a baseline-right exit (a→c) keeps the baseline contract: short run, no bridge', () => {
     const { seam } = seamAC()
     expect(seam.entry.x - seam.exit.x).toBeCloseTo(JOIN_RUN, 1)
-    expect(Math.abs(seam.entry.y - seam.exit.y)).toBeLessThan(8)
+    // The seam only climbs the first few px of c's upstroke, enough to turn without a corner.
+    expect(Math.abs(seam.entry.y - seam.exit.y)).toBeLessThan(16)
   })
 })
 
@@ -245,5 +246,36 @@ describe('COMBO_REGISTRY removal (ordered-pair registry dropped)', () => {
     // All 26 lowercase letters are registered, so the sentinel is a non-letter.
     expect(() => buildWord(['0'])).toThrow(/Letra no configurada: 0/)
     expect(() => buildWord([])).toThrow(/al menos 1 letra/)
+  })
+})
+
+describe('a top/mid exit into a letter it cannot enter along the top', () => {
+  const place = (pair: string): { seam: SeamDiagnostic; points: Point[] } => {
+    const seams: SeamDiagnostic[] = []
+    const word = buildWord(pair.split(''), seams)
+    return { seam: seams[0], points: flattenPathD(word.pathDefinition.d).points }
+  }
+
+  it.each(['be', 'oe', 've', 'we'])('keeps the loop of the e at %s', (pair) => {
+    // Entered along its top the e reads as a c: it has to be met low on its own rise.
+    const { seam } = place(pair)
+    expect(420 - seam.entry.y).toBeLessThan(60)
+  })
+
+  it.each(['oi', 'or', 'os', 'ou', 'oy', 'vi', 'wi'])('rises into the pointed top at %s, clear of the letter before', (pair) => {
+    const { seam } = place(pair)
+    expect(seam.entryTangent.y).toBeLessThan(-0.6)
+    // The untrimmed exit is the rightmost point of o v w.
+    const first = flattenPathD(LETTER_REGISTRY[pair[0]].pathDefinition.d).points
+    expect(seam.entry.x).toBeGreaterThan(Math.max(...first.map((p) => p.x)))
+  })
+
+  it.each(['ol', 'ob', 'oh', 'vl'])('brings the tall stem down clear of the letter before at %s', (pair) => {
+    const { seam, points } = place(pair)
+    const after = points.slice(points.findIndex((p) => p.x === seam.entry.x && p.y === seam.entry.y))
+    const first = flattenPathD(LETTER_REGISTRY[pair[0]].pathDefinition.d).points
+    const body = Math.max(...first.filter((p) => p.y > 340).map((p) => p.x))
+    const stem = Math.min(...after.filter((p) => p.y > 340).map((p) => p.x))
+    expect(stem - body).toBeGreaterThan(28)
   })
 })

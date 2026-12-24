@@ -23,7 +23,7 @@ import { revealScore } from '../levels/revealGrid'
 import { spineScore } from '../levels/spines'
 import { waypointScore } from '../levels/waypoints'
 import type { LevelTarget } from '../levels/types'
-import { alignFreehand, dropStrayInk } from './freehand'
+import { MAX_SQUATNESS, alignFreehand, dropStrayInk, squatness } from './freehand'
 import type { LevelAttempt } from './types'
 
 /** Total arc length of a point list — the sum of consecutive chord distances. */
@@ -207,9 +207,9 @@ export function evaluateLevel(
   // dot must not be taken for a tap, and the box the writing is fitted to is the whole letter.
   const penLifts = target.routes.length - 1
   const written = freehand && penLifts === 0 ? dropStrayInk(strokes) : strokes
-  const judged = freehand
-    ? alignFreehand(written, penLifts > 0 ? target.routes.map((route) => route.polyline) : target.polyline)
-    : strokes
+  const model = penLifts > 0 ? target.routes.map((route) => route.polyline) : target.polyline
+  const judged = freehand ? alignFreehand(written, model) : strokes
+  const tooFlat = freehand && squatness(written, model) > MAX_SQUATNESS
   const judgedAll: Point[] = judged.flat()
 
   // ── Pilar 1: precisión — ¿se mantuvo dentro del camino? ────────────────────
@@ -235,7 +235,7 @@ export function evaluateLevel(
     expectedTurns: abruptTurnCount(target.polyline),
   })
 
-  const accuracyOk = accuracy >= rules.minAccuracy
+  const accuracyOk = accuracy >= rules.minAccuracy && !tooFlat
   const orderOk = directionOk && !(rules.enforceOrder && wrongDirection)
   const fluencyOk = fluency >= rules.minFluency
   const approved = accuracyOk && orderOk && fluencyOk
