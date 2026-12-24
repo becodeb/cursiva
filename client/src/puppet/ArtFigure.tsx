@@ -26,7 +26,7 @@ import {
 } from '../detective/assets'
 import type { TracePaper } from '../canvas/TraceCanvas'
 import type { ActName, RigState } from './actor'
-import { markTransform, MARK_EDGE_PAPER, MARK_EDGE_WIDTH, paperMarkFor } from './marks'
+import { markReach, markSizeIn, markTransform, MARK_EDGE_PAPER, MARK_EDGE_WIDTH, paperMarkFor } from './marks'
 import { paperPropFor } from './props'
 import { silhouetteAspect } from './silhouette'
 import { SceneLayers, sceneFor } from './scene/Scene'
@@ -178,8 +178,9 @@ export function ArtImg({ art, className, style, still = true, entrance, holding,
     }
     const mark = paperMarkFor(art)
     if (mark) {
+      const r = Math.max(60, ...markReach(mark))
       return (
-        <svg viewBox="-60 -60 120 120" className={className} style={style} data-art={art.href} aria-hidden="true" focusable="false">
+        <svg viewBox={`${-r} ${-r} ${2 * r} ${2 * r}`} className={className} style={style} data-art={art.href} aria-hidden="true" focusable="false">
           <path d={mark.d} fill={mark.fill} stroke={MARK_EDGE_PAPER} strokeWidth={MARK_EDGE_WIDTH} strokeLinejoin="round" paintOrder="stroke" />
         </svg>
       )
@@ -217,6 +218,9 @@ export interface ArtInSvgProps extends FigureLife {
   box: ArtBox
   /** Lay a mark on what it lies on: for a picture standing by itself on paper. */
   ground?: boolean
+  /** Shrink a mark wider than its picture's box until it shows whole: for a picture alone
+   *  in a frame that cuts what overflows. A row of marks keeps its one height instead. */
+  fit?: boolean
 }
 
 function PropInSvg({ art, thing, box }: { art: ArtPicture; thing: CutScene; box: ArtBox }) {
@@ -228,7 +232,7 @@ function PropInSvg({ art, thing, box }: { art: ArtPicture; thing: CutScene; box:
 }
 
 /** For SVG surfaces: a puppet `<g>` filling `box`, or the `<image>` it replaces. */
-export function ArtInSvg({ art, box, still = true, entrance, holding, followPointer, puppetRef, ground = false }: ArtInSvgProps) {
+export function ArtInSvg({ art, box, still = true, entrance, holding, followPointer, puppetRef, ground = false, fit = false }: ArtInSvgProps) {
   const look = usePulpitoLook()
   const figure = puppetFigureFor(art)
   if (!figure) {
@@ -249,7 +253,7 @@ export function ArtInSvg({ art, box, still = true, entrance, holding, followPoin
     const mark = paperMarkFor(art)
     if (mark) {
       const grounded = ground && mark.ground !== undefined
-      const transform = markTransform(mark, box.x + box.width / 2, box.y + box.height / 2, 0, grounded ? box.height * 0.64 : box.height, 0)
+      const transform = markTransform(mark, box.x + box.width / 2, box.y + box.height / 2, 0, grounded ? box.height * 0.64 : fit ? markSizeIn(mark, box.width, box.height) : box.height, 0)
       const path = (
         <path
           d={mark.d}

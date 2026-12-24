@@ -12,7 +12,8 @@ export const SCENE_W = 2000
 export const SCENE_H = 1000
 
 /** Deeper than a puppet's: a layer of a place lies further off the sheet. */
-export const SCENE_SHADOW_TRANSFORM = 'translate(6 10)'
+const SCENE_SHADOW: Vec = [6, 10]
+export const sceneShadowTransform = (scale = 1): string => `translate(${SCENE_SHADOW[0] * scale} ${SCENE_SHADOW[1] * scale})`
 const CUT_STEP = 26
 const CUT_WOBBLE = 1.8
 
@@ -44,6 +45,8 @@ export interface SceneDef {
   readonly layers: readonly SceneLayer[]
   /** Scissors scale, for a scene authored on a smaller sheet. Absent is 1. */
   readonly grain?: number
+  /** How far its shadow falls, against a place's own. Absent is 1. */
+  readonly shadow?: number
 }
 
 export interface CutPiece {
@@ -69,6 +72,7 @@ export interface CutScene {
   readonly h: number
   readonly base: string
   readonly layers: readonly CutLayer[]
+  readonly shadow?: number
 }
 
 /** Scissors: every piece gets the same slightly unsteady edge, seeded by its place in
@@ -80,6 +84,7 @@ export function cutScene(def: SceneDef, seed = 11): CutScene {
     w: def.w,
     h: def.h,
     base: def.base,
+    shadow: def.shadow,
     layers: def.layers.map((layer) => ({
       pieces: layer.pieces.map((piece) => {
         // A lump is several round outlines: each one is cut on its own.

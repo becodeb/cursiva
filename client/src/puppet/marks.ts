@@ -7,7 +7,7 @@
 // the trail's tangent turns it; anything else is free to tumble with the route.
 import { CAT_FUR_SAMPLE_ART, CLUE_ART, type ClueKind } from '../detective/assets'
 import { CLUE_DRAINED } from '../detective/palette'
-import { ell, fmt, type Vec } from './geometry'
+import { ell, fmt, sampleAnchored, type Vec } from './geometry'
 
 const MARK_BOX = 100
 
@@ -423,6 +423,27 @@ const MARKS: ReadonlyMap<string, PaperMark> = (() => {
 /** The paper mark for a registry clue picture, if it has one. */
 export function paperMarkFor(art: { readonly href: string }): PaperMark | undefined {
   return MARKS.get(art.href)
+}
+
+const extents = new Map<string, Vec>()
+
+/** How far a mark really reaches from its centre, paper edge included: half its width and
+ *  half its height. A puddle or a ring of bubbles is wider than the box of its picture. */
+export function markReach(mark: PaperMark): Vec {
+  let reach = extents.get(mark.d)
+  if (!reach) {
+    const points = mark.d.split(/(?=M)/).filter(Boolean).flatMap((sub) => sampleAnchored(sub, 6))
+    const far = (axis: 0 | 1): number => Math.max(...points.map((p) => Math.abs(p[axis]))) + MARK_EDGE_WIDTH / 2
+    reach = [far(0), far(1)]
+    extents.set(mark.d, reach)
+  }
+  return reach
+}
+
+/** The size at which a mark fits whole inside a box, never bigger than the box is high. */
+export function markSizeIn(mark: PaperMark, width: number, height: number): number {
+  const [rx, ry] = markReach(mark)
+  return Math.min(height, width / (2 * rx * mark.scale), height / (2 * ry * mark.scale))
 }
 
 /** The transform that lays a mark on the sheet: `index` decides its side when it is a

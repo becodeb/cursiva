@@ -55,7 +55,7 @@ import { armRootOf, bodyArmRoot, bodyArmWidth, clientRectToUnits, type BodyBox }
 import { ScenePicture } from '../puppet/scene/Scene'
 import type { CutScene } from '../puppet/scene/engine'
 import { devCheckpointState, type DevCheckpointState } from './devCheckpointState'
-import { SHEET_PAPER } from '../puppet/rig'
+import { PAPER_EDGE, SHEET_PAPER } from '../puppet/rig'
 import { DirectionDart, GoalFlag, StartStamp } from './routeMarkers'
 import { DevCheckpointOverlay } from './devCheckpointOverlay'
 import type { LetterCheckpoint } from '../letters/types'
@@ -598,6 +598,23 @@ export interface TracePaper {
  * past each side of the channel. About the art's own marker line at the
  * sheet's usual 1-1.3 px per unit. */
 export const CHANNEL_EDGE_WIDTH = 5
+
+/** On a paper place the strip lies on a second, slightly wider sheet of a neighbouring
+ *  tone, so a route reads as two stacked papers. Only paint: the channel the child is
+ *  scored on keeps its width. */
+export const CHANNEL_RIM_WIDTH = 6
+const CHANNEL_RIM_PAPER = PAPER_EDGE
+
+/** The under-sheet of a channel: the cut edge of paper, or a dark channel's own tone lifted. */
+export function channelRim(channel: string | undefined): string {
+  if (!channel) return CHANNEL_RIM_PAPER
+  // Toward warm sand, not white: a lifted brown must not go grey.
+  const lift = (at: number, sand: number): string => {
+    const v = parseInt(channel.slice(at, at + 2), 16)
+    return Math.round(v + (sand - v) * 0.42).toString(16).padStart(2, '0')
+  }
+  return `#${lift(1, 240)}${lift(3, 200)}${lift(5, 140)}`
+}
 
 /** The corridor's own paper shadow on a paper place, the puppets' `PAPER_SHADOW_*`
  * at the scale of the sheet. Painted as one group so overlapping pieces do not
@@ -1987,7 +2004,22 @@ export default function TraceCanvas({
                   d={piece.d}
                   fill="none"
                   stroke={CHANNEL_SHADOW_INK}
-                  strokeWidth={piece.width}
+                  strokeWidth={piece.width + 2 * CHANNEL_RIM_WIDTH}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              ))}
+            </g>
+          )}
+          {backdrop?.scene && (
+            <g data-channel-rim="true">
+              {(corridorPieces ?? corridor.paths.map((d) => ({ d, width: corridor.width }))).map((piece, idx) => (
+                <path
+                  key={`rim-${idx}`}
+                  d={piece.d}
+                  fill="none"
+                  stroke={channelRim(backdrop.channel)}
+                  strokeWidth={piece.width + 2 * CHANNEL_RIM_WIDTH}
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />

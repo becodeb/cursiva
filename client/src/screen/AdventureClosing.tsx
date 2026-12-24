@@ -64,7 +64,7 @@ import { SHEET_PAPER } from '../canvas/TraceCanvas'
 import { backdropFor } from '../zoo/backdrops'
 import { ArtBackdrop, SCENE_CSS } from '../puppet/scene/Scene'
 import type { Adventure, ClosingBeat } from '../zoo/adventures'
-import { residentsOf } from '../zoo/residents'
+import { residentsOf, residentsInView, type ScreenBox } from '../zoo/residents'
 import type { Records } from '../zoo/sectors'
 import { useNarration } from '../voice/useNarration'
 import SpeakButton from '../voice/SpeakButton'
@@ -80,6 +80,7 @@ import {
   RESCUE_OCTOPUS_ART,
   resolvePulpitoStance,
   STAGE_MARGIN_PCT,
+  stageSizePx,
   STAGE_MAX_PX,
   STAGE_MAX_VH_FRAC,
 } from './pulpitoStance'
@@ -98,6 +99,9 @@ import { placeStageBubble } from './stageBubble'
  *  1024x768 fallback (one of the task's own four required viewports) keeps
  *  a fixture render's numbers sane if a future test DOES start asserting
  *  on them under SSR. */
+/** The gold arrow's own size on a tablet (`.cv-go`, `puppet/PaperButton.tsx`). */
+const GO_ARROW_PX = 96
+
 function currentViewport(): { width: number; height: number } {
   if (typeof window === 'undefined') return { width: 1024, height: 768 }
   return { width: window.innerWidth, height: window.innerHeight }
@@ -350,6 +354,22 @@ export default function AdventureClosing({ adventure, beat, records = NO_RECORDS
         viewport: currentViewport(),
       })
     : null
+  // In front of the place, screen px: the bubble, the Pulpito, the hero and the arrow.
+  const screen = currentViewport()
+  const stagePx = stageSizePx(screen.width, screen.height)
+  const stageTop = screen.height * (1 - STAGE_MARGIN_PCT / 100) - stagePx
+  const onScreen = (x: number, y: number, w: number, h: number): ScreenBox => ({
+    x: (x * stagePx) / 100,
+    y: stageTop + (y * stagePx) / 100,
+    w: (w * stagePx) / 100,
+    h: (h * stagePx) / 100,
+  })
+  const visibleResidents = residentsInView(residents, screen, [
+    onScreen(placement.left, placement.top, placement.width, placement.height),
+    onScreen(octopusBox.x, octopusBox.y, octopusBox.w, octopusBox.h),
+    ...(rescueAnimalBox ? [onScreen(rescueAnimalBox.x, rescueAnimalBox.y, rescueAnimalBox.w, rescueAnimalBox.h)] : []),
+    { x: screen.width * 0.97 - GO_ARROW_PX, y: screen.height * 0.74 - GO_ARROW_PX, w: GO_ARROW_PX, h: GO_ARROW_PX },
+  ])
   const leave = (): void => {
     // T24: freeze the departure BEFORE onContinue starts the
     // navigation that unmounts this screen — `rescueAnimalRef` is
@@ -367,7 +387,7 @@ export default function AdventureClosing({ adventure, beat, records = NO_RECORDS
       <style>{CLOSING_CSS + SCENE_CSS}</style>
       {place && (
         <ArtBackdrop className="cv-closing-backdrop" art={place}>
-          <PlaceResidents residents={residents} />
+          <PlaceResidents residents={visibleResidents} />
         </ArtBackdrop>
       )}
       <div className="cv-closing-frame">

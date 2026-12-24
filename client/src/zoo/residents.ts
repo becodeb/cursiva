@@ -5,6 +5,7 @@
 //
 // Pure, like the rest of `zoo/`.
 import { MONKEY_FAMILY_ART, SECTOR_BACKGROUND_ART, ZOO_ANIMAL_ART, type ArtImage, type ZooAnimalId } from '../detective/assets'
+import { screenRectToScene } from '../puppet/scene/engine'
 import { isRescued } from './adventures'
 import type { Records } from './sectors'
 
@@ -94,4 +95,37 @@ export function residentsOf(place: { readonly href: string }, records: Records, 
 /** Every place an animal can ever stand on, for a test to walk. */
 export function placesOf(animal: ZooAnimalId): readonly string[] {
   return [...RESIDENTS].filter(([, list]) => list.some((r) => r.animal === animal)).map(([href]) => href)
+}
+
+/** A rectangle of the screen, px. */
+export interface ScreenBox {
+  readonly x: number
+  readonly y: number
+  readonly w: number
+  readonly h: number
+}
+
+/** A resident may tuck behind something by this much of itself, no more. */
+const HIDDEN_SHARE = 0.12
+
+/** The residents a screen can show whole: one that would stand half behind a speech
+ *  bubble, the hero or a button is left out, because a fish cut in two by a bubble is
+ *  worse than one fish fewer. The place is shown `slice`, as `ScenePicture` draws it. */
+export function residentsInView(
+  residents: readonly Resident[],
+  viewport: { readonly width: number; readonly height: number },
+  inFront: readonly ScreenBox[],
+): readonly Resident[] {
+  const taken = inFront.map((b) => screenRectToScene(b, { w: viewport.width, h: viewport.height }))
+  return residents.filter((r) => {
+    const w = (r.h * r.art.w) / r.art.h
+    const left = r.x - w / 2
+    const top = r.y - r.h
+    const hidden = taken.map((b) => {
+      const across = Math.min(left + w, b.x + b.w) - Math.max(left, b.x)
+      const down = Math.min(top + r.h, b.y + b.h) - Math.max(top, b.y)
+      return across > 0 && down > 0 ? (across * down) / (w * r.h) : 0
+    })
+    return Math.max(0, ...hidden) <= HIDDEN_SHARE
+  })
 }

@@ -53,7 +53,8 @@ describe('RevealLayer', () => {
       // path in `nightVeilLayers` skips the union entirely.
       const base = html.match(/data-night-veil-base="true" d="([^"]+)"/)?.[1] ?? ''
       expect(base).toBe(`M ${sheetBounds.x} ${sheetBounds.y} H ${sheetBounds.x + sheetBounds.width} V ${sheetBounds.y + sheetBounds.height} H ${sheetBounds.x} Z`)
-      expect((html.match(/<path/g) ?? []).length).toBe(1)
+      const veil = html.slice(html.indexOf('data-night-veil="round"'), html.indexOf('data-night-edge'))
+      expect((veil.match(/<path/g) ?? []).length).toBe(1)
       expect(html).not.toContain('<rect')
     })
 
@@ -218,7 +219,7 @@ describe('RevealLayer', () => {
   })
 
   describe('no stray markers (T10 pass 2 defect fix: "a grid of small white dots")', () => {
-    // `data-night-celebration` (14 stars) and `data-night-success-glow`
+    // `data-night-celebration` (14 stars) and an old success glow
     // (the pale completion wash) used to gate on `reveal.light?.complete`
     // ALONE — correct back when completion was instantaneous (T9), but once
     // T10 grew it over `LIGHT_COMPLETE_GROWTH_MS`, `complete` turns true on
@@ -232,30 +233,25 @@ describe('RevealLayer', () => {
       art: [{ href: '/art/sector-stone.png', w: 220, h: 200, size: 72, x: 530, y: 300, revealed: true }],
     }
 
-    it('renders neither the star grid nor the pale wash while the completion wash is still growing', () => {
+    it('does not render the stars while the completion wash is still growing', () => {
       const reveal: TraceReveal = { ...baseReveal, light: { x: 0, y: 0, radius: 170, complete: true, growth: 0.4 } }
       const html = renderToString(<RevealLayer reveal={reveal} sheetBounds={sheetBounds} />)
       expect(html).not.toContain('data-night-celebration')
-      expect(html).not.toContain('data-night-success-glow')
     })
 
-    it('renders both once the completion wash has actually finished (growth 1, or complete with no growth field at all)', () => {
+    it('renders the stars once the completion wash has actually finished (growth 1, or complete with no growth field at all)', () => {
       const grown = renderToString(<RevealLayer reveal={{ ...baseReveal, light: { x: 0, y: 0, radius: 170, complete: true, growth: 1 } }} sheetBounds={sheetBounds} />)
       expect(grown).toContain('data-night-celebration="true"')
-      expect(grown).toContain('data-night-success-glow="true"')
 
       const undefinedGrowth = renderToString(<RevealLayer reveal={{ ...baseReveal, light: { x: 0, y: 0, radius: 170, complete: true } }} sheetBounds={sheetBounds} />)
       expect(undefinedGrowth).toContain('data-night-celebration="true"')
-      expect(undefinedGrowth).toContain('data-night-success-glow="true"')
     })
 
-    it('never renders the star grid or the pale wash before completion, growing or not', () => {
+    it('never renders the stars before completion, growing or not', () => {
       const idle = renderToString(<RevealLayer reveal={{ ...baseReveal, light: null }} sheetBounds={sheetBounds} />)
       expect(idle).not.toContain('data-night-celebration')
-      expect(idle).not.toContain('data-night-success-glow')
       const holding = renderToString(<RevealLayer reveal={{ ...baseReveal, light: { x: 500, y: 300, radius: 170, complete: false } }} sheetBounds={sheetBounds} />)
       expect(holding).not.toContain('data-night-celebration')
-      expect(holding).not.toContain('data-night-success-glow')
     })
   })
 
@@ -346,7 +342,7 @@ describe('RevealLayer', () => {
       />,
     )
     expect(complete).toContain('data-night-celebration="true"')
-    expect(complete).toContain('data-night-success-glow="true"')
+    expect(complete).not.toContain('<circle')
     // T9: the completion frame's tiles are `allRevealTiles`'s full grid at
     // opacity 0 (`screen/LevelPlay.tsx`, untouched by this task) — this
     // layer reads that as "nothing to darken" and renders NO veil markup at

@@ -24,8 +24,8 @@
 // fit the same card shape.
 import { useEffect, useRef, useState } from 'react'
 import { playSfx } from '../audio/sfx'
-import { CloseIcon, NotebookPadIcon, PaperPawIcon, PawPrintIcon, PencilIcon } from '../detective/icons'
-import { CARRIER_LENS_ART, type ZooAnimalId } from '../detective/assets'
+import { CloseIcon, PaperPawIcon, PawPrintIcon, PencilIcon } from '../detective/icons'
+import type { ZooAnimalId } from '../detective/assets'
 import { ArtImg } from '../puppet/ArtFigure'
 import { SHEET_PAPER } from '../canvas/TraceCanvas'
 import { BACKPACK_ITEMS, earnedItems } from '../zoo/backpack'
@@ -39,7 +39,7 @@ import type { Records } from '../zoo/sectors'
 import { canAutoSpeak, speak } from '../voice/narrator'
 import { loadWritings, notebookWritings, type Writing } from '../zoo/notebookWriting'
 import { strokePath, writingViewBox } from './NotebookKeepsake'
-import { NotebookRule } from './NotebookPaper'
+import NotebookPaper, { NotebookFrame, NotebookRule } from './NotebookPaper'
 import LetterStrip, { LETTER_STRIP_CSS } from './LetterStrip'
 import { learnedLetters } from '../zoo/letterStrip'
 
@@ -49,7 +49,7 @@ const WHO_LINE = '¿Dónde estará?'
 
 const NOTEBOOK_CSS = `
 ${LETTER_STRIP_CSS}
-.cv-notebook-letters { position: relative; flex: none; padding: 0 3% 1dvh; }
+.cv-notebook-letters { position: relative; flex: none; padding: 0 0 1dvh; }
 /* position: fixed (not absolute): the map's own stage is a letterboxed 5:3
    box (ZooMap.tsx's ZOO_CSS), and an absolutely-positioned overlay only
    ever covered THAT box, leaving the stage's own green background visible
@@ -57,31 +57,15 @@ ${LETTER_STRIP_CSS}
    orchestrator screenshot review). Fixed positioning is relative to the
    true viewport instead, the same full-screen treatment
    screen/LevelPlay.tsx's own .cv-sheet uses. */
-.cv-notebook { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background-color: ${SHEET_PAPER}; overflow: hidden; }
-/* A faint ruled/grid page texture, drawn with plain repeating gradients —
-   never an SVG pattern or a def referenced by id, this repo's own ban
-   (TraceCanvas.tsx's header). Two layers (one horizontal, one vertical)
-   read as graph paper; kept pale so it never competes with the cards drawn
-   on top of it. */
-.cv-notebook-page {
-  position: absolute; inset: 0;
-  background-image:
-    repeating-linear-gradient(0deg, rgba(30,41,59,0.07) 0, rgba(30,41,59,0.07) 1px, transparent 1px, transparent 34px),
-    repeating-linear-gradient(90deg, rgba(30,41,59,0.07) 0, rgba(30,41,59,0.07) 1px, transparent 1px, transparent 34px);
-  pointer-events: none;
-}
+.cv-notebook { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background-color: ${SHEET_PAPER}; overflow: hidden; box-sizing: border-box; padding: 3.4dvh 4.6vw 4.6dvh 7.4vw; }
+/* The same notebook the letters are written in (NotebookPaper): green cover, rings, pages
+   underneath. The padding keeps every card on the page, clear of the rings. */
 .cv-notebook-header, .cv-notebook-tools, .cv-notebook-grid { position: relative; }
-.cv-notebook-header { flex: none; display: flex; align-items: center; gap: 14px; padding: 1.2dvh 3% 0.6dvh; }
-/* The title: no word anywhere, per this task's own brief ("no reading
-   needed") — the Pulpito's own lupa beside a spiral-bound pad icon, both
-   drawn/existing art, both aria-hidden (nothing here is read aloud; the
-   dialog's own aria-label already names the screen for assistive tech). */
-.cv-notebook-title { display: flex; align-items: center; gap: 10px; }
-.cv-notebook-title img, .cv-notebook-title svg { height: min(6dvh, 42px); width: auto; display: block; }
-.cv-notebook-header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; min-height: var(--cv-tap-size, 64px); }
+.cv-notebook-header { flex: none; display: flex; align-items: center; gap: 14px; padding: 0 0 1.4dvh; }
+.cv-notebook-header-right { min-width: var(--cv-tap-size, 64px); justify-content: flex-end; display: flex; align-items: center; gap: 8px; min-height: var(--cv-tap-size, 64px); }
 .cv-notebook-tab { flex: none; width: var(--cv-tap-size, 64px); height: var(--cv-tap-size, 64px); box-sizing: border-box; border: none; background: transparent; padding: 0; cursor: pointer; }
 /* What the child wrote: their own strokes on the rule, nothing else on the page. */
-.cv-notebook-writing { position: relative; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 1.5dvh 2%; padding: 0 3% 2dvh; }
+.cv-notebook-writing { position: relative; flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; align-content: flex-start; justify-content: center; gap: 1.5dvh 2%; padding: 0 0 1dvh; }
 .cv-notebook-written { flex: none; max-width: 100%; height: clamp(90px, 26dvh, 200px); padding: 0; border: none; background: none; cursor: pointer; }
 .cv-notebook-written--word { height: clamp(100px, 34dvh, 260px); }
 .cv-notebook-written svg { height: 100%; width: 100%; display: block; }
@@ -123,7 +107,7 @@ button.cv-notebook-card { cursor: pointer; font: inherit; }
    following from the same fixed value, cannot repeat that. Earned tools
    render at full strength; a not-yet-earned one dims (never hides: a
    child sees what is still ahead). */
-.cv-notebook-tools { flex: none; display: flex; align-items: center; justify-content: center; gap: 2%; padding: 0 3% 1dvh; }
+.cv-notebook-tools { flex: none; display: flex; align-items: center; justify-content: center; gap: clamp(8px, 1.4vw, 16px); margin: 0 auto; }
 /* padding as a FIXED px value here, deliberately never a percentage: a
    percentage padding on a FLEX item resolves against the FLEX CONTAINER's
    own width (CSS2.1's original box-model rule, never overridden for
@@ -138,7 +122,8 @@ button.cv-notebook-card { cursor: pointer; font: inherit; }
    base padding percentage is fine for the animal grid below.
    NO BACKTICKS in this block -- one inside a comment ends this template
    literal early (this file's own top-of-file note). */
-.cv-notebook-tools .cv-notebook-card { flex: none; width: clamp(44px, 10dvh, 84px); height: clamp(44px, 10dvh, 84px); padding: 8px; }
+.cv-notebook-tools .cv-notebook-card { flex: none; width: clamp(44px, 10dvh, 84px); height: clamp(44px, 10dvh, 84px); padding: 5px; }
+.cv-notebook-tools .cv-notebook-card-art { width: 82%; height: 82%; }
 .cv-notebook-tool-pending { opacity: 0.32; }
 /* The animal grid: exactly 5 columns x 2 rows at landscape (10 real zoo
    animals, zoo/notebook.ts's own NOTEBOOK_ANIMAL_IDS) so every card fills
@@ -154,7 +139,7 @@ button.cv-notebook-card { cursor: pointer; font: inherit; }
    clipped by .cv-notebook's own overflow: hidden (the exact defect this
    fix is for — found by measuring, not by eye: the SSR harness cannot
    reproduce a grid-track sizing algorithm at all). */
-.cv-notebook-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 1.6%; padding: 0 3% 1.5dvh; }
+.cv-notebook-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 1.6%; padding: 0 0 1dvh; }
 /* Portrait: 3 columns (this task's own "2-3 columns" brief) — 10 items no
    longer fit two full rows at a readable card size, so extra rows scroll
    inside the grid's own region, never moving the header/tools strip. */
@@ -342,10 +327,27 @@ export default function DetectiveNotebook({ records, onClose, highlightId, writi
     playSfx('notebook')
   }, [])
 
+  // What the Pulpito has been given, along the top of the page.
+  const tools = (
+    <div className="cv-notebook-tools" role="group" aria-label="Herramientas">
+      {BACKPACK_ITEMS.map((item) => (
+        <div
+          key={item.id}
+          className={
+            earnedIds.has(item.id) ? 'cv-notebook-card' : 'cv-notebook-card cv-notebook-tool-pending'
+          }
+        >
+          <ArtImg art={item.art} className="cv-notebook-card-art" />
+        </div>
+      ))}
+    </div>
+  )
+
   return (
     <div className="cv-notebook" role="dialog" aria-label="Libreta del detective">
       <style>{NOTEBOOK_CSS}</style>
-      <div className="cv-notebook-page" aria-hidden="true" />
+      <NotebookPaper />
+      <NotebookFrame />
       <div className="cv-notebook-header">
         {/* The way out, in the same corner as on every other screen. */}
         <button
@@ -360,10 +362,7 @@ export default function DetectiveNotebook({ records, onClose, highlightId, writi
         >
           <CloseIcon />
         </button>
-        <div className="cv-notebook-title">
-          <ArtImg art={CARRIER_LENS_ART} />
-          <NotebookPadIcon />
-        </div>
+        {page === 'animals' && tools}
         <div className="cv-notebook-header-right">
           {written.length > 0 && (
             <button
@@ -396,18 +395,6 @@ export default function DetectiveNotebook({ records, onClose, highlightId, writi
           <LetterStrip letters={letters} fresh={freshLetters} />
         </div>
       )}
-      <div className="cv-notebook-tools" role="group" aria-label="Herramientas">
-        {BACKPACK_ITEMS.map((item) => (
-          <div
-            key={item.id}
-            className={
-              earnedIds.has(item.id) ? 'cv-notebook-card' : 'cv-notebook-card cv-notebook-tool-pending'
-            }
-          >
-            <ArtImg art={item.art} className="cv-notebook-card-art" />
-          </div>
-        ))}
-      </div>
       <div className="cv-notebook-grid">
         {animals.map((entry) => (
           <AlbumCard key={entry.id} entry={entry} highlighted={entry.id === highlightId} writing={writingOf(entry.id)} line={lineOf(entry.id)} />
