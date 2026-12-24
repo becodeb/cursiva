@@ -14,7 +14,7 @@ import type { LetterCheckpoint, LetterConfig, Point } from '../letters/types'
 /** One-line rescue guidance; `wrong` marks a direction fault. Free mode reuses it. */
 export function RescueHint({ wrong, y = 140 }: { wrong: boolean; y?: number }) {
   return (
-    <text x={500} y={y} textAnchor="middle" fontSize={26} fill="#3b82f6">
+    <text x={500} y={y} textAnchor="middle" fontSize={26} fill="#2f7d95">
       {wrong ? 'Seguí el orden del trazo' : 'Repasá sobre la guía'}
     </text>
   )
@@ -132,13 +132,13 @@ export default function GuidedTrace({
       showCheckpoints={showCheckpoints}
     >
       {phase === 'demo' && (
-        <text x={500} y={90} textAnchor="middle" fontSize={26} fill="#334155">
+        <text x={500} y={90} textAnchor="middle" fontSize={26} fill="#22303a">
           Observá el trazo
         </text>
       )}
       {phase === 'ready' && hint && <RescueHint wrong={hint === 'wrong'} />}
       {phase === 'ready' && !hint && !drawing && (
-        <text x={500} y={90} textAnchor="middle" fontSize={26} fill="#334155">
+        <text x={500} y={90} textAnchor="middle" fontSize={26} fill="#22303a">
           Seguí la guía
         </text>
       )}

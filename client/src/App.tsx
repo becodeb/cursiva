@@ -11,6 +11,7 @@
  * adding a third piece of UI copy there would be an unrelated screen's
  * concern riding along.
  */
+import { PAPER_EDGE } from './puppet/rig'
 import { useEffect, useState, type CSSProperties } from 'react'
 import GameScreen, { initialView, resolveEnterAction, type GameView } from './screen/GameScreen'
 import PrologueOpening, { prologueRoute } from './screen/PrologueOpening'
@@ -293,7 +294,7 @@ export function GameApp() {
 const LINK = {
   background: 'none',
   border: 'none',
-  color: '#94a3b8',
+  color: '#5f5a4c',
   fontSize: 14,
   textDecoration: 'underline',
   cursor: 'pointer',
@@ -314,10 +315,10 @@ const DEV_RESET_BUTTON: CSSProperties = {
   padding: '6px 10px',
   fontSize: 12,
   fontWeight: 600,
-  borderRadius: 8,
-  border: '1px solid #94a3b8',
-  background: 'rgba(255,255,255,0.85)',
-  color: '#334155',
+  borderRadius: 10,
+  border: `2px solid ${PAPER_EDGE}`,
+  background: '#fff4d8',
+  color: '#5f5a4c',
   cursor: 'pointer',
 }
 

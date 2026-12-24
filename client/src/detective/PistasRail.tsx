@@ -31,6 +31,7 @@
 // `<radialGradient>`, `<filter>`, `<mask>` or `<clipPath>`. An `<image>`
 // needs none of them, which is precisely why it is the mechanism that
 // survives the ban.
+import { PaperSocket } from './PaperSocket'
 import { ArtImg, ArtInSvg } from '../puppet/ArtFigure'
 import { CLUE_ART, LAMP_ART, type ClueKind } from './assets'
 import { CLUE_DRAINED } from './palette'
@@ -160,17 +161,7 @@ function Slot({ slot }: { slot: PistasSlot | undefined }) {
         aria-label={accessibleName}
         focusable="false"
       >
-        <rect
-          x={1}
-          y={1}
-          width={22}
-          height={22}
-          rx={5}
-          fill={filed ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.48)'}
-          stroke={color}
-          strokeWidth={filed ? 2.6 : 1.5}
-          opacity={slot ? 1 : 0.55}
-        />
+        <PaperSocket filled={filed} edge={color} />
         {art && (
           <ArtInSvg art={art} box={{ x: 12 - markWidth / 2, y: 12 - markHeight / 2, width: markWidth, height: markHeight }} />
         )}

@@ -40,11 +40,11 @@ function demo(over: Partial<DrawDemo> = {}): DrawDemo {
 }
 
 function demoPathCount(html: string): number {
-  return (html.match(/stroke="#0284c7"/g) ?? []).length
+  return (html.match(/stroke="#2f7d95"/g) ?? []).length
 }
 
 describe('TraceCanvas demo prop (multi-step demo rendering)', () => {
-  it('an array renders one stroke-#0284c7 path per entry, each with its own d', () => {
+  it('an array renders one stroke-#2f7d95 path per entry, each with its own d', () => {
     const html = renderToString(
       <TraceCanvas demo={[demo(), demo({ d: 'M 9 9 L 8 8', delay: 2, duration: 0.5 })]} />,
     )
@@ -466,7 +466,7 @@ describe('TraceCanvas surface prop (docs/01 principle 1: no meaningless pauta)',
       />,
     )
     expect(html).toContain('M 100 300 L 900 300')
-    expect(html).toContain('#22c55e') // start marker
+    expect(html).toContain('#3f9e5f') // start marker
     expect(html).not.toContain('<line')
   })
 
@@ -482,14 +482,14 @@ describe('TraceCanvas maze walls (docs/01 fase 1: senderos y laberintos)', () =>
 
   it('a non-maze corridor stays a soft grey channel on open paper', () => {
     const html = renderToString(<TraceCanvas corridor={corridor} />)
-    expect(html).toContain('#cbd5e1')
+    expect(html).toContain('#e3d7bb')
     expect(html).not.toContain('<mask')
-    expect(html).not.toContain('#e2e8f0')
+    expect(html).not.toContain('#e9dfc8')
   })
 
   it('maze fills the sheet with wall and paints the channel back in PAPER', () => {
     const html = renderToString(<TraceCanvas corridor={corridor} maze />)
-    expect(html).toContain('#e2e8f0') // the wall fill
+    expect(html).toContain('#e9dfc8') // the wall fill
     expect(html).toContain('stroke="#fdfcf7"') // the channel IS exposed sheet
     expect(html).toContain('M 100 300 L 900 300')
   })
@@ -537,7 +537,7 @@ describe('TraceCanvas maze walls (docs/01 fase 1: senderos y laberintos)', () =>
   })
 
   it('maze without a corridor renders no wall — there would be nothing to cut', () => {
-    expect(renderToString(<TraceCanvas maze />)).not.toContain('#e2e8f0')
+    expect(renderToString(<TraceCanvas maze />)).not.toContain('#e9dfc8')
   })
 
   it('the wall covers the CROPPED band, not the whole sheet', () => {
@@ -550,7 +550,7 @@ describe('TraceCanvas maze walls (docs/01 fase 1: senderos y laberintos)', () =>
 
   it('the wall is painted BEFORE the channel, or the channel would be buried', () => {
     const html = renderToString(<TraceCanvas corridor={corridor} maze />)
-    expect(html.indexOf('#e2e8f0')).toBeLessThan(html.indexOf('stroke="#fdfcf7"'))
+    expect(html.indexOf('#e9dfc8')).toBeLessThan(html.indexOf('stroke="#fdfcf7"'))
   })
 })
 
@@ -562,14 +562,14 @@ describe('TraceCanvas tapered corridor (LevelConfig.taper)', () => {
   it('without a taper the corridor is ONE stroked path at the nominal width', () => {
     const html = renderToString(<TraceCanvas corridor={{ paths, width: 110 }} />)
     expect(html).toContain('stroke-width="110"')
-    expect((html.match(/stroke="#cbd5e1"/g) ?? []).length).toBe(1)
+    expect((html.match(/stroke="#e3d7bb"/g) ?? []).length).toBe(1)
   })
 
   it('with a taper the corridor becomes many pieces of DIFFERENT widths', () => {
     const html = renderToString(
       <TraceCanvas corridor={{ paths, width: 110, taper: { from: 1, to: 0.5 } }} />,
     )
-    const pieces = (html.match(/stroke="#cbd5e1"/g) ?? []).length
+    const pieces = (html.match(/stroke="#e3d7bb"/g) ?? []).length
     expect(pieces).toBeGreaterThan(10)
     const widths = [...html.matchAll(/stroke-width="([\d.]+)"/g)].map((m) => Number(m[1]))
     expect(Math.max(...widths)).toBeGreaterThan(Math.min(...widths))
@@ -606,7 +606,7 @@ describe('TraceCanvas goal marker (docs/03 §7: where the route ends)', () => {
   const marker = { x: 400, y: 300 }
 
   it('renders nothing without the prop', () => {
-    expect(renderToString(<TraceCanvas />)).not.toContain('#b45309')
+    expect(renderToString(<TraceCanvas />)).not.toContain('#b85c3a')
   })
 
   it('is a different SHAPE from the start dot, not just a different colour', () => {
@@ -615,13 +615,13 @@ describe('TraceCanvas goal marker (docs/03 §7: where the route ends)', () => {
     const html = renderToString(<TraceCanvas endMarker={marker} startMarker={{ x: 90, y: 300 }} />)
     expect(html).toContain('<circle') // the start dot is a disc
     expect(html).toContain('<polygon') // the goal is a diamond
-    expect(html).toContain('#b45309')
-    expect(html).toContain('#22c55e')
+    expect(html).toContain('#b85c3a')
+    expect(html).toContain('#3f9e5f')
   })
 
   it('is HOLLOW, so an overlap nests instead of hiding the start dot', () => {
     const html = renderToString(<TraceCanvas endMarker={marker} />)
-    const goal = html.slice(html.indexOf('#b45309') - 200, html.indexOf('#b45309') + 200)
+    const goal = html.slice(html.indexOf('#b85c3a') - 200, html.indexOf('#b85c3a') + 200)
     expect(goal).toContain('fill="none"')
   })
 
@@ -631,7 +631,7 @@ describe('TraceCanvas goal marker (docs/03 §7: where the route ends)', () => {
 
   it('draws BEFORE the start marker, so green always wins the centre', () => {
     const html = renderToString(<TraceCanvas endMarker={marker} startMarker={{ x: 400, y: 300 }} />)
-    expect(html.indexOf('#b45309')).toBeLessThan(html.indexOf('#22c55e'))
+    expect(html.indexOf('#b85c3a')).toBeLessThan(html.indexOf('#3f9e5f'))
   })
 
   it('is wide enough to nest around the r=22 start dot', () => {
@@ -685,8 +685,8 @@ describe('TraceCanvas hazards (docs/08: obstáculos con tiempo)', () => {
     )
     // Three different colours for three different meanings.
     expect(html).toContain('#7e6a9e') // hazard
-    expect(html).toContain('#22c55e') // start
-    expect(html).toContain('#b45309') // goal
+    expect(html).toContain('#3f9e5f') // start
+    expect(html).toContain('#b85c3a') // goal
   })
 
   it('is placed at t=0 in the markup, so the first paint already shows it on the route', () => {
@@ -936,7 +936,7 @@ describe('TraceCanvas carrierArt override (design.md "carrierArt override stays"
 })
 
 describe('TraceCanvas inkOnly (detective-mode: the world is ink, colour means earned)', () => {
-  const shipped = { goal: '#b45309', hazard: '#7e6a9e', start: '#22c55e' }
+  const shipped = { goal: '#b85c3a', hazard: '#7e6a9e', start: '#3f9e5f' }
 
   it('renders none of the shipped marker colours when inkOnly is set', () => {
     const html = renderToString(
@@ -977,7 +977,7 @@ describe('TraceCanvas ground — the maze as a PLACE (docs/09 section 7)', () =>
 
   it('WITHOUT the prop the maze is exactly the grey sheet it always was', () => {
     const html = renderToString(<TraceCanvas corridor={corridor} maze />)
-    expect(html).toContain('#e2e8f0')
+    expect(html).toContain('#e9dfc8')
     expect(html).toContain('stroke="#fdfcf7"')
     expect(html).not.toContain('#c9d7bd')
     expect(html).not.toContain('/art/ground-')
@@ -987,7 +987,7 @@ describe('TraceCanvas ground — the maze as a PLACE (docs/09 section 7)', () =>
     const html = renderToString(<TraceCanvas corridor={corridor} maze ground={ground} />)
     expect(html).toContain('fill="#c9d7bd"') // the field
     expect(html).toContain('stroke="#d9c3ae"') // the walked path
-    expect(html).not.toContain('#e2e8f0') // …and the grey wall is gone
+    expect(html).not.toContain('#e9dfc8') // …and the grey wall is gone
   })
 
   it('keeps the stroking MECHANISM, so a taper still narrows', () => {
@@ -1087,7 +1087,7 @@ describe('TraceCanvas backdrop (duck-undulations-and-sector-backdrop design.md �
 
   it('drops the full-sheet wall rect — the backdrop IS the wall', () => {
     const html = renderToString(<TraceCanvas corridor={corridor} maze backdrop={backdrop} />)
-    expect(html).not.toContain('#e2e8f0') // MAZE_WALL
+    expect(html).not.toContain('#e9dfc8') // MAZE_WALL
     expect(html).not.toContain('#c9d7bd') // GROUND_FIELD
   })
 
@@ -1124,7 +1124,7 @@ describe('TraceCanvas backdrop (duck-undulations-and-sector-backdrop design.md �
 
   it('leaves a plain maze byte-identical to before this prop existed', () => {
     const withoutBackdrop = renderToString(<TraceCanvas corridor={corridor} maze />)
-    expect(withoutBackdrop).toContain('#e2e8f0')
+    expect(withoutBackdrop).toContain('#e9dfc8')
     expect(withoutBackdrop).toContain('stroke="#fdfcf7"')
   })
 
@@ -1320,8 +1320,8 @@ describe('TraceCanvas vertexArt (design.md §3.3: static art standing at the rou
 describe('luma law falsifiability rows (design.md §2.1 — must go RED)', () => {
   const MIN_CONTRAST = 55 // docs/09:158
   const MUD_INK = '#8a6a4a' // screen/LevelPlay.tsx, module-private
-  const GOAL_COLOR = '#b45309' // canvas/TraceCanvas.tsx, module-private
-  const START_GREEN = '#22c55e' // start dot / direction arrow
+  const GOAL_COLOR = '#b85c3a' // canvas/TraceCanvas.tsx, module-private
+  const START_GREEN = '#3f9e5f' // start dot / direction arrow
 
   it('MUD_INK fails the luma law against CHANNEL_STONE (gap 12)', () => {
     expect(Math.abs(luma(MUD_INK) - luma(CHANNEL_STONE))).toBeLessThan(MIN_CONTRAST)
@@ -1352,13 +1352,13 @@ describe('TraceCanvas startArt / endArt (registry art standing at the ends of th
     expect(html).toContain(`href="${OCTOPUS.href}"`)
     // With a character standing on the spot, a dot underneath it is a second
     // thing saying the same thing.
-    expect(html).not.toContain('#22c55e')
+    expect(html).not.toContain('#3f9e5f')
   })
 
   it('REPLACES the two goal diamonds rather than joining them', () => {
     const html = renderToString(<TraceCanvas endMarker={end} endArt={LAMP_OFF} />)
     expect(html).toContain(`href="${LAMP_OFF.href}"`)
-    expect(html).not.toContain('#b45309')
+    expect(html).not.toContain('#b85c3a')
     expect(html).not.toContain('<polygon')
   })
 
@@ -1441,8 +1441,8 @@ describe('TraceCanvas startArt / endArt (registry art standing at the ends of th
 
   it('keeps the shipped dot and diamonds for every caller that passes no art', () => {
     const html = renderToString(<TraceCanvas startMarker={start} endMarker={end} />)
-    expect(html).toContain('#22c55e')
-    expect(html).toContain('#b45309')
+    expect(html).toContain('#3f9e5f')
+    expect(html).toContain('#b85c3a')
     expect(html).toContain('<polygon')
   })
 
@@ -1737,7 +1737,7 @@ describe('TraceCanvas reveal layer (reveal-grid spec: "Reveal Layer Renders as P
     }
 
     const plainMaze = renderToString(<TraceCanvas corridor={corridor} maze />)
-    expect(plainMaze).toContain('#e2e8f0')
+    expect(plainMaze).toContain('#e9dfc8')
     expect(plainMaze).not.toContain(reveal.fill)
 
     const groundMaze = renderToString(<TraceCanvas corridor={corridor} maze ground={ground} />)
@@ -2310,12 +2310,12 @@ describe('TraceCanvas startDotBesideArt', () => {
   const art = { href: '/art/x.png', w: 100, h: 100, size: 100 }
 
   it('a figure standing on the start replaces the dot', () => {
-    expect(renderToString(<TraceCanvas startMarker={{ x: 200, y: 400 }} startArt={art} />)).not.toContain('fill="#22c55e"')
+    expect(renderToString(<TraceCanvas startMarker={{ x: 200, y: 400 }} startArt={art} />)).not.toContain('fill="#3f9e5f"')
   })
 
   it('a figure beside the start leaves the dot, green even in the ink-only world', () => {
     const html = renderToString(<TraceCanvas startMarker={{ x: 200, y: 400 }} startArt={art} startDotBesideArt inkOnly />)
-    expect(html).toContain('fill="#22c55e"')
+    expect(html).toContain('fill="#3f9e5f"')
   })
 })
 

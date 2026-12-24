@@ -103,12 +103,11 @@ export function effectiveQuiet(b: AdventureBackdrop): string {
   return b.dim ? dimmedHex(b.quiet, b.dim) : b.quiet
 }
 
-/** Mountain stone. Not a taste call — design.md §2.1's window is `[95,
- *  133]` and this sits at its low end so §2.2's sampling cannot close it.
- *  Luma 100, chroma 9 (≈4% saturation, hue 213°): dark enough to clear both
- *  mountain backdrops and the child's own `INK_COLOR`/`ART_OUTLINE` by the
- *  `docs/09:158` law, muted enough to sit inside the guide's palette. */
-export const CHANNEL_STONE = '#606569'
+/** The mountains' dirt road: trodden earth, never the asphalt grey it used to be, which
+ *  was the one cold flat strip in a paper meadow. design.md §2.1's luma window is `[95,
+ *  133]` and this sits at its low end (luma 100): dark enough to clear both mountain
+ *  backdrops and the chalk line drawn on it by the `docs/09:158` law. */
+export const CHANNEL_STONE = '#7a6049'
 
 /** Algae-grey on the inside of the aquarium pane (design.md §2.2). Luma 109
  *  — 14 above the ink-legibility floor (95) and, against the measured

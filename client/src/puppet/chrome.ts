@@ -18,7 +18,7 @@ import {
   ZOO_STAR_ART,
 } from '../detective/assets'
 import { ell, tubePath, type Vec } from './geometry'
-import { cutScene, poly, type CutScene, type SceneLayer, type ScenePiece } from './scene/engine'
+import { cutScene, lump, poly, type CutScene, type SceneLayer, type ScenePiece } from './scene/engine'
 
 const SHEET = 200
 
@@ -228,8 +228,146 @@ export function pulpitoHead(body: string, pink: string): CutScene {
   return cut
 }
 
+const LEAF_GREEN = '#3e9a7f'
+const LEAF_GREEN_LIGHT = '#66b79c'
+const LEAF_GREEN_DARK = '#2d7a63'
+const STEEL = '#8d9aa5'
+const STEEL_LIGHT = '#cfd6da'
+/** A soft clay for "take this away": it says so without the red of a mistake. */
+export const PAPER_CLAY = '#c8674a'
+
+/** A new child: two strips of green paper crossed, the short one on top. */
+const PLUS = sheet(
+  [
+    { pieces: [{ d: softPoly([[76, 14], [124, 12], [126, 188], [74, 186]], 12), c: LEAF_GREEN }] },
+    { pieces: [{ d: softPoly([[14, 76], [186, 74], [188, 126], [12, 124]], 12), c: LEAF_GREEN }] },
+    { pieces: [{ d: softPoly([[26, 82], [174, 80], [174, 92], [26, 94]], 5), c: LEAF_GREEN_LIGHT }], flat: true },
+  ],
+  101,
+)
+
+/** A wooden key: a ring, its bar and two teeth. */
+const KEY = sheet(
+  [
+    {
+      pieces: [
+        { d: softPoly([[92, 86], [190, 82], [192, 112], [92, 114]], 7), c: WOOD },
+        { d: softPoly([[132, 104], [152, 104], [152, 148], [132, 148]], 5), c: WOOD },
+        { d: softPoly([[166, 104], [186, 104], [186, 138], [166, 138]], 5), c: WOOD },
+        { d: `${ell(58, 100, 50, 50)}${ell(58, 100, 21, 21)}`, c: WOOD },
+      ],
+    },
+    { pieces: [{ d: arcBand(58, 100, 37, 9, 190, 300), c: WOOD_LIGHT }, { d: poly([104, 90], [180, 88], [180, 95], [104, 97]), c: WOOD_LIGHT }], flat: true },
+    { pieces: [{ d: ell(58, 100, 21, 21), c: '#8a6236' }], flat: true },
+    { pieces: [{ d: ell(59, 102, 17, 17), c: BUTTON_PAPER }], flat: true },
+  ],
+  103,
+)
+
+/** "Take the last one off": a paper luggage tag with a cross of two strips. */
+const ERASE = sheet(
+  [
+    { pieces: [{ d: softPoly([[10, 100], [66, 34], [190, 30], [192, 168], [68, 170]], 13), c: CREAM }] },
+    { pieces: [{ d: poly([72, 158], [182, 156], [182, 164], [76, 166]), c: CREAM_SHADE }], flat: true },
+    { pieces: [{ d: bar([98, 70], [160, 130], 20), c: WOOD_DARK }] },
+    { pieces: [{ d: bar([160, 70], [98, 130], 20), c: WOOD }] },
+  ],
+  105,
+)
+
+const LOCK = sheet(
+  [
+    { pieces: [{ d: `${arcBand(100, 88, 44, 22, 180, 360)}${poly([45, 86], [67, 86], [67, 112], [45, 112])}${poly([133, 86], [155, 86], [155, 112], [133, 112])}`, c: STEEL }] },
+    { pieces: [{ d: softPoly([[28, 100], [172, 98], [174, 188], [26, 190]], 14), c: WOOD }] },
+    { pieces: [{ d: poly([42, 110], [158, 109], [158, 119], [42, 120]), c: WOOD_LIGHT }, { d: ell(100, 142, 14, 14), c: WOOD_DARK }, { d: poly([94, 146], [106, 146], [110, 174], [90, 174]), c: WOOD_DARK }], flat: true },
+  ],
+  107,
+)
+
+/** A paper cloud with a strip taped across: the server cannot be reached. Not red. */
+const NO_SIGNAL = sheet(
+  [
+    { pieces: [{ d: 'M44 158C2 158 6 98 48 100C50 44 126 30 140 82C196 72 206 158 152 158Z', c: '#f4fafc' }] },
+    { pieces: [{ d: 'M44 158C20 158 14 140 20 126C40 146 150 146 184 122C186 142 172 158 152 158Z', c: STEEL_LIGHT }], flat: true },
+    { pieces: [{ d: bar([34, 30], [172, 186], 20), c: WOOD_DARK }] },
+  ],
+  109,
+)
+
+/** The Pulpito wonders: a question mark cut out and glued on a scrap. */
+const QUESTION = sheet(
+  [
+    { pieces: [{ d: softPoly([[30, 14], [172, 22], [166, 184], [38, 176]], 22), c: BUBBLE_PAPER }] },
+    { pieces: [{ d: arcBand(100, 78, 30, 20, 180, 400), c: LEAF_GREEN_DARK }, { d: bar([117, 96], [100, 128], 20), c: LEAF_GREEN_DARK }, { d: ell(100, 152, 12, 12), c: LEAF_GREEN_DARK }], flat: true },
+  ],
+  111,
+)
+
+/** Well done: a round green sheet and a tick cut from the page. */
+const CHECK = sheet(
+  [
+    { pieces: [{ d: ell(100, 100, 92, 92), c: LEAF_GREEN }] },
+    { pieces: [{ d: ell(100, 100, 77, 77), c: '#4aa98c' }], flat: true },
+    { pieces: [{ d: softPoly([[44, 104], [64, 82], [88, 108], [138, 50], [160, 70], [90, 150]], 7), c: BUBBLE_PAPER }] },
+  ],
+  113,
+)
+
+/** The detective's pad: a green cover, a page and its rings. */
+const PAD = sheet(
+  [
+    { pieces: [{ d: softPoly([[34, 12], [172, 10], [174, 188], [32, 190]], 12), c: LEAF_GREEN }] },
+    { pieces: [{ d: softPoly([[58, 28], [160, 26], [161, 172], [57, 174]], 5), c: BUBBLE_PAPER }], flat: true },
+    { pieces: [{ d: bar([74, 62], [146, 61], 9), c: WOOD }, { d: bar([74, 96], [146, 95], 9), c: WOOD }, { d: bar([74, 130], [120, 130], 9), c: WOOD }], flat: true },
+    { pieces: [44, 82, 120, 158].map((y): ScenePiece => ({ d: softPoly([[18, y - 7], [50, y - 7], [50, y + 7], [18, y + 7]], 6), c: STEEL_LIGHT })) },
+  ],
+  115,
+)
+
+/** A paper hand pointing down, in the caretaker's green cuff. Its fingertip is the
+ *  bottom of the index (`detective/icons.tsx`'s `POINTING_HAND_TIP`). */
+export const HAND = cutScene(
+  {
+    w: 128,
+    h: 168,
+    base: 'none',
+    grain: 0.12,
+    layers: [
+      { pieces: [{ d: softPoly([[16, 24], [112, 22], [114, 84], [102, 100], [22, 100]], 16), c: '#f8d3a8' }] },
+      { pieces: [{ d: softPoly([[84, 60], [112, 60], [112, 104], [88, 104]], 12), c: '#f8d3a8' }] },
+      { pieces: [{ d: softPoly([[64, 66], [92, 66], [92, 112], [66, 112]], 12), c: '#f8d3a8' }] },
+      { pieces: [{ d: softPoly([[44, 68], [70, 68], [70, 110], [46, 110]], 12), c: '#f8d3a8' }] },
+      { pieces: [{ d: softPoly([[16, 62], [48, 62], [46, 162], [18, 162]], 14), c: '#fbdfbd' }] },
+      { pieces: [{ d: softPoly([[24, 4], [106, 2], [106, 32], [24, 34]], 7), c: LEAF_GREEN }] },
+    ],
+  },
+  117,
+)
+
+/** A dab of coloured paper, for choosing a colour. Cut once per colour. */
+const dabs = new Map<string, CutScene>()
+export function colourDab(fill: string, edge: string): CutScene {
+  let cut = dabs.get(fill)
+  if (!cut) {
+    cut = sheet([{ pieces: [{ d: lump(100, 100, 88, 86), c: edge }] }, { pieces: [{ d: lump(99, 97, 76, 74), c: fill }], flat: true }], 119)
+    dabs.set(fill, cut)
+  }
+  return cut
+}
+
 /** Named cuts with no registry picture of their own. */
-export const PAPER_ICONS = { pencil: PENCIL, paw: PAW } as const
+export const PAPER_ICONS = {
+  pencil: PENCIL,
+  paw: PAW,
+  plus: PLUS,
+  key: KEY,
+  erase: ERASE,
+  lock: LOCK,
+  noSignal: NO_SIGNAL,
+  question: QUESTION,
+  check: CHECK,
+  pad: PAD,
+} as const
 
 /** The bubble's own outline, drawn on the measured curve of the picture it replaces: its
  *  oval holds the measured text area and its tail ends on the measured tip. */

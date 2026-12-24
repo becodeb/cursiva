@@ -3,6 +3,7 @@
 // every attempt, and routes to the next level on approval. All navigation goes
 // through the pure `nextView` reducer so the flow is node-testable without a DOM
 // (same pattern as MainScreen's `nextWord`/`flowWord`).
+import { PAPER_EDGE } from '../puppet/rig'
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { logEvent, noteScreen } from '../telemetry'
 import { flushSync } from 'react-dom'
@@ -1021,10 +1022,10 @@ const DEV_SKIP_BUTTON: CSSProperties = {
   padding: '6px 10px',
   fontSize: 12,
   fontWeight: 600,
-  borderRadius: 8,
-  border: '1px solid #94a3b8',
-  background: 'rgba(255,255,255,0.85)',
-  color: '#334155',
+  borderRadius: 10,
+  border: `2px solid ${PAPER_EDGE}`,
+  background: '#fff4d8',
+  color: '#5f5a4c',
   cursor: 'pointer',
 }
 

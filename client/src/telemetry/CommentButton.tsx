@@ -3,6 +3,8 @@
 // A comment is one more event in the activity log (kind `comment`), sent with where she was
 // and the last few attempts on that level, so it can be read next to what the child did.
 import { useState, type CSSProperties, type PointerEvent, type SyntheticEvent } from 'react'
+import { SHEET_PAPER } from '../canvas/TraceCanvas'
+import { PAPER_CARD_SHADOW, PAPER_EDGE } from '../puppet/rig'
 import { isTeacher } from '../canvas/teacherMode'
 import { getLogContext, recentAttempts, type LogContext } from './context'
 import type { AttemptSummary } from './events'
@@ -66,6 +68,7 @@ export default function CommentButton({ teacher }: CommentButtonProps) {
           type="button"
           data-comment-button=""
           data-paper-card=""
+          className="cv-paper-btn"
           style={BUTTON}
           onClick={() => setOpen(true)}
           aria-label="Dejar un comentario"
@@ -107,10 +110,10 @@ export default function CommentButton({ teacher }: CommentButtonProps) {
               autoFocus
             />
             <div style={ROW}>
-              <button type="button" data-paper-card="" style={SECONDARY} onClick={() => setOpen(false)}>
+              <button type="button" data-paper-card="" className="cv-paper-btn" onClick={() => setOpen(false)}>
                 Cancelar
               </button>
-              <button type="button" data-paper-card="" style={PRIMARY} onClick={send} disabled={!text.trim()}>
+              <button type="button" data-paper-card="" className="cv-paper-btn cv-paper-btn--go" onClick={send} disabled={!text.trim()}>
                 Enviar
               </button>
             </div>
@@ -121,27 +124,26 @@ export default function CommentButton({ teacher }: CommentButtonProps) {
   )
 }
 
-const PAPER = '#fdfcf7'
-const INK = '#1a1a1a'
-const FACE: CSSProperties = {
-  border: `2px solid ${INK}`,
-  borderRadius: 12,
-  background: PAPER,
-  color: '#1e293b',
-  font: '600 15px system-ui, sans-serif',
-  boxShadow: '3px 5px 0 rgba(26,26,26,0.35)',
-  cursor: 'pointer',
+// Adults only, so it may use words: the same sheet, edge and buttons as the grown-ups' area.
+const INK = '#22303a'
+const BUTTON: CSSProperties = { position: 'fixed', right: 8, bottom: 52, zIndex: 9998 }
+const CARD: CSSProperties = {
+  border: `3px solid ${PAPER_EDGE}`,
+  borderRadius: 22,
+  background: SHEET_PAPER,
+  boxShadow: PAPER_CARD_SHADOW,
+  color: INK,
+  fontWeight: 800,
 }
-const BUTTON: CSSProperties = { ...FACE, position: 'fixed', right: 8, bottom: 52, zIndex: 9998, padding: '10px 14px', minHeight: 44 }
 const THANKS: CSSProperties = {
-  ...FACE,
+  ...CARD,
   position: 'fixed',
   left: '50%',
   bottom: 24,
   transform: 'translateX(-50%)',
   zIndex: 10001,
-  padding: '10px 16px',
-  cursor: 'default',
+  padding: '12px 20px',
+  fontSize: 17,
 }
 const OVERLAY: CSSProperties = {
   position: 'fixed',
@@ -150,34 +152,33 @@ const OVERLAY: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  background: 'rgba(30,41,59,0.45)',
+  background: 'rgba(20,30,28,0.55)',
   touchAction: 'none',
 }
 const SHEET: CSSProperties = {
-  ...FACE,
-  cursor: 'default',
+  ...CARD,
   width: 'min(560px, 92vw)',
+  boxSizing: 'border-box',
   maxHeight: '90dvh',
-  padding: 16,
+  padding: 20,
   display: 'flex',
   flexDirection: 'column',
-  gap: 12,
+  gap: 14,
   touchAction: 'auto',
 }
-const LABEL: CSSProperties = { fontSize: 18, fontWeight: 700 }
+const LABEL: CSSProperties = { fontSize: 22, fontWeight: 800 }
 const TEXTAREA: CSSProperties = {
   width: '100%',
   boxSizing: 'border-box',
   minHeight: 140,
-  padding: 10,
-  fontSize: 17,
-  fontFamily: 'system-ui, sans-serif',
-  border: `2px solid ${INK}`,
-  borderRadius: 8,
+  padding: 12,
+  fontSize: 18,
+  fontWeight: 600,
+  border: `3px solid ${PAPER_EDGE}`,
+  borderRadius: 16,
   background: '#ffffff',
-  color: '#1e293b',
+  color: INK,
   resize: 'vertical',
+  outlineColor: '#3e9a7f',
 }
 const ROW: CSSProperties = { display: 'flex', gap: 12, justifyContent: 'flex-end' }
-const SECONDARY: CSSProperties = { ...FACE, padding: '10px 16px', minHeight: 44 }
-const PRIMARY: CSSProperties = { ...FACE, padding: '10px 20px', minHeight: 44, background: '#f2d377' }

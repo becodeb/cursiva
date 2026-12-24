@@ -181,7 +181,7 @@ html, body, #root { margin: 0; height: 100%; }
 .cv-zoo-portrait-guidance { display: none; }
 @media (max-width: 559px) and (orientation: portrait) {
   .cv-zoo-stage { display: none; }
-  .cv-zoo-portrait-guidance { height: 100%; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px; border: 2px dashed #94a3b8; border-radius: 20px; background: rgba(255,255,255,0.72); color: #1e293b; line-height: 1.3; text-align: center; font-weight: 700; }
+  .cv-zoo-portrait-guidance { height: 100%; width: 100%; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px; border: 3px solid #decca6; border-radius: 20px; box-shadow: ${PAPER_CARD_SHADOW}; background: #fdfcf7; color: #22303a; line-height: 1.3; text-align: center; font-weight: 700; }
   .cv-zoo-portrait-guidance::before { content: "Girá el dispositivo"; display: block; font-size: 30px; margin-bottom: 8px; }
   .cv-zoo-portrait-guidance::after { content: "Para recorrer el zoológico cómodo, usá el juego en horizontal."; display: block; color: #475569; font-size: 18px; font-weight: 600; }
 }
@@ -410,7 +410,7 @@ ${BUBBLE_POP_CSS}
    (docs/09 section 8), the same way PistasRail's words do. The size is cqw
    so the phrase tracks the bubble, which tracks the stage - a px value would
    be right at exactly one viewport and wrong at every other. */
-.cv-zoo-bubble .cv-caption { font-size: 6.4cqw; line-height: 1.16; font-weight: 700; color: #1e293b; text-align: left; }
+.cv-zoo-bubble .cv-caption { font-size: 6.4cqw; line-height: 1.16; font-weight: 700; color: #22303a; text-align: left; }
 /* The ONE thing this screen moves by itself (docs/12 §3, §4): the
    newly-discovered sector's fog fades once, opacity only. Mirrors
    HomeScreen.tsx:88-104's HOME_CSS shape exactly, including the

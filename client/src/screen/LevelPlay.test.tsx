@@ -11,6 +11,7 @@
 // handlers `LevelPlay` builds run to completion and call through to
 // `onAttempt` correctly — not as a re-rendered "after" screenshot, which
 // this harness cannot produce.
+import { SOCKET_HOLLOW } from '../detective/PaperSocket'
 import { renderToString } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import type { TracePoint } from '../canvas/useTraceInput'
@@ -914,15 +915,15 @@ describe('LevelPlay adventure progress bar (adventure-flow-and-map-guidance T6)'
   // ON-BACKDROP contrast (a real luma gap), not just that some CSS property
   // changed — the same discipline RevealLayer.test.tsx's own T34 puddle test
   // uses for its colour claim.
-  it('gives the whole bar a paper backing that clears the 55-luma legibility bar against every socket outline colour (T34)', () => {
-    expect(LAYOUT_CSS).toMatch(/\.pistas-bar\s*\{\s*position:\s*absolute;[^}]*background:\s*#fdfcf7;/)
-    expect(LAYOUT_CSS).toMatch(/\.pistas-bar\s*\{[^}]*border:\s*3px solid #decca6;/)
-    // The pending-slot outline (CLUE_DRAINED) and the earned-star gold
+  it('puts the bar on an opaque wooden board, and every mark clears the 55-luma law against the socket it sits in (T34)', () => {
+    expect(LAYOUT_CSS).toMatch(/\.pistas-bar\s*\{\s*position:\s*absolute;[^}]*background:\s*#e9c58c;/)
+    expect(LAYOUT_CSS).toMatch(/\.pistas-bar\s*\{[^}]*border:\s*3px solid #c98a4a;/)
+    // A pending clue (CLUE_DRAINED) in its hollow, and the earned-star gold
     // (TrailProgressBar.tsx's own private STAR_COLOR, mirrored here the same
     // way CollectBar.tsx already mirrors it as EARNED_COLOR) both clear
-    // docs/09's own legibility law against the new paper backing.
-    const STAR_COLOR = '#eab308'
-    expect(Math.abs(luma(SHEET_PAPER) - luma(CLUE_DRAINED))).toBeGreaterThanOrEqual(55)
+    // docs/09's own legibility law against what is right behind them.
+    const STAR_COLOR = '#e0a92e'
+    expect(Math.abs(luma(SOCKET_HOLLOW) - luma(CLUE_DRAINED))).toBeGreaterThanOrEqual(55)
     expect(Math.abs(luma(SHEET_PAPER) - luma(STAR_COLOR))).toBeGreaterThanOrEqual(55)
   })
 
@@ -2858,7 +2859,7 @@ describe('LevelPlay stable result row and QA hooks (adventure-flow-and-map-guida
     // pre-T3 rule — still a reserved flex row with its own min-height,
     // untouched by this revision.
     expect(LAYOUT_CSS).toContain(
-      '.cv-result { flex: 0 0 auto; min-height: 96px; display: flex; flex-direction: column; justify-content: center; color: #1e293b; }',
+      '.cv-result { flex: 0 0 auto; min-height: 96px; display: flex; flex-direction: column; justify-content: center; color: #22303a; }',
     )
   })
 

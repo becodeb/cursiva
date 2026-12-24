@@ -90,18 +90,19 @@ export function GrownUpArea({ profiles, activeId, onDelete, onSwitch, onClose }:
                 </span>
               ))}
             </div>
-            <span style={{ fontSize: 13, color: '#475569' }} data-synced={profile.syncedAt ? 'yes' : 'no'}>
+            <span style={{ fontSize: 15, color: '#5f5a4c' }} data-synced={profile.syncedAt ? 'yes' : 'no'}>
               {profile.syncedAt ? 'Copia en el servidor: sí' : 'Copia en el servidor: todavía no'}
             </span>
             <div className="cv-grown-actions">
               {sure === profile.id ? (
                 <>
-                  <button type="button" className="cv-grown-btn" onClick={() => setSure(null)}>
+                  <button type="button" data-paper-card="" className="cv-paper-btn" onClick={() => setSure(null)}>
                     No
                   </button>
                   <button
                     type="button"
-                    className="cv-grown-btn cv-grown-btn--sure"
+                    data-paper-card=""
+                    className="cv-paper-btn cv-paper-btn--clay-full"
                     onClick={() => {
                       setSure(null)
                       onDelete(profile.id)
@@ -111,7 +112,7 @@ export function GrownUpArea({ profiles, activeId, onDelete, onSwitch, onClose }:
                   </button>
                 </>
               ) : (
-                <button type="button" className="cv-grown-btn cv-grown-btn--danger" onClick={() => setSure(profile.id)}>
+                <button type="button" data-paper-card="" className="cv-paper-btn cv-paper-btn--clay" onClick={() => setSure(profile.id)}>
                   Borrar
                 </button>
               )}
@@ -127,11 +128,11 @@ export function GrownUpArea({ profiles, activeId, onDelete, onSwitch, onClose }:
         ))}
         <div className="cv-grown-row" style={{ justifyContent: 'flex-end' }}>
           {onSwitch && (
-            <button type="button" className="cv-grown-btn" onClick={onSwitch}>
+            <button type="button" data-paper-card="" className="cv-paper-btn" onClick={onSwitch}>
               Cambiar de niño o niña
             </button>
           )}
-          <button type="button" className="cv-grown-btn" onClick={onClose}>
+          <button type="button" data-paper-card="" className="cv-paper-btn" onClick={onClose}>
             Cerrar
           </button>
         </div>

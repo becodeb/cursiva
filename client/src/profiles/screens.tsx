@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { playSfx } from '../audio/sfx'
 import SpeakButton from '../voice/SpeakButton'
 import { useNarration } from '../voice/useNarration'
-import { ANIMAL_SPOKEN, colourOf, PROFILE_ANIMALS, PROFILE_COLOURS, type ProfileAnimal, type ProfileColourId } from './animals'
+import { ANIMAL_SPOKEN, PROFILE_ANIMALS, PROFILE_COLOURS, type ProfileAnimal, type ProfileColourId } from './animals'
 import { KEY_LINE, keyNoticeView, noticeAfterLookup, type KeyNotice } from './keyNotice'
 import { KEY_LENGTH, type PictureKey } from './pictureKey'
 import { pickerLayout } from './pickerLayout'
@@ -12,17 +12,18 @@ import { MAX_PROFILES, type Profile } from './registry'
 import { hasSign, type ProgressSign } from './progressSign'
 import { ZOO_ANIMAL_ART } from '../detective/assets'
 import { ArtImg } from '../puppet/ArtFigure'
+import { BackIcon, ContinueIcon } from '../detective/icons'
 import { LetterInk } from '../screen/LetterStrip'
 import {
   AnimalFace,
-  BackIcon,
+  ColourDab,
   ColourSwatchStyle,
   EraseIcon,
   KeyIcon,
   NoSignalIcon,
   ShrugCue,
   PlusIcon,
-  TickIcon,
+  ProfilePlace,
 } from './ProfileUi'
 
 export const WHO_PLAYS_LINE = '¿Quién va a jugar?'
@@ -33,7 +34,7 @@ function Top({ line, onBack }: { line: string; onBack?: () => void }) {
   return (
     <div className="cv-prof-top">
       {onBack ? (
-        <button type="button" className="cv-prof-round" aria-label="Volver" onClick={onBack}>
+        <button type="button" className="cv-prof-round" data-paper-tap="" aria-label="Volver" onClick={onBack}>
           <BackIcon />
         </button>
       ) : (
@@ -88,6 +89,7 @@ export function ProfilePicker({ profiles, progress, onPick, onNew, onKey }: Pick
         key={p.id}
         type="button"
         className={hasSign(sign) ? 'cv-pick cv-pick--sign' : 'cv-pick'}
+        data-paper-card=""
         data-profile={p.id}
         style={ColourSwatchStyle(p.colour)}
         aria-label={`Jugar con ${ANIMAL_SPOKEN[p.animal]}`}
@@ -102,16 +104,17 @@ export function ProfilePicker({ profiles, progress, onPick, onNew, onKey }: Pick
     )
   })
   const actions = [
-    <button key="new" type="button" className="cv-pick cv-pick--dashed" data-action="new" aria-label="Un niño o niña nuevo" onClick={onNew}>
+    <button key="new" type="button" className="cv-pick cv-pick--dashed" data-paper-card="" data-action="new" aria-label="Un niño o niña nuevo" onClick={onNew}>
       <PlusIcon />
     </button>,
-    <button key="key" type="button" className="cv-pick cv-pick--key" data-action="key" aria-label="Tengo una llave" onClick={onKey}>
+    <button key="key" type="button" className="cv-pick cv-pick--key" data-paper-card="" data-action="key" aria-label="Tengo una llave" onClick={onKey}>
       <KeyIcon />
     </button>,
   ]
   if (layout === 'roomy') {
     return (
       <div className="cv-prof" data-screen="profile-picker" data-picker-layout="roomy">
+      <ProfilePlace />
         <Top line={WHO_PLAYS_LINE} />
         <div className="cv-prof-body">
           <div className="cv-prof-grid">
@@ -124,6 +127,7 @@ export function ProfilePicker({ profiles, progress, onPick, onNew, onKey }: Pick
   }
   return (
     <div className="cv-prof cv-prof--pick" data-screen="profile-picker" data-picker-layout="shelf">
+      <ProfilePlace />
       <Top line={WHO_PLAYS_LINE} />
       {/* Each child keeps their own place: a fixed number of columns, profiles in the order they
           were made, the shelf anchored to the top so growing it never moves a card. It holds
@@ -154,9 +158,10 @@ export function ProfileCreator({ initial, onDone, onBack }: CreatorProps) {
   useNarration(MAKE_LINE)
   return (
     <div className="cv-prof" data-screen="profile-creator">
+      <ProfilePlace />
       <Top line={MAKE_LINE} onBack={onBack} />
       <div className="cv-prof-body">
-        <div className="cv-prof-grid" style={{ ['--cv-card' as string]: 'clamp(56px, 13dvmin, 96px)' }}>
+        <div className="cv-look-animals">
           {PROFILE_ANIMALS.map((a) => (
             <button
               key={a}
@@ -182,17 +187,24 @@ export function ProfileCreator({ initial, onDone, onBack }: CreatorProps) {
               className="cv-swatch2"
               aria-pressed={c.id === colour}
               aria-label={`Color ${c.id}`}
-              style={{ background: colourOf(c.id).fill, borderColor: colourOf(c.id).edge }}
               onClick={() => {
                 playSfx('tap')
                 setColour(c.id)
               }}
-            />
+            >
+              <ColourDab id={c.id} />
+            </button>
           ))}
         </div>
-        <button type="button" className="cv-prof-go" aria-label="Listo" data-action="done" onClick={() => onDone({ animal, colour })}>
-          <TickIcon />
-        </button>
+        {/* Who they are about to be, big, beside the one gold thing to press. */}
+        <div className="cv-look">
+          <span className="cv-look-card" style={ColourSwatchStyle(colour)} aria-hidden="true">
+            <AnimalFace animal={animal} />
+          </span>
+          <button type="button" className="cv-prof-go" aria-label="Listo" data-action="done" onClick={() => onDone({ animal, colour })}>
+            <ContinueIcon />
+          </button>
+        </div>
       </div>
     </div>
   )
@@ -242,6 +254,7 @@ export function KeyEntry({ onSubmit, onBack }: KeyEntryProps) {
   const { line, cue, shake } = keyNoticeView(notice)
   return (
     <div className="cv-prof" data-screen="key-entry" data-notice={notice ?? ''}>
+      <ProfilePlace />
       <Top line={line} onBack={onBack} />
       <div className="cv-prof-body">
         <div className={shake ? 'cv-prof-slots cv-prof-slots--shake' : 'cv-prof-slots'} key={shake ? `shake-${attempt}` : 'still'}>
@@ -253,6 +266,7 @@ export function KeyEntry({ onSubmit, onBack }: KeyEntryProps) {
           <button
             type="button"
             className="cv-prof-round"
+            data-paper-tap=""
             aria-label="Borrar el último"
             disabled={busy || slots.length === 0}
             onClick={() => setSlots((s) => s.slice(0, -1))}
@@ -268,7 +282,7 @@ export function KeyEntry({ onSubmit, onBack }: KeyEntryProps) {
         {notice && <NoticeSpeaker line={line} key={`say-${attempt}`} />}
         <div className="cv-keypad">
           {PROFILE_ANIMALS.map((a, i) => (
-            <button key={a} type="button" className="cv-pick cv-pick--plain" aria-label={ANIMAL_SPOKEN[a]} disabled={busy} onClick={() => tap(i)}>
+            <button key={a} type="button" className="cv-pick cv-pick--plain" data-paper-card="" aria-label={ANIMAL_SPOKEN[a]} disabled={busy} onClick={() => tap(i)}>
               <AnimalFace animal={a} />
             </button>
           ))}

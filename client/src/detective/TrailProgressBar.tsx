@@ -32,13 +32,14 @@ import { useRef } from 'react'
 import { ArtImg, ArtInSvg } from '../puppet/ArtFigure'
 import { CLUE_ART, ZOO_ANIMAL_ART, ZOO_STAR_ART, type ZooAnimalId } from './assets'
 import { CLUE_DRAINED } from './palette'
+import { PaperSocket } from './PaperSocket'
 import { pistasCountStyle } from './pistasFit'
 import type { AdventureProgress, AdventureProgressSlot } from '../zoo/progress'
 
 /** Matches `Pillar`'s own star glyph colour (`LevelPlay.tsx`) — the same
  *  "earned" gold everywhere else in this app already draws a star with,
  *  rather than inventing a second gold. */
-const STAR_COLOR = '#eab308'
+const STAR_COLOR = '#e0a92e'
 
 /** Rendered height of a slot's socket, and of the drained/earned mark inside
  *  it — the DEFAULT for an unconstrained (rare, >820px-tall) viewport.
@@ -165,14 +166,7 @@ function Slot({ slot, justFiled }: { slot: AdventureProgressSlot; justFiled: boo
       data-current={slot.current ? 'true' : 'false'}
     >
       {justFiled && art && (
-        <img
-          className="pistas-flight"
-          src={art.href}
-          width={markWidth}
-          height={MARK_HEIGHT}
-          alt=""
-          aria-hidden="true"
-        />
+        <ArtImg art={art} className="pistas-flight" style={{ width: markWidth, height: MARK_HEIGHT }} />
       )}
       <svg
         className="pistas-slot"
@@ -183,16 +177,7 @@ function Slot({ slot, justFiled }: { slot: AdventureProgressSlot; justFiled: boo
         aria-label={accessibleSlotName}
         focusable="false"
       >
-        <rect
-          x={1}
-          y={1}
-          width={22}
-          height={22}
-          rx={5}
-          fill={slot.filed ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.48)'}
-          stroke={color}
-          strokeWidth={slot.filed ? 2.6 : 1.5}
-        />
+        <PaperSocket filled={slot.filed} edge={color} />
         {art && (
           <ArtInSvg art={art} box={{ x: 12 - markWidth / 2, y: 12 - MARK_HEIGHT / 2, width: markWidth, height: MARK_HEIGHT }} />
         )}
