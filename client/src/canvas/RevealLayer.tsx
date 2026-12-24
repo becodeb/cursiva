@@ -56,6 +56,8 @@
 // about a decorative veil composited from polygon-boolean output); plain
 // `M`/`L`/`Z` commands, still no `<mask>`/`<clipPath>`/`<filter>`/`url(#…)`,
 // this file's own ban, unchanged.
+import { NightEdge } from './NightEdge'
+import { NightStars } from './NightStars'
 import { PAPER_SHADOW_FILL } from '../puppet/rig'
 import { CoverPieces } from './CoverPieces'
 import type { ReactNode } from 'react'
@@ -93,9 +95,7 @@ function nightVeilSources(tiles: readonly TraceRevealTile[]): readonly { cx: num
   return tiles.map((t) => ({ cx: t.x + t.w / 2, cy: t.y + t.h / 2, radius: t.w / 2 }))
 }
 
-/** The sheet-wide dark path, the SAME `M`/`H`/`V`/`H`/`Z` rectangle
- *  `data-night-success-glow`'s wash already uses (below) — one shared
- *  formula rather than a second literal. */
+/** The sheet-wide dark path, an `M`/`H`/`V`/`H`/`Z` rectangle. */
 function sheetRectPath(bounds: ArtBox): string {
   return `M ${bounds.x} ${bounds.y} H ${bounds.x + bounds.width} V ${bounds.y + bounds.height} H ${bounds.x} Z`
 }
@@ -328,14 +328,14 @@ export interface RevealLayerProps {
  * task's own "~32-40 px" band, more than double the original radius-9 shape
  * the screenshot caught reading as a stray pixel. `NIGHT_HINT_GLOW_R` (18,
  * matching the star's own extent) is a plain soft circle drawn UNDER it, the
- * same warm tone as `NIGHT_SUCCESS_WASH` (this file's own "lit-object glow")
+ * warm
  * rather than the star's pale original fill — together they read as one
  * small glow with a twinkle inside it, not a flat icon.
  */
 const NIGHT_HINT_SPARKLE_PATH =
   'M 0,-18 L 5,-5 L 18,0 L 5,5 L 0,18 L -5,5 L -18,0 L -5,-5 Z'
 const NIGHT_HINT_GLOW_R = 18
-const NIGHT_HINT_WARM = '#ffe88a' // NIGHT_SUCCESS_WASH's own tone
+const NIGHT_HINT_WARM = '#ffe88a'
 
 /**
  * The frame `outer` minus `inner`, as up to four non-overlapping bands (top,
@@ -416,7 +416,6 @@ const GLASS_FROST = '#edf7fa'
 const GLASS_EDGE = '#b8cbd0'
 const NIGHT_VEIL_FILL = '#12161f'
 const NIGHT_HINT = '#f7d66b'
-const NIGHT_SUCCESS_WASH = '#ffe88a'
 const SAND_BASE = '#c4945c'
 const SAND_WARM = '#dfb774'
 const SAND_EDGE = '#f0cf91'
@@ -1155,8 +1154,8 @@ export function RevealLayer({ reveal, sheetBounds, displayBounds = sheetBounds, 
   // radius, byte-identical to before T10 for that case.
   const completionGrowth = reveal.light?.complete ? reveal.light.growth : undefined
   // T10 defect fix (orchestrator review, "a grid of small white dots" +
-  // "a pale disk with a hard edge" mid-completion): `data-night-success-glow`
-  // and `data-night-celebration` below used to gate on `reveal.light?.complete`
+  // "a pale disk with a hard edge" mid-completion): the old success glow
+  // (gone since) and `data-night-celebration` below used to gate on `reveal.light?.complete`
   // ALONE — correct back when completion was instantaneous (T9), but once
   // T10 made it grow over `LIGHT_COMPLETE_GROWTH_MS`, `complete` turns true
   // on the FIRST frame of that grow, long before the darkness has actually
@@ -1463,6 +1462,9 @@ export function RevealLayer({ reveal, sheetBounds, displayBounds = sheetBounds, 
           />
         ))
       )}
+      {nightVeil && !(reveal.light?.complete && completionSettled) && (
+        <NightEdge bounds={displayBounds} opacity={1 - (completionGrowth ?? 0)} />
+      )}
       {nightVeil && nightHint && (
         // T33: drawn AFTER the dark veil paint above (so it reads on top of
         // the darkness, the same stacking `night-star`'s own celebration
@@ -1477,16 +1479,6 @@ export function RevealLayer({ reveal, sheetBounds, displayBounds = sheetBounds, 
             <circle r={NIGHT_HINT_GLOW_R} fill={NIGHT_HINT_WARM} opacity={0.35} />
             <path d={NIGHT_HINT_SPARKLE_PATH} fill={NIGHT_HINT_WARM} />
           </g>
-        </g>
-      )}
-      {nightVeil && reveal.light?.complete && completionSettled && (
-        // T7 rework: `displayBounds`, not `sheetBounds` — the completion
-        // wash is decorative chrome over the SAME area the darkness itself
-        // just covered (above), so it grows with it rather than leaving a
-        // smaller glow floating inside a bigger picture.
-        <g data-night-success-glow="true">
-          <path d={sheetRectPath(displayBounds)} fill={NIGHT_SUCCESS_WASH} opacity={0.16} />
-          <circle cx={displayBounds.x + displayBounds.width * 0.5} cy={displayBounds.y + displayBounds.height * 0.45} r={Math.min(displayBounds.width, displayBounds.height) * 0.58} fill={NIGHT_SUCCESS_WASH} opacity={0.2} />
         </g>
       )}
       {/* Defect fix (play-test 2026-09-25, T2 item 2: "a circle/halo already
@@ -1526,20 +1518,7 @@ export function RevealLayer({ reveal, sheetBounds, displayBounds = sheetBounds, 
           </g>
         )
       })}
-      {nightVeil && reveal.light?.complete && completionSettled && (
-        <g data-night-celebration="true">
-          {Array.from({ length: 14 }, (_, idx) => (
-            <circle
-              key={`night-star-${idx}`}
-              cx={sheetBounds.x + sheetBounds.width * (0.12 + (idx % 7) * 0.125)}
-              cy={sheetBounds.y + sheetBounds.height * (0.12 + Math.floor(idx / 7) * 0.68 + (idx % 2) * 0.06)}
-              r={5 + (idx % 4)}
-              fill="#fff6bf"
-              opacity={0.9}
-            />
-          ))}
-        </g>
-      )}
+      {nightVeil && reveal.light?.complete && completionSettled && <NightStars bounds={displayBounds} />}
     </g>
   )
 }

@@ -6,9 +6,9 @@
 import type { CSSProperties } from 'react'
 import { PAPER_CARD_SHADOW, PAPER_EDGE, PAPER_SHADOW_FILL } from './rig'
 import { SceneLayers } from './scene/Scene'
-import { SCENE_SHADOW_TRANSFORM, type CutScene } from './scene/engine'
+import { sceneShadowTransform, type CutScene } from './scene/engine'
 
-/** A full push lands the piece exactly on its shadow (`SCENE_SHADOW_TRANSFORM`). */
+/** A full push lands the piece exactly on its shadow (`sceneShadowTransform()`). */
 const PUSH = 'translate(6px, 10px)'
 
 /** Installed once at the app's root (`main.tsx`): every screen's controls answer the same
@@ -94,7 +94,7 @@ export function PaperFace({ scene, artHref, picture, className, style, box }: Pa
       focusable="false"
       {...(picture ? { 'data-cv-picture': 'true' } : {})}
     >
-      <g transform={SCENE_SHADOW_TRANSFORM} fill={PAPER_SHADOW_FILL}>
+      <g transform={sceneShadowTransform()} fill={PAPER_SHADOW_FILL}>
         {scene.layers
           .filter((layer) => !layer.flat)
           .flatMap((layer) => layer.pieces)

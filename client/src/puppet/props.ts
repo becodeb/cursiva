@@ -10,6 +10,7 @@ import {
 import { DRAWN_SPINE, type DrawnSpine } from '../levels/artCorridor'
 import { CHROME_PROPS } from './chrome'
 import { WARDROBE_PROPS } from './wardrobe'
+import { WORD_PROPS } from './words'
 import { ell, tubePath, type Vec } from './geometry'
 import { cutScene, poly, type CutScene, type SceneLayer, type ScenePiece } from './scene/engine'
 
@@ -183,17 +184,28 @@ const lamp = (glass: string, base: string): CutScene =>
     },
   ])
 
-const shedSkin = prop([
+/** The skin a snake leaves behind: pale, empty, a little curled at both ends. As wide as
+ *  its own box, so it fills it in a speech bubble. */
+const shedSkin = cutScene(
   {
-    pieces: [
-      { d: 'M6 120C30 92 58 92 78 112C96 130 118 130 136 110C152 92 176 88 196 100L194 114C176 104 158 108 144 124C122 148 92 146 70 126C54 110 34 110 14 132Z', c: '#d9cf9a' },
+    w: 448,
+    h: 145,
+    base: 'none',
+    grain: 0.14,
+    shadow: 0.6,
+    layers: [
+      { pieces: [{ d: 'M10 96C54 18 122 14 172 62C212 100 262 104 300 62C338 20 398 14 438 50L430 84C396 56 356 62 326 92C278 142 200 140 148 94C112 62 74 66 40 116Z', c: '#d9cf9a' }] },
+      {
+        pieces: [
+          { d: 'M46 86C78 46 122 44 164 82C206 120 270 122 316 78C346 50 386 46 416 58C384 56 356 64 324 88C274 130 204 130 156 90C118 58 80 60 46 86Z', c: '#efe7c0' },
+          ...[[86, 44], [134, 50], [180, 84], [232, 104], [286, 88], [330, 52], [380, 38]].map(([x, y]): ScenePiece => ({ d: ell(x, y, 10, 6), c: '#b8ab76' })),
+        ],
+        flat: true,
+      },
     ],
   },
-  {
-    pieces: [50, 86, 122, 158].map((x, i): ScenePiece => ({ d: ell(x, i % 2 === 0 ? 112 : 118, 7, 4), c: '#b8ab76' })),
-    flat: true,
-  },
-])
+  3,
+)
 
 /** An arm's print on the zoo's paths: a soft pad and two suckers, nothing like a
  *  traffic light (`docs/18` §7 P10). */
@@ -221,29 +233,49 @@ function paperSnake(art: { w: number; h: number }, spineOf: DrawnSpine, grey: bo
     return u > n - 5 ? half * Math.max(0.22, (n - 1 - u) / 4) : half
   }
   const body = grey ? '#8f8f8f' : '#7b9b6e'
+  const belly = grey ? '#a2a2a2' : '#95b183'
   const headFill = grey ? '#9c9c9c' : '#83a576'
-  const spot = '#1a1a1a'
+  const spot = grey ? '#5c5c5c' : '#3f6144'
+  const cheek = grey ? '#b4b4b4' : '#e79a86'
+  const ink = '#1a1a1a'
   const head: Vec = [art.w * 0.12, first[1] - half * 0.4]
-  const headR = Math.min(art.h * 0.34, art.w * 0.105)
-  const spots = points.filter((_, i) => i % 6 === 3).map((p): ScenePiece => ({ d: ell(p[0], p[1], half * 0.42, half * 0.36), c: spot }))
+  const r = Math.min(art.h * 0.34, art.w * 0.105)
+  const at = (u: number, v: number): Vec => [head[0] + r * u, head[1] + r * v]
+  const oval = (u: number, v: number, ru: number, rv: number): string => ell(head[0] + r * u, head[1] + r * v, r * ru, r * rv)
+  // Spots sit on the back, inside the outline, getting smaller toward the tail.
+  const spots = points
+    .filter((_, i) => i % 6 === 3)
+    .map((p, i, all): ScenePiece => {
+      const k = 1 - (i / all.length) * 0.35
+      return { d: ell(p[0], p[1] - half * 0.24, half * 0.44 * k, half * 0.34 * k), c: spot }
+    })
+  const under = spinePoints.slice(1, n - 3).map(([x, y]): Vec => [x, y + half * 0.62])
   return cutScene(
     {
       w: art.w,
       h: art.h,
       base: 'none',
-      grain: 0.16,
+      grain: 0.12,
+      shadow: 0.45,
       layers: [
+        { pieces: [{ d: tubePath(spinePoints, widthAt), c: body }] },
+        { pieces: [{ d: tubePath(under, () => half * 0.2), c: belly }, ...spots], flat: true },
         {
           pieces: [
-            { d: tubePath(spinePoints, widthAt), c: body },
-            { d: smooth([head[0] - headR, head[1]], [head[0] - headR * 0.4, head[1] - headR * 0.9], [head[0] + headR * 0.6, head[1] - headR * 0.7], [first[0] + 2, first[1] - half * 0.6], [first[0] + 2, first[1] + half * 0.6], [head[0] + headR * 0.3, head[1] + headR * 0.85], [head[0] - headR * 0.6, head[1] + headR * 0.7]), c: headFill },
+            { d: smooth(at(-1.12, 0.12), at(-0.86, -0.58), at(-0.1, -0.92), at(0.68, -0.72), at(1.08, -0.02), at(0.72, 0.68), at(-0.06, 0.88), at(-0.86, 0.66)), c: headFill },
           ],
         },
         {
           pieces: [
-            ...spots,
-            { d: ell(head[0] - headR * 0.25, head[1] - headR * 0.25, headR * 0.3, headR * 0.34), c: '#f5f5f5' },
-            { d: ell(head[0] - headR * 0.33, head[1] - headR * 0.25, headR * 0.17, headR * 0.2), c: spot },
+            { d: oval(-0.34, -0.26, 0.29, 0.33), c: '#f5f5f5' },
+            { d: oval(0.34, -0.26, 0.25, 0.29), c: '#f5f5f5' },
+            { d: oval(-0.36, -0.22, 0.16, 0.2), c: ink },
+            { d: oval(0.31, -0.22, 0.14, 0.18), c: ink },
+            { d: oval(-0.4, -0.31, 0.055, 0.06), c: '#f5f5f5' },
+            { d: oval(0.27, -0.3, 0.05, 0.055), c: '#f5f5f5' },
+            { d: oval(-0.76, 0.24, 0.15, 0.1), c: cheek },
+            { d: oval(0.62, 0.24, 0.14, 0.1), c: cheek },
+            { d: tubePath([at(-0.36, 0.3), at(-0.2, 0.42), at(0, 0.46), at(0.18, 0.41), at(0.32, 0.29)], () => r * 0.05), c: ink },
           ],
           flat: true,
         },
@@ -280,6 +312,7 @@ const PROPS: ReadonlyMap<string, CutScene> = new Map<string, CutScene>([
   [SECTOR_ADVENTURE_ART.snakeLargeGrey.href, paperSnake(SECTOR_ADVENTURE_ART.snakeLargeGrey, DRAWN_SPINE.snakeLarge, true)],
   ...CHROME_PROPS,
   ...WARDROBE_PROPS,
+  ...WORD_PROPS,
 ])
 
 /** The paper drawing for a registry picture of a thing, if it has one. */
