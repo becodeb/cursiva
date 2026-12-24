@@ -12,12 +12,11 @@
  * concern riding along.
  */
 import { PAPER_EDGE } from './puppet/rig'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { Suspense, lazy, useEffect, useState, type CSSProperties } from 'react'
 import GameScreen, { initialView, resolveEnterAction, type GameView } from './screen/GameScreen'
 import PrologueOpening, { prologueRoute } from './screen/PrologueOpening'
 import { hasSeenPrologue, markPrologueSeen } from './screen/prologueSeen'
 import { markWelcomed } from './zoo/welcomeBack'
-import MainScreen from './screen/MainScreen'
 import ZooMap from './screen/ZooMap'
 import { LocalProgressStore } from './progress/LocalProgressStore'
 import { openProgressStore } from './game/openProgressStore'
@@ -33,6 +32,11 @@ import { deviceStorage } from './profiles/storage'
 import { getActiveProfile } from './profiles/active'
 import { noteScreen } from './telemetry'
 import CommentButton from './telemetry/CommentButton'
+import RescueBoundary from './screen/RescueBoundary'
+
+/** The old letter workbench, for adults only. It is the one screen that uses `framer-motion`,
+ *  so it is downloaded when somebody opens it and never by a child. */
+const MainScreen = lazy(() => import('./screen/MainScreen'))
 
 /** Which shell is on screen. `game` carries where to open it, which is how
  * the map's own routing decision (`nextAdventure`) reaches the game without
@@ -157,11 +161,16 @@ function initialShell(): Shell {
   return resolveShell(search, dev, readRecords(), hasSeenPrologue())
 }
 
-export function GameApp() {
+export interface GameAppProps {
+  /** Open on the map whatever the link says: the screen that was open just broke. */
+  atMap?: boolean
+}
+
+export function GameApp({ atMap = false }: GameAppProps = {}) {
   // One store per app: reads localStorage once, monotonic best-of on writes.
   // This is the LETTER store (U7 workbench), unrelated to level progress.
   const [store] = useState(() => new LocalProgressStore())
-  const [shell, setShell] = useState<Shell>(initialShell)
+  const [shell, setShell] = useState<Shell>(() => (atMap ? { at: 'map' } : initialShell()))
   const [records, setRecords] = useState(readRecords)
   // Another device's progress was just merged into this child's storage: the map re-reads it.
   useEffect(() => onRemoteApplied(() => setRecords(readRecords())), [])
@@ -271,7 +280,9 @@ export function GameApp() {
   if (shell.at === 'workbench') {
     return (
       <ScreenTransition screenKey={shellTransitionKey(shell, trip)}>
-        <MainScreen store={store} />
+        <Suspense fallback={null}>
+          <MainScreen store={store} />
+        </Suspense>
         {toggle}
       </ScreenTransition>
     )
@@ -330,10 +341,11 @@ const DEV_RESET_BUTTON: CSSProperties = {
 export default function App() {
   // The comment button lives above every screen, picker included, and renders nothing for a child.
   const comment = <CommentButton />
+  const game = <RescueBoundary>{(rescues) => <GameApp atMap={rescues > 0} />}</RescueBoundary>
   if (typeof window !== 'undefined' && bypassesPicker(deepLinkSearch())) {
     return (
       <>
-        <GameApp />
+        {game}
         {comment}
       </>
     )
@@ -344,7 +356,7 @@ export default function App() {
         onEnter={(profile) => void startProfileSync(profile, deviceStorage())}
         onKey={(key) => enterWithKey(key, deviceStorage())}
       >
-        {() => <GameApp />}
+        {() => game}
       </ProfileGate>
       {comment}
     </>

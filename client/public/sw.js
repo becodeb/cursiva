@@ -4,29 +4,62 @@
 //   index.html when offline or when the network is too slow.
 // - Everything else on this origin: cache first, filled by the precache below
 //   and, for anything missed, on first use.
-// - Precache: the build writes /precache-manifest.json (see vite.config.ts); the
-//   cache is named after its version, so activate drops every older cache.
+// - Precache: the build writes /precache-manifest.json (scripts/precacheManifest.mjs) and
+//   its version into this file, so every deploy is a new worker with a cache of its own.
+//   Files that did not change are copied from the cache before it, not downloaded again;
+//   activate then drops every older cache.
 // - /api/* is never touched (sync API).
 // - It never reloads an open page: skipWaiting + clients.claim only change who
 //   answers the next fetch; the page in use keeps running its loaded code.
 
 const PREFIX = 'cursiva-'
+const VERSION = '__BUILD_VERSION__'
+const CACHE = PREFIX + VERSION
+const MANIFEST = '/precache-manifest.json'
 const SLOW_NAVIGATION_MS = 4000
 const PRECACHE_PARALLEL = 4
 
-let cacheNamePromise = null
-
 async function loadManifest() {
-  const res = await fetch('/precache-manifest.json', { cache: 'no-store' })
+  const res = await fetch(MANIFEST, { cache: 'no-store' })
   if (!res.ok) throw new Error('precache manifest unavailable')
-  return res.json()
+  const manifest = await res.json()
+  // A deploy landed between this file and the manifest: the next open brings the matching pair.
+  if (manifest.version !== VERSION) throw new Error('precache manifest is from another build')
+  return manifest
+}
+
+/** The caches of earlier builds, each with the hashes it was filled from. */
+async function earlierCaches() {
+  const names = (await caches.keys()).filter((n) => n.startsWith(PREFIX) && n !== CACHE)
+  return Promise.all(
+    names.map(async (name) => {
+      const cache = await caches.open(name)
+      const kept = await cache.match(MANIFEST)
+      const hashes = kept ? ((await kept.json()).hashes ?? {}) : {}
+      return { cache, hashes }
+    }),
+  )
+}
+
+/** Files the bundler named after their own bytes. */
+const NAMED_BY_HASH = /^\/assets\/[^/]+-[\w-]{8}\.\w+$/
+
+/** The same bytes from an earlier build, or nothing. */
+async function alreadyHere(url, hash, earlier) {
+  for (const { cache, hashes } of earlier) {
+    if (!NAMED_BY_HASH.test(url) && (!hash || hashes[url] !== hash)) continue
+    const hit = await cache.match(url)
+    if (hit) return hit
+  }
+  return undefined
 }
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const manifest = await loadManifest()
-      const cache = await caches.open(PREFIX + manifest.version)
+      const cache = await caches.open(CACHE)
+      const earlier = await earlierCaches().catch(() => [])
       const required = new Set(['/', ...manifest.required])
       const urls = ['/', ...manifest.files]
       let next = 0
@@ -35,7 +68,8 @@ self.addEventListener('install', (event) => {
           const url = urls[next++]
           try {
             if (await cache.match(url)) continue
-            const res = await fetch(url, { cache: 'reload' })
+            const kept = await alreadyHere(url, manifest.hashes?.[url], earlier)
+            const res = kept ?? (await fetch(url, { cache: 'reload' }))
             if (res.ok) await cache.put(url, res)
             else if (required.has(url)) throw new Error('required file failed: ' + url)
           } catch (err) {
@@ -46,6 +80,7 @@ self.addEventListener('install', (event) => {
         }
       }
       await Promise.all(Array.from({ length: PRECACHE_PARALLEL }, worker))
+      await cache.put(MANIFEST, new Response(JSON.stringify(manifest)))
       self.skipWaiting()
     })(),
   )
@@ -54,33 +89,17 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      try {
-        const manifest = await loadManifest()
-        const keep = PREFIX + manifest.version
-        const names = await caches.keys()
-        await Promise.all(
-          names.filter((n) => n.startsWith(PREFIX) && n !== keep).map((n) => caches.delete(n)),
-        )
-        cacheNamePromise = Promise.resolve(keep)
-      } catch {
-        // offline at activation: keep whatever exists, clean up next time
-      }
+      const names = await caches.keys()
+      await Promise.all(
+        names.filter((n) => n.startsWith(PREFIX) && n !== CACHE).map((n) => caches.delete(n)),
+      )
       await self.clients.claim()
     })(),
   )
 })
 
-async function currentCache() {
-  if (!cacheNamePromise) {
-    cacheNamePromise = caches
-      .keys()
-      .then((names) => names.filter((n) => n.startsWith(PREFIX)).sort().pop() || PREFIX + 'runtime')
-  }
-  return caches.open(await cacheNamePromise)
-}
-
 async function navigate(request) {
-  const cache = await currentCache()
+  const cache = await caches.open(CACHE)
   const network = fetch(request).then((res) => {
     if (res.ok) cache.put('/', res.clone())
     return res
@@ -93,11 +112,11 @@ async function navigate(request) {
 }
 
 async function cacheFirst(request) {
-  const hit = await caches.match(request)
+  const cache = await caches.open(CACHE)
+  const hit = await cache.match(request)
   if (hit) return hit
   const res = await fetch(request)
   if (res.ok && res.type === 'basic') {
-    const cache = await currentCache()
     cache.put(request, res.clone())
   }
   return res
@@ -112,7 +131,7 @@ self.addEventListener('fetch', (event) => {
   if (request.headers.has('range')) return
   if (
     url.pathname === '/sw.js' ||
-    url.pathname === '/precache-manifest.json' ||
+    url.pathname === MANIFEST ||
     url.pathname === '/manifest.webmanifest'
   ) {
     return

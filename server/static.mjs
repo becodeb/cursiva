@@ -1,9 +1,10 @@
 // Static file serving for the built client: SPA fallback, cache rules, MIME types
-// and cached gzip. Everything outside the root is unreachable.
+// cached brotli/gzip and 304 answers. Everything outside the root is unreachable.
 import { createReadStream } from 'node:fs'
 import { readFile, stat } from 'node:fs/promises'
 import { extname, join, normalize, sep } from 'node:path'
-import { gzipSync } from 'node:zlib'
+import { promisify } from 'node:util'
+import { brotliCompress, constants, gzip } from 'node:zlib'
 
 export const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -34,6 +35,34 @@ const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmani
 /** Files the browser must always revalidate: they name the hashed assets or run the offline logic. */
 const NO_CACHE = new Set(['/index.html', '/sw.js', '/manifest.webmanifest', '/precache-manifest.json'])
 
+const compress = {
+  // Quality 9: within a few percent of the maximum, without holding the first visitor after a
+  // deploy for seconds on a small server.
+  br: (bytes) => promisify(brotliCompress)(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 9 } }),
+  gzip: (bytes) => promisify(gzip)(bytes),
+}
+
+/** The best encoding the client takes, or `null` for the plain bytes. */
+export function pickEncoding(acceptEncoding) {
+  const accepted = new Set(
+    String(acceptEncoding ?? '')
+      .split(',')
+      .map((part) => part.trim().split(/\s*;\s*/))
+      .filter(([, q]) => !/^q=0(\.0*)?$/.test(q ?? ''))
+      .map(([name]) => name.toLowerCase()),
+  )
+  return accepted.has('br') ? 'br' : accepted.has('gzip') ? 'gzip' : null
+}
+
+/** Whether the copy the browser already holds is the current one. */
+function isFresh(reqHeaders, etag, mtime) {
+  const tags = reqHeaders['if-none-match']
+  // A tag, when sent, is the whole answer: the date is only for clients without one.
+  if (tags !== undefined) return tags.split(',').some((t) => t.trim() === etag || t.trim() === '*')
+  const since = Date.parse(reqHeaders['if-modified-since'] ?? '')
+  return !Number.isNaN(since) && Math.floor(mtime.getTime() / 1000) * 1000 <= since
+}
+
 /** `null` when the URL tries to leave the root or is malformed. */
 export function resolveSafe(root, urlPath) {
   let decoded
@@ -55,7 +84,18 @@ function cacheControl(urlPath) {
 }
 
 export function createStaticHandler(root) {
-  const gzipCache = new Map() // path -> { mtimeMs, buffer }
+  const encoded = new Map() // encoding + path -> { mtimeMs, bytes: Promise<Buffer> }
+
+  /** Compressed once per file and encoding; whoever asks meanwhile waits for the same work. */
+  function encode(encoding, full, mtimeMs) {
+    const key = `${encoding}:${full}`
+    const known = encoded.get(key)
+    if (known && known.mtimeMs === mtimeMs) return known.bytes
+    const bytes = readFile(full).then(compress[encoding])
+    encoded.set(key, { mtimeMs, bytes })
+    bytes.catch(() => encoded.delete(key))
+    return bytes
+  }
 
   async function lookup(urlPath) {
     const full = resolveSafe(root, urlPath)
@@ -83,22 +123,26 @@ export function createStaticHandler(root) {
       if (!target) return false
     }
     const ext = extname(target.full).toLowerCase()
+    // Weak: the same tag stands for the plain, gzip and brotli bytes of one file.
+    const etag = `W/"${target.info.size.toString(16)}-${Math.floor(target.info.mtimeMs).toString(16)}"`
     headers = {
       'Content-Type': MIME[ext] ?? 'application/octet-stream',
       'Cache-Control': cacheControl(target.urlPath),
       'X-Content-Type-Options': 'nosniff',
       'Last-Modified': target.info.mtime.toUTCString(),
+      ETag: etag,
       Vary: 'Accept-Encoding',
     }
-    const wantsGzip = COMPRESSIBLE.has(ext) && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? '')) && target.info.size > 512
-    if (wantsGzip) {
-      let cached = gzipCache.get(target.full)
-      if (!cached || cached.mtimeMs !== target.info.mtimeMs) {
-        cached = { mtimeMs: target.info.mtimeMs, buffer: gzipSync(await readFile(target.full)) }
-        gzipCache.set(target.full, cached)
-      }
-      res.writeHead(200, { ...headers, 'Content-Encoding': 'gzip', 'Content-Length': cached.buffer.length })
-      res.end(req.method === 'HEAD' ? undefined : cached.buffer)
+    if (isFresh(req.headers, etag, target.info.mtime)) {
+      res.writeHead(304, headers)
+      res.end()
+      return true
+    }
+    const encoding = COMPRESSIBLE.has(ext) && target.info.size > 512 ? pickEncoding(req.headers['accept-encoding']) : null
+    if (encoding) {
+      const bytes = await encode(encoding, target.full, target.info.mtimeMs)
+      res.writeHead(200, { ...headers, 'Content-Encoding': encoding, 'Content-Length': bytes.length })
+      res.end(req.method === 'HEAD' ? undefined : bytes)
       return true
     }
     res.writeHead(200, { ...headers, 'Content-Length': target.info.size })
