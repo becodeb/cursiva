@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { LevelAttempt } from '../game/types'
+import { buildLevelTarget } from '../levels/buildLevel'
+import { LEVELS, getLevel } from '../levels/catalog'
 import { INK_COLOR } from '../canvas/TraceCanvas'
 import { compareShift, directionMarks, exitCueOf, inkPathD, letterCoachLine, startNumberAt, writingEnd, MODEL_INK, notebookHelpFor, notebookBandFor, REJECTED_ACT, REJECTED_INK_OPACITY, rejectedFadeMs, rejectedStroke } from './notebookStep'
 
@@ -43,6 +45,16 @@ describe('writingEnd: where the finish flag stands', () => {
   })
   it('is the end of the last long stroke when a word lifts the pen in its middle', () => {
     expect(writingEnd([body, [{ x: 100, y: 0 }, { x: 160, y: 0 }], [{ x: 50, y: -30 }, { x: 52, y: -30 }]])).toEqual({ x: 160, y: 0 })
+  })
+  it('stands after the last letter of taxi, whose second body is a third of the first', () => {
+    const routes = buildLevelTarget(getLevel('palabra-taxi')).routes.map((r) => r.polyline)
+    expect(writingEnd(routes)).toEqual(routes[1][routes[1].length - 1])
+  })
+  it('ignores the marks of every word and letter of the notebook', () => {
+    for (const level of LEVELS.filter((l) => l.notebook && l.letters.length > 0 && !l.letters.includes('x'))) {
+      const body = buildLevelTarget(level).routes[0].polyline
+      expect(writingEnd(buildLevelTarget(level).routes.map((r) => r.polyline)), level.id).toEqual(body[body.length - 1])
+    }
   })
   it('has nothing to say with no strokes', () => {
     expect(writingEnd([])).toBeUndefined()

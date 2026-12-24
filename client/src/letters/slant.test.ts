@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ACCENT_BASE } from './anchors'
 import { LETTER_REGISTRY } from './registry'
 import { flattenPathD } from './svgLetter'
 import { MAX_SLANT_DEG, TARGET_SLANT_DEG, deskewPoints, deskewShearFor, measureSlantDeg } from './slant'
@@ -27,7 +28,9 @@ describe('glyph slant', () => {
   it('keeps every downstroke within the upright bound', () => {
     for (const [char, cfg] of Object.entries(LETTER_REGISTRY)) {
       if (char === 'x') continue // X has no downstroke lean: its diagonals cross
-      const slant = measureSlantDeg(flattenPathD(cfg.pathDefinition.d).points)
+      // An accent mark leans on purpose: what has to stand upright is the letter under it.
+      const written = char in ACCENT_BASE ? cfg.pathDefinition.segments![0] : cfg.pathDefinition.d
+      const slant = measureSlantDeg(flattenPathD(written).points)
       expect(slant, `slant of ${char}`).toBeLessThanOrEqual(MAX_SLANT_DEG)
     }
   })

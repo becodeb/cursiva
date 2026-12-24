@@ -321,8 +321,8 @@ export function dictationId(wordId: string): string {
   return wordId.replace(/^palabra-/, 'dictado-')
 }
 
-function dictationLevel(row: WordRow): LevelConfig {
-  const base = wordLevel(row)
+/** `base` is the word's own level: the line is the same, and joining it twice is slow. */
+function dictationLevel(row: WordRow, base: LevelConfig): LevelConfig {
   return {
     ...base,
     id: dictationId(row.id),
@@ -468,8 +468,9 @@ export const BRIDGE_LEVELS: readonly LevelConfig[] = [
 
 export const LETTER_LEVELS: readonly LevelConfig[] = LETTERS.flatMap(letterLevels)
 export const SIGN_LEVELS: readonly LevelConfig[] = SIGNS.map(signLevel)
-export const DICTATION_LEVELS: readonly LevelConfig[] = WORDS.map(dictationLevel)
-export const WORD_LEVELS: readonly LevelConfig[] = [...WORDS.map(wordLevel), ...SIGN_LEVELS]
+const PLAIN_WORD_LEVELS: readonly LevelConfig[] = WORDS.map(wordLevel)
+export const DICTATION_LEVELS: readonly LevelConfig[] = WORDS.map((row, i) => dictationLevel(row, PLAIN_WORD_LEVELS[i]))
+export const WORD_LEVELS: readonly LevelConfig[] = [...PLAIN_WORD_LEVELS, ...SIGN_LEVELS]
 
 /** The levels of each chapter, in play order. Here rather than in `zoo/`, because
  *  both the sectors and the adventures read it and adventures imports sectors. */

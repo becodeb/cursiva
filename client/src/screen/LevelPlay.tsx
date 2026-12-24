@@ -4872,8 +4872,9 @@ export default function LevelPlay({ level, record, records, onAttempt, onNext, o
     }))
   }, [level.notebook?.step, showShapeLine, target.routes])
   const compareModel = useMemo(
-    () => (comparing && strokes.length > 0 ? compareShift(target.polyline, strokes) : undefined),
-    [comparing, strokes, target.polyline],
+    // Every stroke of the model, as in the ink: without its marks an ñ sat higher than the child's.
+    () => (comparing && strokes.length > 0 ? compareShift(target.routes.flatMap((r) => r.polyline), strokes) : undefined),
+    [comparing, strokes, target.routes],
   )
   const exitCue = useMemo(() => {
     const text = level.notebook?.text

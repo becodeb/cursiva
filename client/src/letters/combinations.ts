@@ -199,14 +199,23 @@ export function sagExitIndex(points: Point[]): number {
   return i
 }
 
-/** Distance from `p` to the nearest vertex of `points`. */
-function nearestDistance(points: Point[], p: Point): number {
-  let best = Infinity
-  for (const q of points) {
-    const d = Math.hypot(q.x - p.x, q.y - p.y)
-    if (d < best) best = d
+/** A test for "some vertex of `points` is within `reach` of p". The points asked about follow
+ *  the same line, so each search starts at the vertex that answered the one before: every word
+ *  of the notebook is joined while the app loads, and a full scan per point took seconds. */
+function reachTest(points: Point[], reach: number): (p: Point) => boolean {
+  let last = 0
+  return (p) => {
+    for (let k = 0; k < points.length; k++) {
+      const i = (last + k) % points.length
+      const dx = points[i].x - p.x
+      const dy = points[i].y - p.y
+      if (dx * dx + dy * dy <= reach * reach) {
+        last = i
+        return true
+      }
+    }
+    return false
   }
-  return best
 }
 
 /**
@@ -416,11 +425,12 @@ export function buildWord(names: string[], seams?: SeamDiagnostic[]): LetterConf
     // Translate the member's ideal cloud (the full stroke incl. secondaries —
     // the scoring target is the whole letter).
     const kept = [...main, ...tail]
+    const reachable = reachTest(kept, CONNECTOR_BAND + 1)
     const memberIdeal: Array<readonly [number, number]> = cfg.pathDefinition.ideal
       .map(([x, y]) => [round1(x + dx), round1(y + dy)] as const)
       // Ideal points of the dropped lead-in would be unreachable ink.
       .filter(
-        ([x, y]) => (trim === 0 && !sags) || nearestDistance(kept, { x, y }) <= CONNECTOR_BAND + 1,
+        ([x, y]) => (trim === 0 && !sags) || reachable({ x, y }),
       )
     ideal.push(...memberIdeal)
 

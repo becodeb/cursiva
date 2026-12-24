@@ -91,7 +91,7 @@ export function writingEnd(strokes: readonly (readonly Point[])[]): Point | unde
   const lengthOf = (s: readonly Point[]): number =>
     s.reduce((sum, p, i) => (i === 0 ? 0 : sum + Math.hypot(p.x - s[i - 1].x, p.y - s[i - 1].y)), 0)
   const longest = Math.max(...strokes.map(lengthOf))
-  const last = [...strokes].reverse().find((s) => lengthOf(s) >= longest * 0.35)
+  const last = [...strokes].reverse().find((s) => lengthOf(s) >= longest * 0.25)
   return last?.[last.length - 1]
 }
 

@@ -1,9 +1,11 @@
 // What each written word means, as a picture: a child who cannot read yet has to see that
 // "gato" is the cat, or the word is only a shape to trace. Keyed by the word exactly as it is
 // written, accents included. A word with no row shows no picture; adding one is one row.
+import { WORD_PICTURE_ART } from '../puppet/words'
 import { ANIMAL_ART, ZOO_ANIMAL_ART, type ArtImage } from './assets'
 
 export const WORD_ART: Readonly<Partial<Record<string, ArtImage>>> = {
+  ...WORD_PICTURE_ART,
   gato: ANIMAL_ART.gato,
   vaca: ANIMAL_ART.vaca,
   // The signs name the animals of the zoo.
