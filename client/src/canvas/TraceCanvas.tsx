@@ -36,7 +36,7 @@
 //   `carrier`          a small character riding the fingertip.
 //   `resetSignal`      the run goes back to the start (docs/01 principle 2).
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref, type RefObject } from 'react'
-import { inkPath, inkPolicyAllowsLive, inkPolicyAllowsSettled, traceInk, type InkRenderPolicy } from './ink'
+import { createInkCurve, inkCurve, inkPolicyAllowsLive, inkPolicyAllowsSettled, type InkRenderPolicy } from './ink'
 import { taperedCorridor, type CorridorSegment } from './corridorTaper'
 import type { ScatterMark } from './groundScatter'
 import { useTraceInput, type TracePoint } from './useTraceInput'
@@ -915,9 +915,8 @@ export interface TraceSpines {
    *  into a spine, rendered here as fading ink — never through
    *  `TraceCanvasProps.completedStrokes`, which paints every entry at the
    *  SAME fixed opacity forever and has no per-entry fade. Points, not a
-   *  pre-built path: `SpineLayer` runs it through the same `inkPath(trace
-   *  Ink(...))` pipeline `screen/LevelPlay.tsx` already imports from
-   *  `canvas/ink.ts`, so a rejected stroke looks exactly like the ink it
+   *  pre-built path: `SpineLayer` runs it through the same `inkCurve` of
+   *  `canvas/ink.ts` the live line uses, so a rejected stroke looks exactly like the ink it
    *  just was before it fades. Absent = nothing fading, every existing
    *  caller's byte-identical default. */
   fading?: readonly { id: number; points: readonly { x: number; y: number }[] }[]
@@ -1052,6 +1051,10 @@ export interface TraceCanvasProps {
    * back the RAW captured points, because the evaluator must score the child
    * and not the assist — see the rule at the top of `rail.ts`. */
   inkWarp?: (point: TracePoint) => { x: number; y: number }
+  /** What a screen reader says the sheet is. */
+  label?: string
+  /** The next stroke may be a dot: a tap counts (forwarded to useTraceInput). */
+  tapMakesDot?: boolean
   /** Let the child lift the finger and keep going (forwarded to useTraceInput). */
   multiStroke?: boolean
   /** Already-released strokes, drawn as settled ink beneath the live ink. */
@@ -1301,6 +1304,8 @@ export default function TraceCanvas({
   idleCue,
   inkWarp,
   multiStroke = false,
+  label = 'Hoja para trazar con el dedo o el lápiz',
+  tapMakesDot = false,
   completedStrokes,
   startMarker,
   startArt,
@@ -1381,6 +1386,7 @@ export default function TraceCanvas({
     onStart,
     onEnd: onRelease,
     multiStroke,
+    tapMakesDot,
   })
   // T38: who holds the carrier right now — see `heldCarrierView`.
   const held = heldCarrierView(isDrawing, startArt, carrier ? startArtEmptyHanded : undefined)
@@ -1428,7 +1434,7 @@ export default function TraceCanvas({
   // rather than inline in the JSX because the reset fade needs to keep them
   // after the caller has cleared them (see `settledRef`).
   const settledDs = useMemo(
-    () => (completedStrokes ?? []).map((stroke) => inkPath(traceInk(stroke))),
+    () => (completedStrokes ?? []).map((stroke) => inkCurve(stroke)),
     [completedStrokes],
   )
 
@@ -1545,6 +1551,7 @@ export default function TraceCanvas({
     // identity, and a restarted loop that assumed an empty path could never clear the stroke
     // the last one left on the sheet.
     let lastD = path.getAttribute('d') ?? ''
+    const inkOf = createInkCurve()
     const frame = (): void => {
       // ONE clock for the whole surface, read exactly once per frame: the ink,
       // the hazard positions, the dev throttle and the caller's `onFrame` all
@@ -1586,7 +1593,7 @@ export default function TraceCanvas({
           path.setAttribute('d', '')
         }
       } else {
-        const d = inkPath(traceInk(rendered))
+        const d = inkOf(rendered)
         if (d !== lastD) {
           lastD = d
           path.setAttribute('d', d)
@@ -1804,7 +1811,8 @@ export default function TraceCanvas({
         // means "never wider than the box", so the minimum has to be released.
         ...(contain ? { minWidth: 0, minHeight: 0 } : null),
       }}
-      aria-label="Trace surface: draw the letter between the sky and grass guides"
+      role="img"
+      aria-label={label}
       {...bind}
     >
       {contain && !noSheet && (

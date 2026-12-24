@@ -22,10 +22,12 @@ import { evaluateLevel } from '../game/evaluateLevel'
 import { EMPTY_RECORD, type LevelRecord } from '../game/types'
 import type { Point } from '../letters/types'
 import { buildLevelTarget } from '../levels/buildLevel'
-import { getLevel } from '../levels/catalog'
+import { LEVELS, getLevel } from '../levels/catalog'
 import { EMPTY_SPINES, spineAnchors, type SpineState } from '../levels/spines'
 import { EMPTY_WAYPOINTS, waypointTick, type WaypointState } from '../levels/waypoints'
-import { releaseOutcome } from './levelCompletion'
+import { reportAt, wobblyFiveYearOldLine, zigzagLine } from '../testing/childStrokes'
+import { isDot } from '../game/freehand'
+import { judgeUnfinishedLetter, releaseOutcome } from './levelCompletion'
 import { emptySegmentState, settleSegmentRelease } from '../levels/segments'
 import { emptySnakeColourState, snakeColourTick, type SnakeColourState } from './snakeColour'
 
@@ -219,4 +221,53 @@ describe('a segment level completes on its last segment, whatever the buffer hol
       expect(approvals).toEqual(target.routes.map((_, i) => i === target.routes.length - 1))
     })
   }
+})
+
+// The canvas hands over each release as it happens: the body alone first. Judged as the whole
+// letter it always failed, and the next touch cleared it, so no `i` or `t` could be passed.
+describe('a letter with a dot or a cross, one release at a time', () => {
+  const levels = LEVELS.filter((l) => l.letters.length > 0 && l.paths.length > 1)
+  const written = (d: readonly Point[]) => reportAt(wobblyFiveYearOldLine([...d]), [16.7])
+  const tapAt = (p: Point) => [{ ...p, t: 0 }, { x: p.x, y: p.y + 6, t: 80 }]
+
+  it('covers the letters and the words that carry one', () => {
+    expect(levels.map((l) => l.id)).toEqual(expect.arrayContaining(['i-calco', 't-memoria', 'cartel-pato']))
+  })
+
+  it.each(levels.map((l) => l.id))('%s waits for every stroke and passes with the last one', (id) => {
+    const target = buildLevelTarget(getLevel(id))
+    const strokes = target.routes.map((r) => written(r.polyline))
+    for (let n = 1; n < strokes.length; n++) {
+      expect(judgeUnfinishedLetter(strokes.slice(0, n), target, 'touch')?.awaiting).toBe(true)
+    }
+    expect(judgeUnfinishedLetter(strokes, target, 'touch')).toBeNull()
+    expect(evaluateLevel(strokes, target, 'touch').approved).toBe(true)
+  })
+
+  it.each(['i-calco', 'i-punteado', 'i-copia', 'i-memoria'])('%s takes a tapped dot', (id) => {
+    const target = buildLevelTarget(getLevel(id))
+    const [body, dot] = target.routes
+    expect(isDot(body.polyline)).toBe(false)
+    expect(isDot(dot.polyline)).toBe(true)
+    expect(evaluateLevel([written(body.polyline), tapAt(dot.polyline[0])], target, 'touch').approved).toBe(true)
+  })
+
+  it('a cross is a stroke, never a tap', () => {
+    expect(isDot(buildLevelTarget(getLevel('t-calco')).routes[1].polyline)).toBe(false)
+  })
+
+  it('says so at once when the body itself is wrong', () => {
+    const target = buildLevelTarget(getLevel('i-calco'))
+    const body = reportAt(zigzagLine([...target.routes[0].polyline]), [16.7])
+    const judged = judgeUnfinishedLetter([body], target, 'touch')
+    expect(judged?.awaiting).toBe(false)
+    expect(judged?.attempt.approved).toBe(false)
+  })
+
+  it('leaves single-stroke letters and every other level to the usual judgement', () => {
+    for (const id of ['a-calco', 'snake1']) {
+      const target = buildLevelTarget(getLevel(id))
+      expect(judgeUnfinishedLetter([written(target.polyline)], target, 'touch')).toBeNull()
+    }
+  })
 })

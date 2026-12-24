@@ -33,7 +33,7 @@
 //
 // T13 (tablet playtest #2, "a line that isn't a spine could disappear when I
 // lift"): `spines.fading` renders a just-rejected stroke as fading ink, run
-// through the SAME `inkPath(traceInk(...))` pipeline `canvas/TraceCanvas.tsx`'s
+// through the SAME `inkCurve(...)` pipeline `canvas/TraceCanvas.tsx`'s
 // own settled-ink layer uses (`canvas/ink.ts`, imported here rather than
 // re-derived, so the two can never draw a stroke's centreline two different
 // ways) — never `completedStrokes`, which has one shared opacity for every
@@ -55,7 +55,7 @@ import type { ReactNode } from 'react'
 import { ell } from '../puppet/geometry'
 import { PAPER_SHADOW_FILL } from '../puppet/rig'
 import { clampArtBox, type ArtBox } from './placeArt'
-import { inkPath, traceInk } from './ink'
+import { inkCurve } from './ink'
 import type { TraceSpines } from './TraceCanvas'
 
 /** The stroke width a fading rejected spine renders at — `TraceCanvas.tsx`'s
@@ -98,7 +98,7 @@ export function SpineLayer({ spines, sheetBounds, drawArt }: SpineLayerProps) {
         <path
           key={`spine-fading-${f.id}`}
           data-spine-fading="true"
-          d={inkPath(traceInk(f.points))}
+          d={inkCurve(f.points)}
           fill="none"
           stroke={spines.fadingColor ?? spines.dim}
           strokeWidth={FADING_STROKE_WIDTH}

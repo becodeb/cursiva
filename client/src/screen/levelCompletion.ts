@@ -3,7 +3,11 @@
 // rather than scored from the stroke list alone. Pure, DOM-free: this is
 // the decision `LevelPlay.tsx`'s `onRelease` makes, pulled out so a node
 // test can replay a whole attempt through it (`levelCompletion.test.ts`).
+import type { TracePoint } from '../canvas/useTraceInput'
+import { evaluateLevel } from '../game/evaluateLevel'
 import type { LevelAttempt } from '../game/types'
+import type { Point } from '../letters/types'
+import type { LevelTarget } from '../levels/types'
 import { judgeSpineStroke, settleSpineRelease, spinesComplete, type SpineConfig, type SpineState } from '../levels/spines'
 import { waypointLatchScore, waypointsComplete, type WaypointConfig, type WaypointState } from '../levels/waypoints'
 import type { SnakeColourState } from './snakeColour'
@@ -102,4 +106,43 @@ export function releaseOutcome(input: ReleaseInput): ReleaseOutcome {
     return { attempt: { ...evaluated, approved: input.collectComplete, failedPillar: null } }
   }
   return { attempt: evaluated }
+}
+
+/**
+ * A letter with a dot or a cross (and a word that carries one) is several strokes, so its
+ * first release is the body and not the attempt. The strokes made so far are judged against
+ * the part of the letter they are: `awaiting` means they are right and the next stroke is
+ * still to come, so nothing is reported and the ink stays. When they are not right the
+ * answer is this judgement, told now and not after the dot.
+ *
+ * `null` for every other level and once every stroke is on the page: `evaluateLevel` on the
+ * whole letter decides then, as always.
+ */
+export function judgeUnfinishedLetter(
+  strokes: ReadonlyArray<ReadonlyArray<TracePoint>>,
+  target: LevelTarget,
+  pointerType: string,
+): { readonly awaiting: boolean; readonly attempt: LevelAttempt } | null {
+  const done = strokes.length
+  if (target.config.letters.length === 0 || done === 0 || done >= target.routes.length) return null
+  const attempt = evaluateLevel(strokes, firstStrokesOf(target, done), pointerType)
+  return { awaiting: attempt.approved, attempt }
+}
+
+/** The target of a letter's first `count` strokes. */
+function firstStrokesOf(target: LevelTarget, count: number): LevelTarget {
+  const routes = target.routes.slice(0, count)
+  const strokeOf = (at: Point): number => {
+    const gaps = target.routes.map((route) => Math.min(...route.polyline.map((p) => Math.hypot(p.x - at.x, p.y - at.y))))
+    return gaps.indexOf(Math.min(...gaps))
+  }
+  return {
+    ...target,
+    config: { ...target.config, rules: { ...target.config.rules, strokeCount: count } },
+    routes,
+    polyline: routes.flatMap((route) => route.polyline),
+    checkpoints: target.checkpoints
+      .filter((checkpoint) => strokeOf(checkpoint) < count)
+      .map((checkpoint, i) => ({ ...checkpoint, order: i + 1 })),
+  }
 }

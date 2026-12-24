@@ -98,6 +98,10 @@ puntito, en el orden de la palabra (`buildWord` devuelve `segments`).
   dibujo pide son gratis, los demás restan fluidez.
 - En copia y memoria (`freehand`) se cuentan todos los trazos y la caja del
   modelo es la de la letra entera; el puntito corto no se toma por un toque suelto.
+- Cada levantada se juzga con la parte de la letra que ya está escrita (`judgeUnfinishedLetter`,
+  `screen/levelCompletion.ts`): si el cuerpo está bien no es un intento, la tinta queda y la patita
+  pasa al trazo que sigue; si está mal se dice ahí mismo. Vale para cualquier cantidad de trazos.
+- El puntito también se hace con un toque, y uno muy chico se toma como del tamaño del modelo (`fullDots`).
 - La rayita y el puntito van al final: si se hacen antes del cuerpo, el orden falla.
 - Los trazos se remuestrean por separado (`letters/svgLetter.ts`): antes, el salto
   entre el cuerpo y la rayita se dibujaba como una línea y tenía puntos de control

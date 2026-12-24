@@ -142,3 +142,34 @@ export function alignFreehand<P extends Point>(
     stroke.map((p) => ({ ...p, x: toX + (p.x - fromX) * scaleX, y: toY + (p.y - fromY) * scaleY })),
   )
 }
+
+/** A stroke of a model this short, in sheet units, is a dot. */
+const DOT_LENGTH = 40
+
+export function isDot(route: ReadonlyArray<Point> | undefined): boolean {
+  return !!route && arcLength(route) <= DOT_LENGTH
+}
+
+/**
+ * Dots brought up to the model's size, where the child put them. A dot is a tap for some
+ * hands and a small circle for others, and with too little ink the box the writing is fitted
+ * to loses the top of the `i`: the whole letter was then stretched and failed.
+ */
+export function fullDots<P extends Point>(
+  strokes: ReadonlyArray<ReadonlyArray<P>>,
+  model: ReadonlyArray<ReadonlyArray<Point>>,
+): ReadonlyArray<ReadonlyArray<P>> {
+  return strokes.map((stroke, i) => {
+    const dot = model[i]
+    if (stroke.length === 0 || !isDot(dot) || arcLength(stroke) >= arcLength(dot)) return stroke
+    const at = middle(stroke)
+    const from = middle(dot)
+    return dot.map((p) => ({ ...stroke[0], x: p.x + at.x - from.x, y: p.y + at.y - from.y }))
+  })
+}
+
+function middle(points: ReadonlyArray<Point>): Point {
+  const xs = points.map((p) => p.x)
+  const ys = points.map((p) => p.y)
+  return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 }
+}
