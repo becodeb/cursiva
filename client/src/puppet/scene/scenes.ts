@@ -4,7 +4,17 @@
 // reach to the 55-luma law against the paint that row actually lays over it, and the
 // comment on each scene says which side of that paint it lives on.
 import { ell } from '../geometry'
-import { blade, lump, peak, poly, rise, SCENE_H, SCENE_W, tuft, type SceneDef, type SceneLayer, type ScenePiece } from './engine'
+import { blade, lump, peak, poly, rise, SCENE_H, SCENE_W, tuft, type SceneDef, type SceneLayer, type ScenePiece, type SceneRect } from './engine'
+
+/** Where the buttons stand over a place, in its own units: the back sign on the left, the
+ *  album and the speaker on the right, on a 4:3 tablet and on a phone. Nothing that is
+ *  worth looking at (a sun, a moon, a roof) goes there; `scene.test.tsx` holds it. */
+export const BUTTON_CORNERS: readonly SceneRect[] = [
+  { x: 345, y: 0, w: 78, h: 95 },
+  { x: 0, y: 55, w: 88, h: 110 },
+  { x: 1545, y: 0, w: 155, h: 90 },
+  { x: 1740, y: 55, w: 260, h: 110 },
+]
 
 const scene = (base: string, layers: readonly SceneLayer[]): SceneDef => ({ w: SCENE_W, h: SCENE_H, base, layers })
 
@@ -127,7 +137,7 @@ const rays = (x: number, y: number, c: string, from: number, count: number, span
 const LAGOON = scene('#56a9c4', [
   { pieces: [{ d: rise([[-100, 186], [2100, 186]], false), c: '#7cc0d8' }], flat: true },
   { pieces: [{ d: lump(640, 72, 110, 40), c: '#a3cedc' }], motion: 'drift' },
-  { pieces: [{ d: lump(1370, 56, 130, 44), c: '#a3cedc' }], motion: 'drift', delay: 2 },
+  { pieces: [{ d: lump(1130, 60, 130, 44), c: '#a3cedc' }], motion: 'drift', delay: 2 },
   { pieces: [{ d: rise([[-100, 158], [360, 112], [800, 162], [1250, 118], [1680, 160], [2100, 116]]), c: '#6ea65a' }] },
   { pieces: [{ d: rise([[-100, 186], [520, 168], [1000, 188], [1460, 170], [2100, 190]]), c: '#8cba5e' }] },
   { pieces: [{ d: rise([[-100, 204], [520, 192], [1000, 208], [1460, 194], [2100, 208]]), c: '#56a9c4' }] },
@@ -141,8 +151,8 @@ const LAGOON = scene('#56a9c4', [
       { d: ell(524, 174, 28, 34), c: '#5e3620' },
     ],
   },
-  ...tree(1500, 196, 150, '#7a4e2b', '#4f9152', 1),
-  ...tree(1610, 186, 110, '#7a4e2b', '#5b9c58', 2),
+  ...tree(1396, 192, 150, '#7a4e2b', '#4f9152', 1),
+  ...tree(1290, 190, 110, '#7a4e2b', '#5b9c58', 2),
   // Edge water, one darker sheet: the corners are where the place happens.
   { pieces: [{ d: rise([[-100, 898], [420, 868], [900, 912], [1380, 874], [2100, 904]]), c: '#4792b0' }] },
   {
@@ -170,16 +180,16 @@ const LAGOON = scene('#56a9c4', [
 // lighter: a bright, open hillside with a little barn and a fence along the ridge.
 const SLOPE = scene('#b9dc6e', [
   { pieces: [{ d: rise([[-100, 210], [2100, 210]], false), c: '#d6eef6' }], flat: true },
-  { pieces: [{ d: ell(1420, 88, 58, 58), c: '#ffe27a' }] },
-  rays(1420, 88, '#fff0b3', 0.2, 6, 2.7, 150),
+  { pieces: [{ d: ell(1262, 84, 58, 58), c: '#ffe27a' }] },
+  rays(1262, 84, '#fff0b3', 0.2, 6, 2.7, 150),
   { pieces: [{ d: lump(620, 92, 130, 50), c: '#ffffff' }], motion: 'drift' },
   { pieces: [{ d: rise([[-100, 214], [400, 142], [900, 216], [1300, 168], [1700, 210], [2100, 150]]), c: '#cbe58c' }] },
   // A red barn on the far hill, and the fence that runs off it.
   {
     pieces: [
-      { d: poly([1500, 132], [1604, 132], [1604, 208], [1500, 208]), c: '#fbe3c0' },
-      { d: poly([1484, 138], [1552, 86], [1620, 138]), c: '#e8867a' },
-      { d: poly([1536, 158], [1570, 158], [1570, 208], [1536, 208]), c: '#e8867a' },
+      { d: poly([1412, 132], [1516, 132], [1516, 208], [1412, 208]), c: '#fbe3c0' },
+      { d: poly([1396, 138], [1464, 86], [1532, 138]), c: '#e8867a' },
+      { d: poly([1448, 158], [1482, 158], [1482, 208], [1448, 208]), c: '#e8867a' },
     ],
   },
   {
@@ -212,8 +222,8 @@ const SLOPE = scene('#b9dc6e', [
     ],
   },
   { pieces: [{ d: rise([[-100, 244], [460, 216], [1000, 246], [1500, 222], [2100, 240]]), c: '#b9dc6e' }] },
-  ...tree(220, 420, 300, '#d0a878', '#96cc5a', 1),
-  ...tree(1830, 400, 280, '#d0a878', '#96cc5a', 2),
+  ...tree(220, 420, 230, '#d0a878', '#96cc5a', 1),
+  ...tree(1830, 420, 220, '#d0a878', '#96cc5a', 2),
   { pieces: [{ d: rise([[-100, 462], [120, 470], [300, 636], [420, 830], [520, 1100]]), c: '#a6d05e' }] },
   { pieces: [{ d: rise([[1500, 1100], [1610, 830], [1720, 640], [1880, 470], [2100, 440]]), c: '#a6d05e' }] },
   { pieces: [{ d: rise([[-100, 900], [500, 862], [1000, 908], [1500, 866], [2100, 902]]), c: '#a2cc5a' }] },
@@ -235,9 +245,9 @@ const RANGE = scene('#dfe8cf', [
   { pieces: [{ d: lump(1020, 70, 130, 44), c: '#ffffff' }], motion: 'drift' },
   { pieces: [...peak(1000, 250, 360, 130, '#c6d6e4', '#ffffff')] },
   { pieces: [...peak(540, 290, 400, 266, '#bccfe0', '#ffffff')] },
-  { pieces: [...peak(1500, 290, 430, 280, '#bccfe0', '#ffffff')] },
-  { pieces: [...peak(180, 480, 400, 430, '#a9bdd2', '#ffffff')] },
-  { pieces: [...peak(1860, 500, 420, 460, '#a9bdd2', '#ffffff')] },
+  { pieces: [...peak(1390, 290, 430, 270, '#bccfe0', '#ffffff')] },
+  { pieces: [...peak(180, 480, 400, 312, '#a9bdd2', '#ffffff', 0.2)] },
+  { pieces: [...peak(1860, 500, 420, 335, '#a9bdd2', '#ffffff', 0.2)] },
   { pieces: [{ d: rise([[-100, 280], [500, 262], [1000, 284], [1500, 264], [2100, 282]]), c: '#dfe8cf' }] },
   { pieces: [{ d: rise([[-100, 560], [160, 600], [330, 800], [420, 1100]]), c: '#cdd8b0' }] },
   { pieces: [{ d: rise([[1620, 1100], [1710, 800], [1860, 590], [2100, 560]]), c: '#cdd8b0' }] },
@@ -343,8 +353,8 @@ const SAND = scene('#f2d694', [
   { pieces: [{ d: rise([[-100, 118], [500, 110], [1000, 122], [1500, 112], [2100, 118]]), c: '#9ddde0' }] },
   { pieces: [{ d: rise([[-100, 176], [440, 158], [900, 180], [1400, 160], [2100, 178]]), c: '#e8f7f5' }], flat: true },
   { pieces: [{ d: rise([[-100, 190], [440, 172], [900, 194], [1400, 174], [2100, 192]]), c: '#f2d694' }] },
-  ...palm(380, 660, 470, 1, '#d9ae78', '#a9d96a'),
-  ...palm(1640, 610, 420, -1, '#d9ae78', '#a9d96a'),
+  ...palm(354, 660, 396, 1, '#d9ae78', '#a9d96a'),
+  ...palm(1645, 610, 324, -1, '#d9ae78', '#a9d96a'),
   { pieces: [{ d: rise([[-100, 620], [260, 650], [430, 780], [560, 1100]]), c: '#ebc97f' }] },
   { pieces: [{ d: rise([[1470, 1100], [1580, 780], [1740, 640], [2100, 600]]), c: '#ebc97f' }] },
   { pieces: [{ d: rise([[-100, 900], [500, 858], [1000, 910], [1500, 862], [2100, 898]]), c: '#ebc97f' }] },
@@ -461,7 +471,7 @@ const MONKEYS = scene('#f6c873', [
 // lighter: a warm road between two grass verges, with signposts and a low fence.
 const PATH = scene('#e9b36c', [
   { pieces: [{ d: rise([[-100, 170], [2100, 170]], false), c: '#d7eef6' }], flat: true },
-  { pieces: [{ d: lump(1440, 66, 120, 40), c: '#ffffff' }], motion: 'drift' },
+  { pieces: [{ d: lump(1310, 62, 120, 40), c: '#ffffff' }], motion: 'drift' },
   { pieces: [{ d: lump(560, 86, 96, 34), c: '#ffffff' }], motion: 'drift', delay: 3 },
   { pieces: [{ d: rise([[-100, 176], [500, 126], [1040, 172], [1500, 128], [2100, 172]]), c: '#c7e3a0' }] },
   { pieces: [{ d: lump(1420, 146, 120, 46, 3), c: '#a0cf5e' }] },
@@ -512,12 +522,12 @@ const PATH = scene('#e9b36c', [
 // The hedgehog's night. The child's chalk line (luma 239) is drawn straight on it,
 // through the row's own veil, so it only has to stay dark: a moon and a low hill.
 const NIGHT = scene('#1f3a66', [
-  { pieces: [{ d: ell(1450, 120, 72, 72), c: '#f6efb4' }, { d: ell(1420, 104, 62, 62), c: '#1f3a66' }], flat: true },
-  { pieces: [[620, 60, 13], [860, 120, 9], [1120, 66, 12], [1700, 76, 10], [440, 130, 8], [1260, 150, 7]].map(([x, y, r]) => star(x, y, r, '#f6efb4')), flat: true },
+  { pieces: [{ d: ell(1330, 106, 72, 72), c: '#f6efb4' }, { d: ell(1300, 90, 62, 62), c: '#1f3a66' }], flat: true },
+  { pieces: [[620, 60, 13], [860, 120, 9], [1120, 66, 12], [1450, 70, 10], [480, 130, 8], [1220, 150, 7]].map(([x, y, r]) => star(x, y, r, '#f6efb4')), flat: true },
   { pieces: [{ d: rise([[-100, 170], [420, 120], [860, 176], [1340, 134], [1740, 172], [2100, 130]]), c: '#25466f' }] },
   { pieces: [{ d: rise([[-100, 214], [500, 188], [1000, 216], [1500, 192], [2100, 214]]), c: '#1f3a66' }] },
-  ...tree(330, 660, 520, '#18304f', '#22456a', 1),
-  ...tree(1680, 640, 500, '#18304f', '#22456a', 2),
+  ...tree(330, 660, 450, '#18304f', '#22456a', 1),
+  ...tree(1680, 640, 412, '#18304f', '#22456a', 2),
   { pieces: [{ d: rise([[-100, 640], [280, 660], [430, 800], [560, 1100]]), c: '#254a5c' }] },
   { pieces: [{ d: rise([[1440, 1100], [1580, 800], [1740, 650], [2100, 630]]), c: '#254a5c' }] },
   { pieces: [{ d: rise([[-100, 900], [500, 862], [1000, 908], [1500, 866], [2100, 898]]), c: '#2a5a55' }] },
@@ -527,8 +537,8 @@ const NIGHT = scene('#1f3a66', [
 // The zoo at night, under the torch. The veil is luma 22 and the prize has to show
 // when the light falls on it, so everything is 77 or lighter: a cold moonlit blue.
 const NIGHT_ZOO = scene('#3b6199', [
-  { pieces: [{ d: ell(430, 118, 64, 64), c: '#fbf4b6' }], flat: true },
-  { pieces: [[700, 66, 13], [980, 120, 9], [1240, 58, 12], [1540, 110, 10], [1760, 60, 8]].map(([x, y, r]) => star(x, y, r, '#fbf4b6')), flat: true },
+  { pieces: [{ d: ell(610, 118, 64, 64), c: '#fbf4b6' }], flat: true },
+  { pieces: [[500, 70, 13], [980, 120, 9], [1300, 58, 12], [1420, 112, 10], [1700, 130, 8]].map(([x, y, r]) => star(x, y, r, '#fbf4b6')), flat: true },
   { pieces: [{ d: lump(1180, 100, 170, 44), c: '#5a7fb0' }], motion: 'drift' },
   { pieces: [{ d: rise([[-100, 180], [500, 140], [1000, 186], [1460, 146], [2100, 184]]), c: '#34578c' }] },
   {
