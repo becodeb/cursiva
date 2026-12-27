@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { gunzipSync } from 'node:zlib'
 import { pickEncoding } from './static.mjs'
 import { createApp } from './app.mjs'
+import { TourStore } from './tourStore.mjs'
 
 let root, staticDir, dataDir, server, base
 
@@ -302,5 +303,35 @@ describe('limits', () => {
     const res = await fetch(`http://127.0.0.1:${app.address().port}/api/health`)
     assert.equal(res.status, 503)
     await new Promise((resolve) => app.close(resolve))
+  })
+})
+
+describe('comments of the reviewer tour', () => {
+  const code = 'prueba-abc12345'
+  const comment = { id: 'aaaaaaaaaaaa', stop: 'letra-m', verdict: 'ajustar', text: ' Muy ancha ', at: '2026-12-27T10:00:00.000Z', levelId: 'm-calco', attempts: 2, approved: 1 }
+  const post = (body, to = code) =>
+    fetch(`${base}/api/recorrido/${to}`, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) })
+
+  it('keeps what is written and gives it back to whoever has the code', async () => {
+    assert.deepEqual(await (await fetch(`${base}/api/recorrido/${code}`)).json(), { comments: [] })
+    assert.equal((await post({ ...comment, extra: 'no' })).status, 200)
+    assert.equal((await post(comment)).status, 200) // sent twice, kept once
+    const { comments } = await (await fetch(`${base}/api/recorrido/${code}`)).json()
+    assert.deepEqual(comments, [{ ...comment, text: 'Muy ancha' }])
+    assert.deepEqual(await (await fetch(`${base}/api/recorrido/otra-abc12345`)).json(), { comments: [] })
+  })
+  it('refuses a code or a comment out of shape', async () => {
+    for (const bad of ['corto', 'CON-MAYUSCULAS-1', '..%2F..%2Fsecret-1']) assert.equal((await post(comment, bad)).status, 400, bad)
+    for (const bad of ['{', [], { ...comment, id: '../x' }, { ...comment, verdict: 'x' }, { ...comment, verdict: null, text: ' ' }, { ...comment, text: 'x'.repeat(4001) }, { ...comment, at: 'ayer' }]) {
+      assert.equal((await post(bad)).status, 400)
+    }
+    assert.equal((await post({ ...comment, text: 'x'.repeat(20000) })).status, 413)
+    assert.equal((await fetch(`${base}/api/recorrido/${code}`, { method: 'DELETE' })).status, 405)
+  })
+  it('stops growing at its limits', async () => {
+    const store = new TourStore(join(root, 'limits'), { maxTours: 1, maxComments: 2 })
+    const add = (id, to = code) => store.add(to, { ...comment, id: id.repeat(12) })
+    assert.deepEqual(await Promise.all([add('a'), add('b'), add('c'), add('a')]), ['ok', 'ok', 'full', 'ok'])
+    assert.equal(await add('a', 'otra-abc12345'), 'full')
   })
 })

@@ -30,7 +30,8 @@ export const PER_CHILD_KEY_LIST: readonly string[] = Object.values(PER_CHILD_KEY
 /** Keys that belong to the device, never to a child. */
 export const DEVICE_KEYS: ReadonlySet<string> = new Set(['cursiva.levels.testmode.v1', 'cursiva.voice.v1'])
 
-class MemoryStorage implements StorageLike {
+/** Forgotten when the page closes. */
+export class MemoryStorage implements StorageLike {
   private readonly map = new Map<string, string>()
   getItem(key: string): string | null {
     return this.map.get(key) ?? null

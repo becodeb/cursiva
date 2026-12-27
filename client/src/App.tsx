@@ -45,7 +45,7 @@ const MainScreen = lazy(() => import('./screen/MainScreen'))
  * design.md D2) is the caretaker's opening, shown before the map on a
  * child's first visit — a `Shell` variant, not a `GameView`: the opening
  * happens BEFORE the map, which the game shell never owns. */
-type Shell =
+export type Shell =
   | { at: 'map' }
   | { at: 'game'; initial?: GameView; page?: NotebookPage }
   | { at: 'workbench' }
@@ -165,13 +165,16 @@ function initialShell(): Shell {
 export interface GameAppProps {
   /** Open on the map whatever the link says: the screen that was open just broke. */
   atMap?: boolean
+  /** One stop of the reviewer's tour: opens on `start`, and where a child would go back
+   *  to the map it says so instead (`tour/TourStopApp.tsx`). */
+  stop?: { start: Shell; until?: string; onLeave: () => void }
 }
 
-export function GameApp({ atMap = false }: GameAppProps = {}) {
+export function GameApp({ atMap = false, stop }: GameAppProps = {}) {
   // One store per app: reads localStorage once, monotonic best-of on writes.
   // This is the LETTER store (U7 workbench), unrelated to level progress.
   const [store] = useState(() => new LocalProgressStore())
-  const [shell, setShell] = useState<Shell>(() => (atMap ? { at: 'map' } : initialShell()))
+  const [shell, setShell] = useState<Shell>(() => (atMap ? { at: 'map' } : (stop?.start ?? initialShell())))
   const [records, setRecords] = useState(readRecords)
   // Another device's progress was just merged into this child's storage: the map re-reads it.
   useEffect(() => onRemoteApplied(() => setRecords(readRecords())), [])
@@ -187,6 +190,10 @@ export function GameApp({ atMap = false }: GameAppProps = {}) {
   // the Zoo Map") — same one function that can reach `{ at: 'map' }`, still
   // what `onExit` receives below.
   const goToMap = () => {
+    if (stop) {
+      stop.onLeave()
+      return
+    }
     setRecords(readRecords())
     setShell({ at: 'map' })
   }
@@ -239,7 +246,7 @@ export function GameApp({ atMap = false }: GameAppProps = {}) {
           child={activeChild ?? undefined}
           // A reload, not a state change: modules keep per-session caches (the pulpito look,
           // the session strokes) that belong to the child who is leaving; the picker shows at every open.
-          onChangeChild={activeChild ? () => window.location.reload() : undefined}
+          onChangeChild={activeChild && !stop ? () => window.location.reload() : undefined}
           onEnter={(levelId: string) => {
             setTrip((n) => n + 1)
             // `resolveEnterAction` is the mirror of `resolveNextAction`
@@ -298,7 +305,7 @@ export function GameApp({ atMap = false }: GameAppProps = {}) {
   // the only function that can reach `{ at: 'map' }`.
   return (
     <ScreenTransition screenKey={shellTransitionKey(shell, trip)}>
-      <GameScreen key={trip} initial={shell.initial} page={shell.page} footer={toggle} onExit={goToMap} />
+      <GameScreen key={trip} initial={shell.initial} page={shell.page} until={stop?.until} footer={toggle} onExit={goToMap} />
     </ScreenTransition>
   )
 }
