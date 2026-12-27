@@ -33,7 +33,7 @@ import { isFiled, type Records } from './sectors'
 export const NOTEBOOK_RECORD_ID = 'cuaderno'
 
 /** Every level of the story, in the order the child walks it. */
-const STORY: readonly string[] = JOURNEY.flatMap((entry) => adventureFor(entry)?.levelIds ?? [entry])
+export const STORY: readonly string[] = JOURNEY.flatMap((entry) => adventureFor(entry)?.levelIds ?? [entry])
 
 /** Pages after meeting each letter. The first letters have little to join yet; later ones have
  *  whole words. It comes to about one new letter an hour, which is plenty at this age. */
@@ -61,6 +61,9 @@ const PAGES_BEFORE: ReadonlyMap<string, number> = (() => {
   }
   return out
 })()
+
+/** Pages that come before a level of the story. */
+export const pagesBefore = (levelId: string): number => PAGES_BEFORE.get(levelId) ?? 0
 
 /** Pages finished by the time the story ends. From here on the notebook goes on by itself. */
 export const STORY_PAGES: number = Math.max(...PAGES_BEFORE.values())

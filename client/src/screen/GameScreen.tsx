@@ -568,6 +568,9 @@ export interface GameScreenProps {
    *  celebration, then the map. The first one is `initial`. Not a journey stop: nothing
    *  here registers or unlocks anything. */
   page?: NotebookPage
+  /** Leave after this level or this case instead of going on: a stop of the reviewer's
+   *  tour (`tour/stops.ts`) shows one thing. */
+  until?: string
 }
 
 /** Whether a finished step stays on its page a moment: every word, traced or from memory, and
@@ -579,7 +582,7 @@ export function keepsWritingPage(notebook: NotebookConfig, inPages: boolean): bo
   return notebook.sittingEnd !== undefined && !inPages
 }
 
-export default function GameScreen({ footer, initial, onExit, page }: GameScreenProps) {
+export default function GameScreen({ footer, initial, onExit, page, until }: GameScreenProps) {
   // One store per game session, loaded and migrated by `openProgressStore`
   // (which is also what the app shell reads the home's records through — see
   // its header for why constructing this twice by hand is a trap). Inside a
@@ -717,6 +720,10 @@ export default function GameScreen({ footer, initial, onExit, page }: GameScreen
   const goOnFrom = (levelId: string): void => {
     if (pageIds) {
       advancePage()
+      return
+    }
+    if (levelId === until) {
+      onExit()
       return
     }
     // `resolveNextAction` returns `NextAction` — `GameAction` widened
@@ -963,7 +970,8 @@ export default function GameScreen({ footer, initial, onExit, page }: GameScreen
     // no adventure position to resume, so solving it in place is all there
     // is to do.
     const continueAdventure = (): void => {
-      if (afterLevelId) dispatch({ type: 'next', levelId: afterLevelId })
+      if (kase.id === until) onExit()
+      else if (afterLevelId) dispatch({ type: 'next', levelId: afterLevelId })
     }
     // [T46] A real pick persists at once and continues after the solved
     // hold (`Deduction`'s `onContinue`); the dev skip does both at once.

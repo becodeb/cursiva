@@ -4,6 +4,7 @@ import { accessSync, constants } from 'node:fs'
 import { createRateLimiter } from './rateLimit.mjs'
 import { KEY_PATTERN, ProgressStore, etagOf } from './progressStore.mjs'
 import { createStaticHandler } from './static.mjs'
+import { MAX_TOUR_BODY_BYTES, TOUR_CODE_PATTERN, TourStore, validateComment } from './tourStore.mjs'
 import { ActivityLog, MAX_LOG_BODY_BYTES, isDay, tokenMatches, validateEvents } from './activityLog.mjs'
 
 export const MAX_BODY_BYTES = 1_000_000
@@ -72,6 +73,7 @@ export async function createApp({
   const writes = createRateLimiter(writeLimit)
   const logWrites = createRateLimiter(logLimit)
   const activity = new ActivityLog(dataDir)
+  const tours = new TourStore(dataDir)
 
   async function logRoute(req, res, address) {
     if (req.method === 'GET') {
@@ -108,6 +110,32 @@ export async function createApp({
     return sendJson(res, 200, { ok: true, stored: events.length })
   }
 
+  /** The comments of one tour. The code in the link is the key: whoever has it reads and writes. */
+  async function tourRoute(req, res, address, code) {
+    if (!TOUR_CODE_PATTERN.test(code)) return sendJson(res, 400, { error: 'invalid_code' })
+    if (req.method !== 'GET' && req.method !== 'POST') {
+      return sendJson(res, 405, { error: 'method_not_allowed' }, { Allow: 'GET, POST' })
+    }
+    const limiter = req.method === 'POST' ? writes : reads
+    if (!limiter.allow(address)) {
+      return sendJson(res, 429, { error: 'too_many_requests' }, { 'Retry-After': String(limiter.retryAfterSeconds(address)) })
+    }
+    if (req.method === 'GET') return sendJson(res, 200, { comments: await tours.read(code) })
+    const body = await readBody(req, MAX_TOUR_BODY_BYTES)
+    if (body === null) return sendJson(res, 413, { error: 'too_large' })
+    let parsed
+    try {
+      parsed = JSON.parse(body.toString('utf8'))
+    } catch {
+      return sendJson(res, 400, { error: 'invalid_json' })
+    }
+    const comment = validateComment(parsed)
+    if (!comment) return sendJson(res, 400, { error: 'invalid_comment' })
+    const result = await tours.add(code, comment)
+    if (result === 'full') return sendJson(res, 507, { error: 'storage_full' })
+    return sendJson(res, 200, { ok: true })
+  }
+
   async function api(req, res, pathname) {
     const address = clientAddress(req, trustProxy)
     if (pathname === '/api/health') {
@@ -119,6 +147,8 @@ export async function createApp({
       return sendJson(res, 200, { status: 'ok' })
     }
     if (pathname === '/api/log') return await logRoute(req, res, address)
+    const tour = /^\/api\/recorrido\/([^/]+)$/.exec(pathname)
+    if (tour) return await tourRoute(req, res, address, tour[1])
     const match = /^\/api\/progress\/([^/]+)$/.exec(pathname)
     if (!match) return sendJson(res, 404, { error: 'not_found' })
     const key = match[1]
